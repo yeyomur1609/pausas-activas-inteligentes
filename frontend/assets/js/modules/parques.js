@@ -13,6 +13,7 @@ import {
   showToast
 } from './ui.js';
 import { initProtectedPage } from './layout.js';
+import { compartirLogro } from './social-share.js';
 
 const DEFAULT_SEARCH_RADIUS = 3000;
 const MOVEEND_DEBOUNCE_MS = 450;
@@ -31,6 +32,7 @@ const mapState = {
   activeParkFilter: 'todos',
   activeBaseLayerKey: 'satellite',
   selectedPark: null,
+  initialParkParam: '',
   selectedParkWalkMinutes: 12,
   userCoords: { lat: PAI_CONFIG.DEFAULT_COORDS.lat, lng: PAI_CONFIG.DEFAULT_COORDS.lng },
   hasLiveGeolocation: false,
@@ -417,10 +419,21 @@ function applyLoadedParks(normalizedParks, statusText, radio) {
   mapState.parksErrorMessage = null;
 
   if (mapState.parks.length > 0) {
-    const stillPresent =
-      mapState.selectedPark &&
-      mapState.parks.find((p) => String(p.id) === String(mapState.selectedPark.id));
-    selectPark(stillPresent || mapState.parks[0], false);
+    const requestedPark =
+      mapState.initialParkParam &&
+      mapState.parks.find(
+        (p) =>
+          String(p.osm_id) === mapState.initialParkParam || String(p.id) === mapState.initialParkParam
+      );
+    if (requestedPark) {
+      mapState.initialParkParam = '';
+      selectPark(requestedPark, true);
+    } else {
+      const stillPresent =
+        mapState.selectedPark &&
+        mapState.parks.find((p) => String(p.id) === String(mapState.selectedPark.id));
+      selectPark(stillPresent || mapState.parks[0], false);
+    }
   } else {
     mapState.selectedPark = null;
     renderLeafletMarkers();
@@ -873,6 +886,32 @@ function bindParkEvents() {
   const btnFav = document.getElementById('btn-toggle-favorite-park');
   if (btnFav) btnFav.addEventListener('click', toggleFavoritePark);
 
+  const btnSharePark = document.getElementById('btn-share-selected-park');
+  if (btnSharePark) {
+    btnSharePark.addEventListener('click', () => {
+      const park = mapState.selectedPark;
+      if (!park) {
+        showToast('Selecciona un parque en el mapa para compartir su ubicación.', 'info');
+        return;
+      }
+
+      const latStr = Number(park.latitud).toFixed(5);
+      const lngStr = Number(park.longitud).toFixed(5);
+      const osmMapUrl = `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=17/${latStr}/${lngStr}`;
+      const isFav =
+        mapState.favoriteParkIds.includes(String(park.id)) ||
+        mapState.favoriteParkIds.includes(String(park.osm_id));
+      const accTxt = park.accesible_silla_ruedas ? ' · ♿ Accesible para silla de ruedas' : '';
+      const favTxt = isFav ? ' (uno de mis parques favoritos)' : '';
+
+      compartirLogro({
+        titulo: `Parque recomendado: ${park.nombre}`,
+        texto: `Te recomiendo hacer una pausa activa en ${park.nombre}${favTxt}, ubicado en ${park.direccion}${accTxt}. Mapa: ${osmMapUrl}`,
+        url: `/parques.html?park=${encodeURIComponent(park.osm_id || park.id)}&lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}`
+      });
+    });
+  }
+
   window.addEventListener('beforeunload', () => {
     if (mapState.geoWatchId !== null && navigator.geolocation && navigator.geolocation.clearWatch) {
       navigator.geolocation.clearWatch(mapState.geoWatchId);
@@ -961,6 +1000,25 @@ function initLeafletMap() {
 async function bootParquesPage() {
   const auth = await initProtectedPage('parques');
   if (!auth) return;
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const sharedParkId = (queryParams.get('park') || '').trim();
+  const sharedLat = Number(queryParams.get('lat'));
+  const sharedLng = Number(queryParams.get('lng'));
+  if (sharedParkId) {
+    mapState.initialParkParam = sharedParkId;
+  }
+  if (
+    Number.isFinite(sharedLat) &&
+    Number.isFinite(sharedLng) &&
+    sharedLat >= -90 &&
+    sharedLat <= 90 &&
+    sharedLng >= -180 &&
+    sharedLng <= 180 &&
+    (sharedLat !== 0 || sharedLng !== 0)
+  ) {
+    mapState.userCoords = { lat: sharedLat, lng: sharedLng };
+  }
 
   renderSelectedParkEmptyState();
   bindParkEvents();

@@ -37,10 +37,20 @@ BEGIN
         ultima_pausa_fecha DATE NULL,
         meta_diaria_min SMALLINT NOT NULL CONSTRAINT DF_usuarios_meta_diaria DEFAULT 15,
         preferencias_json NVARCHAR(MAX) NULL,
+        compartir_actividad_publica BIT NOT NULL CONSTRAINT DF_usuarios_compartir_publica DEFAULT 1,
         aviso_privacidad_aceptado BIT NOT NULL CONSTRAINT DF_usuarios_privacidad DEFAULT 1,
         creado_en DATETIME2(0) NOT NULL CONSTRAINT DF_usuarios_creado_en DEFAULT SYSUTCDATETIME(),
         actualizado_en DATETIME2(0) NOT NULL CONSTRAINT DF_usuarios_actualizado_en DEFAULT SYSUTCDATETIME()
     );
+END;
+GO
+
+-- Migración idempotente para bases existentes: agrega preferencia de visibilidad pública en muro social
+IF COL_LENGTH(N'dbo.usuarios', N'compartir_actividad_publica') IS NULL
+BEGIN
+    ALTER TABLE dbo.usuarios
+        ADD compartir_actividad_publica BIT NOT NULL
+            CONSTRAINT DF_usuarios_compartir_publica DEFAULT 1;
 END;
 GO
 
@@ -302,6 +312,46 @@ BEGIN
     CREATE NONCLUSTERED INDEX IX_ratelimit_bloqueo
         ON dbo.rate_limits (bloqueado_hasta)
         WHERE bloqueado_hasta IS NOT NULL;
+END;
+GO
+
+-- -------------------------------------------------------------------------
+-- 9. TABLA: dbo.actividad_comunidad
+-- Muro social de hitos, rutinas completadas, rachas y parques compartidos.
+-- -------------------------------------------------------------------------
+IF OBJECT_ID(N'dbo.actividad_comunidad', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.actividad_comunidad (
+        id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_actividad_comunidad PRIMARY KEY,
+        usuario_id INT NOT NULL,
+        tipo_evento NVARCHAR(40) NOT NULL
+            CONSTRAINT CK_actividad_comunidad_tipo CHECK (
+                tipo_evento IN (N'rutina_completada', N'racha_activa', N'parque_favorito', N'logro_desbloqueado')
+            ),
+        titulo NVARCHAR(120) NOT NULL,
+        mensaje NVARCHAR(280) NOT NULL,
+        metadatos NVARCHAR(MAX) NULL,
+        visibilidad NVARCHAR(15) NOT NULL CONSTRAINT DF_actividad_comunidad_visibilidad DEFAULT N'publico'
+            CONSTRAINT CK_actividad_comunidad_visibilidad CHECK (visibilidad IN (N'publico', N'privado')),
+        creado_en DATETIME2 NOT NULL CONSTRAINT DF_actividad_comunidad_creado_en DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT FK_actividad_comunidad_usuario
+            FOREIGN KEY (usuario_id) REFERENCES dbo.usuarios(id)
+            ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_actividad_comunidad_visibilidad_fecha' AND object_id = OBJECT_ID(N'dbo.actividad_comunidad'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_actividad_comunidad_visibilidad_fecha
+        ON dbo.actividad_comunidad (visibilidad, creado_en DESC);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_actividad_comunidad_usuario_fecha' AND object_id = OBJECT_ID(N'dbo.actividad_comunidad'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_actividad_comunidad_usuario_fecha
+        ON dbo.actividad_comunidad (usuario_id, creado_en DESC);
 END;
 GO
 

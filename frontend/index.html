@@ -9,12 +9,18 @@
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
-  <meta property="og:title" content="Pausas Activas Inteligentes — Santa Catarina, N.L.">
-  <meta property="og:description" content="Explora parques cercanos, realiza pausas ergonómicas de 3 a 5 minutos con adaptaciones inclusivas y consulta a ActiBot.">
-  <meta property="og:image" content="https://pausasactivas.edu.mx/public/og-cover.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:site_name" content="Pausas Activas Inteligentes">
+  <meta property="og:title" content="Pausas Activas Inteligentes — Bienestar Ergonómico y Parques en Santa Catarina">
+  <meta property="og:description" content="Explora parques cercanos, realiza pausas ergonómicas de 2 a 5 minutos con adaptaciones inclusivas y comparte tus logros con la comunidad.">
+  <meta property="og:url" content="https://pausas-activas-inteligentes.vercel.app/">
+  <meta property="og:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
+  <meta property="og:image:alt" content="Pausas Activas Inteligentes — Bienestar ergonómico inclusivo y parques en Santa Catarina">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pausas Activas Inteligentes — Santa Catarina, N.L.">
+  <meta name="twitter:description" content="Pausas ergonómicas inclusivas, mapa interactivo de parques y comunidad activa.">
+  <meta name="twitter:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
 
-  <link rel="canonical" href="https://pausasactivas.edu.mx/">
+  <link rel="canonical" href="https://pausas-activas-inteligentes.vercel.app/">
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <link rel="apple-touch-icon" href="public/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -267,7 +273,10 @@
                 <strong>✓ ¡Pausa de 60 Segundos Completada!</strong>
                 <p class="stat-label">Tu progreso fue sumado a tu meta diaria.</p>
               </div>
-              <a href="rutinas.html" class="btn btn-primary btn-sm">Ver más Rutinas</a>
+              <div class="hero-cta-group">
+                <button type="button" id="btn-share-preview-60s" class="btn btn-eucalyptus btn-sm">Compartir logro</button>
+                <a href="rutinas.html" class="btn btn-primary btn-sm">Ver más Rutinas</a>
+              </div>
             </div>
           </div>
         </div>
@@ -345,22 +354,61 @@
             </div>
           </article>
 
-          <article class="card">
+          <article class="card" aria-labelledby="heading-community-wall">
             <div class="module-card-header">
               <div>
-                <span class="badge badge-info">Comunidad Activa</span>
-                <h3 class="module-card-title">Actividad Reciente en Santa Catarina</h3>
+                <span class="badge badge-eucalyptus">Muro Social</span>
+                <h3 id="heading-community-wall" class="module-card-title">Actividad de la comunidad</h3>
+              </div>
+              <div class="community-header-actions">
+                <button type="button" id="btn-toggle-social-composer" class="btn btn-primary btn-sm" aria-expanded="false" aria-controls="form-community-post">
+                  Publicar
+                </button>
+                <button type="button" id="btn-refresh-community-feed" class="btn btn-secondary btn-sm" aria-label="Actualizar actividad de la comunidad" title="Actualizar muro">
+                  ↻
+                </button>
               </div>
             </div>
-            <div id="community-feed-list" class="community-feed-list" aria-live="polite">
-              <div class="history-item-row">
-                <div>
-                  <strong>Cargando comunidad…</strong>
-                  <p class="stat-label">Sincronizando actividad reciente en Santa Catarina, N.L.</p>
+
+            <form id="form-community-post" class="community-composer-form hidden" aria-label="Publicar un logro en el muro de la comunidad">
+              <div class="form-group">
+                <label for="social-post-type" class="form-label form-label-compact">Tipo de hito</label>
+                <select id="social-post-type" class="form-select">
+                  <option value="logro_desbloqueado">🏅 Logro desbloqueado</option>
+                  <option value="rutina_completada">🧘 Rutina completada</option>
+                  <option value="racha_activa">🔥 Racha activa</option>
+                  <option value="parque_favorito">🌳 Parque recomendado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="social-post-title" class="form-label form-label-compact">Título breve</label>
+                <input type="text" id="social-post-title" class="form-input" placeholder="Ej. Pausa cervical antes de estudiar" maxlength="120" required>
+              </div>
+              <div class="form-group">
+                <label for="social-post-message" class="form-label form-label-compact">Mensaje para la comunidad (máx. 280 caracteres)</label>
+                <textarea id="social-post-message" class="form-input community-textarea" rows="2" placeholder="Comparte cómo te sentiste o recomienda un parque accesible..." maxlength="280" required></textarea>
+              </div>
+              <div class="community-composer-footer">
+                <span id="social-post-char-count" class="stat-label">0 / 280</span>
+                <div class="community-header-actions">
+                  <button type="button" id="btn-cancel-social-composer" class="btn btn-secondary btn-sm">Cancelar</button>
+                  <button type="submit" id="btn-submit-social-post" class="btn btn-primary btn-sm">Publicar en muro</button>
                 </div>
-                <span class="badge badge-info">En vivo</span>
+              </div>
+            </form>
+
+            <div id="community-feed-list" class="community-feed-list" aria-live="polite">
+              <div class="community-state-box">
+                <strong>Cargando actividad de la comunidad…</strong>
+                <p class="stat-label">Obteniendo publicaciones recientes del muro social.</p>
               </div>
             </div>
+
+            <nav id="community-feed-pagination" class="community-pagination-bar hidden" aria-label="Paginación de actividad de la comunidad">
+              <button type="button" id="btn-community-prev" class="btn btn-secondary btn-sm" disabled>← Anterior</button>
+              <span id="community-page-indicator" class="stat-label">Página 1</span>
+              <button type="button" id="btn-community-next" class="btn btn-secondary btn-sm" disabled>Siguiente →</button>
+            </nav>
           </article>
         </div>
       </section>

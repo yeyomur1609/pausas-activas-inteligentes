@@ -107,6 +107,8 @@ Assert-HttpStatus401 "$BackendUrl/api/rutinas.php" 'GET' $apiSession @{ Origin =
 Assert-HttpStatus401 "$BackendUrl/api/mapa.php?accion=parques_cercanos&lat=25.6768&lng=-100.4615&radio=3000" 'GET' $apiSession @{ Origin = $OriginHeader }
 Assert-HttpStatus401 "$BackendUrl/api/usuarios.php?accion=comunidad" 'GET' $apiSession @{ Origin = $OriginHeader }
 Assert-HttpStatus401 "$BackendUrl/api/usuarios.php?accion=perfil" 'GET' $apiSession @{ Origin = $OriginHeader }
+Assert-HttpStatus401 "$BackendUrl/api/social.php" 'GET' $apiSession @{ Origin = $OriginHeader }
+Assert-HttpStatus401 "$BackendUrl/api/social.php" 'POST' $apiSession @{ 'X-CSRF-Token' = $csrfToken; 'Origin' = $OriginHeader } '{"tipo_evento":"logro_desbloqueado","titulo":"Prueba","mensaje":"Prueba sin sesion"}'
 Assert-HttpStatus401 "$BackendUrl/api/chat.php" 'POST' $apiSession @{ 'X-CSRF-Token' = $csrfToken; 'Origin' = $OriginHeader } '{"accion":"mensaje","mensaje":"Hola"}'
 
 if (-not $SkipAuthDemo) {
@@ -143,6 +145,30 @@ if (-not $SkipAuthDemo) {
     -ContentType 'application/json' -Body '{"accion":"guardar_preferencias","preferencias":{"tema_claro":true}}' -TimeoutSec 25 -UseBasicParsing
   $statelessPrefsJson = $statelessPrefsResp.Content | ConvertFrom-Json
   Assert-True ($statelessPrefsResp.StatusCode -eq 200 -and $statelessPrefsJson.ok -eq $true) "PUT /api/usuarios.php con Authorization: Bearer (sin cookie CSRF) -> 200 OK"
+
+  # 4c. Muro social comunitario (GET / POST / DELETE /api/social.php con JWT Bearer)
+  $socialGetResp = Invoke-WebRequest -Uri "$BackendUrl/api/social.php?limit=10&offset=0" `
+    -Headers @{ Authorization = "Bearer $jwtToken"; Origin = $OriginHeader } -TimeoutSec 25 -UseBasicParsing
+  $socialGetJson = $socialGetResp.Content | ConvertFrom-Json
+  Assert-True ($socialGetResp.StatusCode -eq 200 -and $socialGetJson.ok -eq $true -and $null -ne $socialGetJson.eventos -and $null -ne $socialGetJson.total) "GET /api/social.php con Bearer JWT -> 200 OK (total=$($socialGetJson.total))"
+
+  $socialPostBody = @{
+    tipo_evento = 'logro_desbloqueado'
+    titulo      = 'Smoke Test Social'
+    mensaje     = 'Validación automática del muro social comunitario.'
+    visibilidad = 'privado'
+  } | ConvertTo-Json -Compress
+  $socialPostResp = Invoke-WebRequest -Uri "$BackendUrl/api/social.php" -Method Post `
+    -Headers @{ Authorization = "Bearer $jwtToken"; Origin = $OriginHeader } `
+    -ContentType 'application/json; charset=utf-8' -Body ([System.Text.Encoding]::UTF8.GetBytes($socialPostBody)) -TimeoutSec 25 -UseBasicParsing
+  $socialPostJson = $socialPostResp.Content | ConvertFrom-Json
+  Assert-True ($socialPostResp.StatusCode -eq 201 -and $socialPostJson.ok -eq $true -and [int]$socialPostJson.evento.id -gt 0) "POST /api/social.php -> 201 Created (id=$($socialPostJson.evento.id))"
+
+  $createdSocialId = [int]$socialPostJson.evento.id
+  $socialDelResp = Invoke-WebRequest -Uri "$BackendUrl/api/social.php?id=$createdSocialId" -Method Delete `
+    -Headers @{ Authorization = "Bearer $jwtToken"; Origin = $OriginHeader } -TimeoutSec 25 -UseBasicParsing
+  $socialDelJson = $socialDelResp.Content | ConvertFrom-Json
+  Assert-True ($socialDelResp.StatusCode -eq 200 -and $socialDelJson.ok -eq $true) "DELETE /api/social.php?id=$createdSocialId -> 200 OK"
 
   $tamperedStatus = 0
   try {
@@ -268,6 +294,7 @@ $frontendPaths = @(
   '/assets/js/modules/config.js',
   '/assets/js/modules/api-client.js',
   '/assets/js/modules/ui.js',
+  '/assets/js/modules/social-share.js',
   '/assets/js/modules/auth.js',
   '/assets/js/modules/layout.js',
   '/assets/js/modules/inicio.js',

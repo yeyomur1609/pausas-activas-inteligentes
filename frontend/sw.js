@@ -4,7 +4,7 @@
  * - Estrategia Network-First para vistas HTML (excluyendo /api/ y peticiones *.php)
  */
 
-const CACHE_NAME = 'pai-static-v39';
+const CACHE_NAME = 'pai-static-v40';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,7 @@ const STATIC_ASSETS = [
   './assets/js/modules/config.js',
   './assets/js/modules/api-client.js',
   './assets/js/modules/ui.js',
+  './assets/js/modules/social-share.js',
   './assets/js/modules/auth.js',
   './assets/js/modules/layout.js',
   './assets/js/modules/inicio.js',
@@ -108,11 +109,12 @@ self.addEventListener('fetch', (event) => {
 
   // Nunca interceptar el dominio de Render ni orígenes externos
   if (url.origin !== self.location.origin || url.hostname.endsWith('.onrender.com')) return;
-  // Nunca interceptar ni cachear rutas de API (/api, /api/*), health checks ni scripts PHP dinámicos
+  // Nunca interceptar ni cachear rutas de API (/api, /api/*, /api/social.php), health checks ni scripts PHP dinámicos (network-only)
   if (
     url.pathname === '/api' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.includes('/api/') ||
+    url.pathname === '/api/social.php' ||
     url.pathname === '/health' ||
     url.pathname.endsWith('.php')
   ) {

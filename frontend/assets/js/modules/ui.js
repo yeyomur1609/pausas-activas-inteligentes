@@ -31,7 +31,8 @@ export const a11yState = {
   ubicacion_defecto: 'computadora',
   tiempo_defecto: 3,
   objetivo_defecto: 'relajarse',
-  chatbot_habilitado: true
+  chatbot_habilitado: true,
+  compartir_actividad_publica: true
 };
 
 let sharedAudioCtx = null;
@@ -153,6 +154,9 @@ export function normalizePreferencesFromServer(prefs) {
   if (out.frecuencia_recordatorio_min !== undefined && out.frecuencia_pausa_min === undefined) {
     out.frecuencia_pausa_min = Number(out.frecuencia_recordatorio_min) || 45;
   }
+  if (out.compartir_actividad_publica !== undefined) {
+    out.compartir_actividad_publica = Boolean(out.compartir_actividad_publica);
+  }
   delete out.narrador_voz;
   delete out.narrador_velocidad;
   delete out.frecuencia_recordatorio_min;
@@ -162,6 +166,7 @@ export function normalizePreferencesFromServer(prefs) {
 export function buildServerPreferencesPayload() {
   return {
     ...a11yState,
+    compartir_actividad_publica: Boolean(a11yState.compartir_actividad_publica),
     narrador_voz: Boolean(a11yState.voz_guiada),
     frecuencia_recordatorio_min: Number(a11yState.frecuencia_pausa_min || 45)
   };
@@ -199,6 +204,9 @@ export function hydrateUserPreferencesFromServer(user) {
   if (!user) return;
   const rawPrefs = user.preferencias && typeof user.preferencias === 'object' ? user.preferencias : {};
   Object.assign(a11yState, normalizePreferencesFromServer(rawPrefs));
+  if (user.compartir_actividad_publica !== undefined) {
+    a11yState.compartir_actividad_publica = Boolean(user.compartir_actividad_publica);
+  }
   if (Number(user.meta_diaria_min) > 0) {
     a11yState.meta_diaria_minutos = Number(user.meta_diaria_min);
   }

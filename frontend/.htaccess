@@ -80,6 +80,9 @@ ErrorDocument 404 /404.html
     RewriteCond %{REQUEST_URI} ^(.+)/$
     RewriteRule ^(login|parques|rutinas|chatbot|ajustes|legal)/$ %1 [R=301,L]
 
+    # Permite servir /og-cover.png desde public/og-cover.png para previsualizaciones Open Graph
+    RewriteRule ^og-cover\.png$ public/og-cover.png [L]
+
     # Resuelve assets y archivos public/ cuando ErrorDocument 404 se renderiza en rutas multi-segmento
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^.+?/(assets|public)/(.+)$ $1/$2 [L]

@@ -15,6 +15,7 @@ import {
   showToast
 } from './ui.js';
 import { initProtectedPage } from './layout.js';
+import { compartirLogro } from './social-share.js';
 import {
   destroyExerciseAnimation,
   loadExerciseAnimation,
@@ -179,6 +180,7 @@ const rState = {
   routines: [...FALLBACK_ROUTINES],
   activeRoutine: FALLBACK_ROUTINES[0],
   lastCompletedRoutine: null,
+  lastCompletionResult: null,
   generator: {
     category: 'computadora',
     durationMin: 3,
@@ -478,14 +480,25 @@ function completeRoutineSession() {
 
   const routine = rState.activeRoutine;
   rState.lastCompletedRoutine = routine;
+  rState.lastCompletionResult = null;
   const min = Math.max(1, Math.round((routine.duracion_segundos || 180) / 60));
+
+  const chkPublish = document.getElementById('chk-routine-publish-community');
+  if (chkPublish) {
+    chkPublish.checked = Boolean(a11yState.compartir_actividad_publica);
+  }
+  const btnSaveEval = document.getElementById('btn-save-routine-eval');
+  if (btnSaveEval) {
+    btnSaveEval.disabled = false;
+    btnSaveEval.textContent = 'Guardar Evaluación en mi Historial';
+  }
 
   if (liveWorkspace) liveWorkspace.classList.add('hidden');
   if (celebrationBox) celebrationBox.classList.remove('hidden');
   if (summaryText) {
-    summaryText.textContent = `Completaste "${routine.titulo}" (${min} min). Ajusta el nivel de esfuerzo y utilidad, y pulsa "Guardar Evaluación en mi Historial":`;
+    summaryText.textContent = `Completaste "${routine.titulo}" (${min} min). Ajusta el nivel de esfuerzo y utilidad, guarda tu evaluación o comparte tu logro:`;
   }
-  showToast('🔔 ¡Pausa activa completada! Evalúa tu sesión para guardarla en tu historial.', 'success');
+  showToast('🔔 ¡Pausa activa completada! Evalúa tu sesión o comparte tu logro.', 'success');
 }
 
 function advanceToNextStepOrFinish() {
@@ -647,6 +660,7 @@ function bindRoutineEvents() {
   const effortSlider = document.getElementById('eval-effort-slider');
   const utilitySlider = document.getElementById('eval-utility-slider');
   const btnSaveEval = document.getElementById('btn-save-routine-eval');
+  const btnShareAchievement = document.getElementById('btn-share-routine-achievement');
 
   if (effortSlider) effortSlider.addEventListener('input', () => updateEffortSliderLabel(Number(effortSlider.value)));
   if (utilitySlider) utilitySlider.addEventListener('input', () => updateUtilitySliderLabel(Number(utilitySlider.value)));
@@ -657,10 +671,17 @@ function bindRoutineEvents() {
       const utilityVal = utilitySlider ? Number(utilitySlider.value) : 5;
       const routine = rState.lastCompletedRoutine || rState.activeRoutine;
       const park = getSelectedParkFromStorage();
+      const chkPublish = document.getElementById('chk-routine-publish-community');
+      const publicarComunidad = chkPublish
+        ? Boolean(chkPublish.checked)
+        : Boolean(a11yState.compartir_actividad_publica);
 
+      btnSaveEval.disabled = true;
+      let res;
       try {
-        await ApiClient.rutinas.registrarPausa({
+        res = await ApiClient.rutinas.registrarPausa({
           rutina_id: routine.id || 1,
+          rutina_titulo: routine.titulo || 'Pausa Activa Guiada',
           duracion_segundos: routine.duracion_segundos || 180,
           modo_sentado: Boolean(a11yState.modo_sentado),
           actividad: routine.categoria || rState.generator.category || 'computadora',
@@ -668,18 +689,38 @@ function bindRoutineEvents() {
           esfuerzo: effortVal,
           calificacion: utilityVal,
           parque_nombre: park ? park.nombre : null,
-          parque_osm_id: park ? park.osm_id : null
+          parque_osm_id: park ? park.osm_id : null,
+          publicar_comunidad: publicarComunidad
         });
       } catch (err) {
+        btnSaveEval.disabled = false;
         showToast(err.message || 'No se pudo guardar tu evaluación en el servidor.', 'error');
         return;
       }
 
-      const celebrationBox = document.getElementById('routine-celebration-box');
-      const liveWorkspace = document.getElementById('routine-live-workspace');
-      if (celebrationBox) celebrationBox.classList.add('hidden');
-      if (liveWorkspace) liveWorkspace.classList.remove('hidden');
-      showToast(`¡Evaluación guardada! Esfuerzo: ${effortVal}/5 • Utilidad: ${utilityVal}/5 ⭐`, 'success');
+      rState.lastCompletionResult = (res && res.resultado) || null;
+      btnSaveEval.textContent = '✓ Evaluación guardada';
+      const publicadoTxt = res && res.evento_social ? ' · Publicado en la comunidad' : '';
+      showToast(
+        `¡Evaluación guardada! Esfuerzo: ${effortVal}/5 • Utilidad: ${utilityVal}/5 ⭐${publicadoTxt}`,
+        'success'
+      );
+    });
+  }
+
+  if (btnShareAchievement) {
+    btnShareAchievement.addEventListener('click', () => {
+      const routine = rState.lastCompletedRoutine || rState.activeRoutine;
+      const min = Math.max(1, Math.round(((routine && routine.duracion_segundos) || 180) / 60));
+      const racha = Number((rState.lastCompletionResult && rState.lastCompletionResult.racha_actual) || 0);
+      const rachaTxt = racha > 0 ? ` Llevo una racha de ${racha} ${racha === 1 ? 'día' : 'días'} activos.` : '';
+      const modoTxt = a11yState.modo_sentado ? ' en modo sentado inclusivo' : '';
+
+      compartirLogro({
+        titulo: `¡Completé "${routine ? routine.titulo : 'mi pausa activa'}"!`,
+        texto: `Acabo de realizar una pausa activa ergonómica de ${min} min${modoTxt} en Pausas Activas Inteligentes.${rachaTxt}`,
+        url: '/rutinas.html'
+      });
     });
   }
 }

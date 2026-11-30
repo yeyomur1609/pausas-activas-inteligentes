@@ -206,6 +206,8 @@ body.a11y-high-contrast .card-elevated,
 body.a11y-high-contrast .park-item-card,
 body.a11y-high-contrast .stat-card,
 body.a11y-high-contrast .chat-container,
+body.a11y-high-contrast .social-share-dialog,
+body.a11y-high-contrast .community-event-card,
 body.a11y-alto-contraste .hero-banner,
 body.a11y-alto-contraste .saas-hero-timer-card,
 body.a11y-alto-contraste .bento-card,
@@ -218,7 +220,9 @@ body.a11y-alto-contraste .card,
 body.a11y-alto-contraste .card-elevated,
 body.a11y-alto-contraste .park-item-card,
 body.a11y-alto-contraste .stat-card,
-body.a11y-alto-contraste .chat-container {
+body.a11y-alto-contraste .chat-container,
+body.a11y-alto-contraste .social-share-dialog,
+body.a11y-alto-contraste .community-event-card {
   background-image: none !important;
   border-width: 2px;
 }

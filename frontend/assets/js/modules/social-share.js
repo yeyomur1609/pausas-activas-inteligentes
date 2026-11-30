@@ -1,0 +1,319 @@
+/**
+ * Módulo de Compartir Logros y Parques (ES Module) — Pausas Activas Inteligentes
+ * Sin SDKs externos de redes sociales (privacidad y rendimiento por diseño).
+ * Prioriza Web Share API (navigator.share) y ofrece modal accesible WCAG 2.2 AA en escritorio.
+ */
+import { announceToScreenReader, getFocusableElements, showToast } from './ui.js';
+
+const PRODUCTION_PUBLIC_ORIGIN = 'https://pausas-activas-inteligentes.vercel.app';
+const MODAL_BACKDROP_ID = 'social-share-modal-backdrop';
+
+let shareModalRefs = null;
+let currentSharePayload = null;
+let lastFocusedBeforeModal = null;
+
+function isLocalHostname(hostname) {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+export function buildPublicShareUrl(pathOrUrl = '') {
+  const raw = String(pathOrUrl || '').trim();
+  if (/^https?:\/\//i.test(raw)) {
+    return raw;
+  }
+
+  const origin =
+    typeof window !== 'undefined' && window.location && window.location.origin
+      ? isLocalHostname(window.location.hostname || '')
+        ? PRODUCTION_PUBLIC_ORIGIN
+        : window.location.origin
+      : PRODUCTION_PUBLIC_ORIGIN;
+
+  if (raw) {
+    const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
+    return `${origin}${cleanPath}`;
+  }
+
+  if (typeof window !== 'undefined' && window.location) {
+    const seg = (window.location.pathname || '/').split('/').pop() || '';
+    return seg && seg.endsWith('.html') ? `${origin}/${seg}` : `${origin}/`;
+  }
+
+  return `${PRODUCTION_PUBLIC_ORIGIN}/`;
+}
+
+function normalizeShareInput({ titulo, texto, url } = {}) {
+  const cleanTitle = String(titulo || 'Pausas Activas Inteligentes').trim();
+  const cleanText = String(
+    texto || 'Cuidando mi postura y bienestar ergonómico con Pausas Activas Inteligentes.'
+  ).trim();
+  const cleanUrl = buildPublicShareUrl(url);
+
+  return {
+    titulo: cleanTitle,
+    texto: cleanText,
+    url: cleanUrl,
+    resumenPortapapeles: `${cleanTitle}\n${cleanText}\n${cleanUrl}`
+  };
+}
+
+function buildIntentLinks(payload) {
+  const textoConTitulo = `${payload.titulo} — ${payload.texto}`;
+  const whatsappTexto = `${payload.titulo}\n${payload.texto}\n${payload.url}`;
+
+  return {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(whatsappTexto)}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(textoConTitulo)}&url=${encodeURIComponent(payload.url)}`,
+    telegram: `https://t.me/share/url?url=${encodeURIComponent(payload.url)}&text=${encodeURIComponent(textoConTitulo)}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(payload.url)}`
+  };
+}
+
+async function copyTextToClipboard(text) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const helper = document.createElement('textarea');
+  helper.value = text;
+  helper.setAttribute('readonly', '');
+  helper.className = 'sr-only';
+  document.body.appendChild(helper);
+  helper.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(helper);
+  if (!ok) {
+    throw new Error('No se pudo copiar al portapapeles.');
+  }
+}
+
+export function cerrarModalCompartir(restoreFocus = true) {
+  if (!shareModalRefs || !shareModalRefs.backdrop) return;
+  if (shareModalRefs.backdrop.classList.contains('hidden')) return;
+
+  shareModalRefs.backdrop.classList.add('hidden');
+  if (document.body) {
+    document.body.classList.remove('social-modal-open');
+  }
+
+  if (restoreFocus && lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+    lastFocusedBeforeModal.focus();
+  }
+  lastFocusedBeforeModal = null;
+}
+
+function ensureShareModal() {
+  if (shareModalRefs && document.body.contains(shareModalRefs.backdrop)) {
+    return shareModalRefs;
+  }
+
+  const existing = document.getElementById(MODAL_BACKDROP_ID);
+  if (existing) {
+    existing.remove();
+  }
+
+  const backdrop = document.createElement('div');
+  backdrop.id = MODAL_BACKDROP_ID;
+  backdrop.className = 'modal-backdrop social-share-backdrop hidden';
+  backdrop.setAttribute('role', 'presentation');
+  backdrop.innerHTML = `
+    <div
+      id="social-share-dialog"
+      class="modal-dialog social-share-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="social-share-modal-title"
+      aria-describedby="social-share-modal-preview"
+    >
+      <header class="modal-header">
+        <div>
+          <span class="badge badge-info">Compartir en Comunidad</span>
+          <h2 id="social-share-modal-title" class="module-card-title">Compartir tu logro</h2>
+        </div>
+        <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-sm" aria-label="Cerrar ventana de compartir">✕</button>
+      </header>
+
+      <div id="social-share-modal-preview" class="social-share-preview-box">
+        <strong id="social-share-preview-title" class="social-share-preview-title"></strong>
+        <p id="social-share-preview-text" class="module-card-desc"></p>
+        <p id="social-share-preview-url" class="social-share-preview-url"></p>
+      </div>
+
+      <div class="social-share-grid" role="group" aria-label="Opciones para compartir en redes sociales">
+        <a id="share-link-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
+          <span aria-hidden="true">💬</span>
+          <span>WhatsApp</span>
+        </a>
+        <a id="share-link-twitter" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
+          <span aria-hidden="true">𝕏</span>
+          <span>X / Twitter</span>
+        </a>
+        <a id="share-link-telegram" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
+          <span aria-hidden="true">✈️</span>
+          <span>Telegram</span>
+        </a>
+        <a id="share-link-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
+          <span aria-hidden="true">💼</span>
+          <span>LinkedIn</span>
+        </a>
+      </div>
+
+      <div class="social-share-footer">
+        <button type="button" id="btn-social-share-copy" class="btn btn-primary btn-block">
+          📋 Copiar enlace y resumen
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+
+  const dialog = backdrop.querySelector('#social-share-dialog');
+  const btnClose = backdrop.querySelector('#btn-close-social-share');
+  const btnCopy = backdrop.querySelector('#btn-social-share-copy');
+  const previewTitle = backdrop.querySelector('#social-share-preview-title');
+  const previewText = backdrop.querySelector('#social-share-preview-text');
+  const previewUrl = backdrop.querySelector('#social-share-preview-url');
+  const linkWhatsapp = backdrop.querySelector('#share-link-whatsapp');
+  const linkTwitter = backdrop.querySelector('#share-link-twitter');
+  const linkTelegram = backdrop.querySelector('#share-link-telegram');
+  const linkLinkedin = backdrop.querySelector('#share-link-linkedin');
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) {
+      cerrarModalCompartir(true);
+    }
+  });
+
+  if (btnClose) {
+    btnClose.addEventListener('click', () => cerrarModalCompartir(true));
+  }
+
+  if (btnCopy) {
+    btnCopy.addEventListener('click', async () => {
+      if (!currentSharePayload) return;
+      try {
+        await copyTextToClipboard(currentSharePayload.resumenPortapapeles);
+        btnCopy.textContent = '✓ Enlace y resumen copiados';
+        showToast('Enlace y resumen copiados al portapapeles.', 'success');
+        announceToScreenReader('Enlace y resumen copiados al portapapeles.');
+        window.setTimeout(() => {
+          if (btnCopy) btnCopy.textContent = '📋 Copiar enlace y resumen';
+        }, 2500);
+      } catch (_err) {
+        showToast('No se pudo copiar automáticamente. Selecciona y copia el enlace manualmente.', 'error');
+      }
+    });
+  }
+
+  backdrop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      cerrarModalCompartir(true);
+      return;
+    }
+
+    if (e.key === 'Tab' && dialog) {
+      const focusables = getFocusableElements(dialog);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  shareModalRefs = {
+    backdrop,
+    dialog,
+    btnClose,
+    btnCopy,
+    previewTitle,
+    previewText,
+    previewUrl,
+    linkWhatsapp,
+    linkTwitter,
+    linkTelegram,
+    linkLinkedin
+  };
+
+  return shareModalRefs;
+}
+
+function openShareModal(payload) {
+  const refs = ensureShareModal();
+  currentSharePayload = payload;
+  lastFocusedBeforeModal = document.activeElement;
+
+  const intents = buildIntentLinks(payload);
+  if (refs.previewTitle) refs.previewTitle.textContent = payload.titulo;
+  if (refs.previewText) refs.previewText.textContent = payload.texto;
+  if (refs.previewUrl) refs.previewUrl.textContent = payload.url;
+
+  if (refs.linkWhatsapp) refs.linkWhatsapp.setAttribute('href', intents.whatsapp);
+  if (refs.linkTwitter) refs.linkTwitter.setAttribute('href', intents.twitter);
+  if (refs.linkTelegram) refs.linkTelegram.setAttribute('href', intents.telegram);
+  if (refs.linkLinkedin) refs.linkLinkedin.setAttribute('href', intents.linkedin);
+  if (refs.btnCopy) refs.btnCopy.textContent = '📋 Copiar enlace y resumen';
+
+  refs.backdrop.classList.remove('hidden');
+  if (document.body) {
+    document.body.classList.add('social-modal-open');
+  }
+
+  const focusables = getFocusableElements(refs.dialog);
+  if (focusables.length > 0) {
+    focusables[0].focus();
+  }
+  announceToScreenReader('Ventana para compartir abierta.');
+}
+
+/**
+ * Comparte un logro, rutina o parque recomendado.
+ * Prioriza Web Share API (navigator.share) y utiliza modal accesible de respaldo en escritorio.
+ *
+ * @param {{ titulo?: string, texto?: string, url?: string }} opciones
+ */
+export async function compartirLogro({ titulo, texto, url } = {}) {
+  const payload = normalizeShareInput({ titulo, texto, url });
+
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const webShareData = {
+      title: payload.titulo,
+      text: payload.texto,
+      url: payload.url
+    };
+
+    let canUseNative = true;
+    if (typeof navigator.canShare === 'function') {
+      try {
+        canUseNative = Boolean(navigator.canShare(webShareData));
+      } catch (_err) {
+        canUseNative = false;
+      }
+    }
+
+    if (canUseNative) {
+      try {
+        await navigator.share(webShareData);
+        showToast('¡Compartido con éxito!', 'success');
+        announceToScreenReader('Contenido compartido correctamente.');
+        return { shared: true, method: 'web_share' };
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { shared: false, cancelled: true, method: 'web_share' };
+        }
+        // Si el navegador bloquea o falla Web Share, abrir modal accesible de respaldo
+      }
+    }
+  }
+
+  openShareModal(payload);
+  return { shared: true, method: 'modal' };
+}

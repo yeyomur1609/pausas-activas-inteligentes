@@ -2973,3 +2973,194 @@ body[data-initial-view="login"] .toast-notification {
     padding: 2.2rem;
   }
 }
+
+/* ==========================================================================
+   FUNCIONALIDADES SOCIALES, MURO COMUNITARIO Y MODAL DE COMPARTIR
+   ========================================================================== */
+
+body.social-modal-open {
+  overflow: hidden;
+}
+
+.social-share-backdrop {
+  z-index: 140;
+}
+
+.social-share-dialog {
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.social-share-preview-box {
+  background-color: var(--color-30-surface-elevated);
+  border: 1px solid var(--color-30-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.social-share-preview-title {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.social-share-preview-url {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-10-accent-text);
+  word-break: break-all;
+}
+
+.social-share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.social-share-btn {
+  justify-content: center;
+  text-decoration: none;
+  gap: 0.45rem;
+}
+
+.social-share-footer {
+  padding-top: 0.25rem;
+}
+
+.social-publish-toggle-row {
+  border-top: 1px solid var(--surface-border);
+  margin-bottom: 0.5rem;
+}
+
+.community-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.community-composer-form {
+  margin-top: 0.85rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-30-surface-elevated);
+  border: 1px solid var(--color-30-border);
+}
+
+.community-textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.community-composer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.community-state-box {
+  background-color: var(--color-30-surface-elevated);
+  border: 1px dashed var(--color-30-border-strong);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.community-event-card {
+  background-color: var(--color-30-surface-elevated);
+  border: 1px solid var(--color-30-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.community-event-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.community-event-author {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.community-event-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-eucalyptus-soft);
+  border: 1px solid var(--color-eucalyptus-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-base);
+  flex-shrink: 0;
+}
+
+.community-event-name {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  display: block;
+}
+
+.community-event-meta {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.community-event-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.community-event-message {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.community-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding-top: 0.2rem;
+}
+
+.community-pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+@media (max-width: 479px) {
+  .social-share-grid {
+    grid-template-columns: 1fr;
+  }
+}

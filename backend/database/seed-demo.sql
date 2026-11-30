@@ -159,3 +159,50 @@ WHEN NOT MATCHED THEN
 
 SET IDENTITY_INSERT dbo.historial_pausas OFF;
 GO
+
+-- 4. Actividad comunitaria demo inicial
+IF OBJECT_ID(N'dbo.actividad_comunidad', N'U') IS NOT NULL
+BEGIN
+    SET IDENTITY_INSERT dbo.actividad_comunidad ON;
+
+    MERGE dbo.actividad_comunidad AS target
+    USING (VALUES
+        (
+            1, 2, N'rutina_completada',
+            N'Completó Alivio Cervical y Descanso Visual Express',
+            N'Pausa ergonómica de 3 min frente al escritorio para liberar cuello y descansar la vista con la regla 20-20-20.',
+            N'{"duracion_minutos":3,"rutina_id":1,"modo_sentado":false}',
+            N'publico',
+            DATEADD(HOUR, -6, SYSUTCDATETIME())
+        ),
+        (
+            2, 2, N'parque_favorito',
+            N'Recomendó Parque Público Lineal Santa Catarina',
+            N'Excelente andador accesible con sombra natural y bancas para caminatas activas de 10 minutos.',
+            N'{"parque_osm_id":"osm_sc_lineal_101","accesible_silla_ruedas":true}',
+            N'publico',
+            DATEADD(HOUR, -3, SYSUTCDATETIME())
+        ),
+        (
+            3, 1, N'racha_activa',
+            N'Racha de 5 días consecutivos de bienestar',
+            N'Cinco días seguidos cuidando la postura y cumpliendo la meta diaria de pausas activas.',
+            N'{"racha_actual":5,"meta_diaria_min":20}',
+            N'publico',
+            DATEADD(MINUTE, -45, SYSUTCDATETIME())
+        )
+    ) AS source (id, usuario_id, tipo_evento, titulo, mensaje, metadatos, visibilidad, creado_en)
+    ON target.id = source.id
+    WHEN MATCHED THEN
+        UPDATE SET
+            titulo = source.titulo,
+            mensaje = source.mensaje,
+            metadatos = source.metadatos,
+            visibilidad = source.visibilidad
+    WHEN NOT MATCHED THEN
+        INSERT (id, usuario_id, tipo_evento, titulo, mensaje, metadatos, visibilidad, creado_en)
+        VALUES (source.id, source.usuario_id, source.tipo_evento, source.titulo, source.mensaje, source.metadatos, source.visibilidad, source.creado_en);
+
+    SET IDENTITY_INSERT dbo.actividad_comunidad OFF;
+END;
+GO

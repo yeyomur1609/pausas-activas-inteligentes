@@ -8,8 +8,10 @@ namespace App\Controllers;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\RateLimitMiddleware;
+use App\Models\ActividadComunidadModel;
 use App\Models\HistorialModel;
 use App\Models\ParqueFavoritoModel;
+use App\Models\UsuarioModel;
 use App\Services\OsmCacheService;
 
 final class MapaController
@@ -146,11 +148,50 @@ final class MapaController
         switch ($accion) {
             case 'guardar_favorito':
                 $guardado = ParqueFavoritoModel::guardarFavorito($sessionUser['id'], $body);
+                $eventoSocial = null;
+                $permitePublico = UsuarioModel::comparteActividadPublica($sessionUser['id']);
+                $solicitaPublicar = array_key_exists('publicar_comunidad', $body)
+                    ? (bool)$body['publicar_comunidad']
+                    : $permitePublico;
+
+                if ($solicitaPublicar && !empty($guardado['nombre'])) {
+                    try {
+                        $nombreParque = ActividadComunidadModel::sanitizarTexto((string)$guardado['nombre'], 85);
+                        $direccionParque = ActividadComunidadModel::sanitizarTexto(
+                            (string)($guardado['direccion'] ?? 'Santa Catarina, Nuevo León'),
+                            140
+                        );
+                        $accesibleSilla = !empty($guardado['accesibilidad_silla']);
+                        $eventoSocial = ActividadComunidadModel::crearEvento(
+                            $sessionUser['id'],
+                            'parque_favorito',
+                            sprintf('Recomendó %s', $nombreParque),
+                            sprintf(
+                                'Guardó como parque favorito en %s%s.',
+                                $direccionParque,
+                                $accesibleSilla ? ' (apto para silla de ruedas)' : ''
+                            ),
+                            [
+                                'parque_osm_id'          => (string)($guardado['parque_osm_id'] ?? ''),
+                                'parque_nombre'          => $nombreParque,
+                                'lat'                    => (float)($guardado['lat'] ?? 0),
+                                'lng'                    => (float)($guardado['lng'] ?? 0),
+                                'accesible_silla_ruedas' => $accesibleSilla,
+                            ],
+                            'publico'
+                        );
+                        $eventoSocial['es_propio'] = true;
+                    } catch (\Throwable $e) {
+                        error_log('[MapaController Social Publish Warning] ' . $e->getMessage());
+                    }
+                }
+
                 self::json(201, [
-                    'ok'        => true,
-                    'mensaje'   => 'Parque público guardado en tus favoritos.',
-                    'favorito'  => $guardado,
-                    'favoritos' => ParqueFavoritoModel::listarPorUsuario($sessionUser['id']),
+                    'ok'            => true,
+                    'mensaje'       => 'Parque público guardado en tus favoritos.',
+                    'favorito'      => $guardado,
+                    'favoritos'     => ParqueFavoritoModel::listarPorUsuario($sessionUser['id']),
+                    'evento_social' => $eventoSocial,
                 ]);
                 break;
 

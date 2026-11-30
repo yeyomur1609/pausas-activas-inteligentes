@@ -7,7 +7,20 @@
   <meta name="description" content="Generador inteligente de pausas activas en 3 pasos, reproductor guiado en 2 columnas y adaptaciones para silla de ruedas.">
   <meta name="theme-color" content="#2e6f65">
 
-  <link rel="canonical" href="https://pausasactivas.edu.mx/rutinas">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Pausas Activas Inteligentes">
+  <meta property="og:title" content="Rutinas Guiadas e Inclusivas | Pausas Activas Inteligentes">
+  <meta property="og:description" content="Generador inteligente de pausas activas en 3 pasos, reproductor guiado y adaptaciones para silla de ruedas.">
+  <meta property="og:url" content="https://pausas-activas-inteligentes.vercel.app/rutinas">
+  <meta property="og:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
+  <meta property="og:image:alt" content="Rutinas guiadas e inclusivas de Pausas Activas Inteligentes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rutinas Guiadas e Inclusivas | Pausas Activas Inteligentes">
+  <meta name="twitter:description" content="Pausas activas ergonómicas de 3 a 10 minutos con guía visual y modo sentado inclusivo.">
+  <meta name="twitter:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
+
+  <link rel="canonical" href="https://pausas-activas-inteligentes.vercel.app/rutinas">
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <link rel="apple-touch-icon" href="public/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,8 +176,16 @@
           </div>
         </div>
 
+        <div class="toggle-row social-publish-toggle-row mt-3">
+          <label for="chk-routine-publish-community" class="form-label">
+            Publicar este logro en el muro público de la comunidad
+          </label>
+          <input type="checkbox" id="chk-routine-publish-community" checked>
+        </div>
+
         <div class="player-controls">
           <button type="button" id="btn-save-routine-eval" class="btn btn-primary">Guardar Evaluación en mi Historial</button>
+          <button type="button" id="btn-share-routine-achievement" class="btn btn-eucalyptus">Compartir logro</button>
           <button type="button" class="btn btn-secondary" data-start-routine-id="1">Repetir Pausa Express</button>
           <a href="parques.html" class="btn btn-accent-outline">Ver Parques Cercanos</a>
         </div>

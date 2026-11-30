@@ -111,6 +111,10 @@ final class UsuariosController
         $ocupacion = (string)($body['ocupacion'] ?? 'estudiante');
         $metaMin   = (int)($body['meta_diaria_min'] ?? 15);
         $prefs     = is_array($body['preferencias'] ?? null) ? $body['preferencias'] : null;
+        if (array_key_exists('compartir_actividad_publica', $body)) {
+            $prefs = is_array($prefs) ? $prefs : [];
+            $prefs['compartir_actividad_publica'] = (bool)$body['compartir_actividad_publica'];
+        }
 
         if (mb_strlen($nombre, 'UTF-8') < 2) {
             self::json(422, ['ok' => false, 'error' => 'El nombre o alias debe tener al menos 2 caracteres.']);
@@ -140,6 +144,9 @@ final class UsuariosController
     private static function guardarPreferencias(int $usuarioId, array $body): void
     {
         $prefs = is_array($body['preferencias'] ?? null) ? $body['preferencias'] : $body;
+        if (array_key_exists('compartir_actividad_publica', $body) && !array_key_exists('compartir_actividad_publica', $prefs)) {
+            $prefs['compartir_actividad_publica'] = (bool)$body['compartir_actividad_publica'];
+        }
         $actualizado = UsuarioModel::updatePreferences($usuarioId, $prefs);
 
         if ($actualizado === null) {

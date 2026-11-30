@@ -8,8 +8,10 @@ namespace App\Controllers;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\RateLimitMiddleware;
+use App\Models\ActividadComunidadModel;
 use App\Models\HistorialModel;
 use App\Models\RutinaModel;
+use App\Models\UsuarioModel;
 
 final class RutinasController
 {
@@ -82,11 +84,64 @@ final class RutinasController
             $resultado = HistorialModel::registrarPausa($sessionUser['id'], $body);
             $estadisticas = HistorialModel::obtenerEstadisticasUsuario($sessionUser['id']);
 
+            $eventoSocial = null;
+            $permitePublico = UsuarioModel::comparteActividadPublica($sessionUser['id']);
+            $solicitaPublicar = array_key_exists('publicar_comunidad', $body)
+                ? (bool)$body['publicar_comunidad']
+                : $permitePublico;
+
+            if ($solicitaPublicar) {
+                try {
+                    $rutinaId = !empty($body['rutina_id']) ? (int)$body['rutina_id'] : 0;
+                    $rutinaInfo = $rutinaId > 0 ? RutinaModel::obtenerPorId($rutinaId) : null;
+                    $tituloRutina = ActividadComunidadModel::sanitizarTexto(
+                        (string)($body['rutina_titulo'] ?? ($rutinaInfo['titulo'] ?? 'Pausa Activa Guiada')),
+                        85
+                    );
+                    $minutos = (int)($resultado['tiempo_minutos'] ?? 3);
+                    $rachaActual = (int)($resultado['racha_actual'] ?? 1);
+                    $sentado = !empty($body['completada_sentado']);
+                    $esHitoRacha = in_array($rachaActual, [3, 7, 14, 30], true);
+
+                    $tipoEvento = $esHitoRacha ? 'racha_activa' : 'rutina_completada';
+                    $tituloEvento = $esHitoRacha
+                        ? sprintf('Alcanzó una racha de %d días activos', $rachaActual)
+                        : sprintf('Completó %s', $tituloRutina);
+                    $mensajeEvento = sprintf(
+                        'Pausa activa de %d min%s · Racha actual: %d %s.',
+                        $minutos,
+                        $sentado ? ' en modo sentado inclusivo' : '',
+                        $rachaActual,
+                        $rachaActual === 1 ? 'día' : 'días'
+                    );
+
+                    $eventoSocial = ActividadComunidadModel::crearEvento(
+                        $sessionUser['id'],
+                        $tipoEvento,
+                        $tituloEvento,
+                        $mensajeEvento,
+                        [
+                            'duracion_minutos' => $minutos,
+                            'rutina_id'        => $rutinaId > 0 ? $rutinaId : null,
+                            'rutina_titulo'    => $tituloRutina,
+                            'racha_actual'     => $rachaActual,
+                            'modo_sentado'     => $sentado,
+                            'ubicacion'        => (string)($body['ubicacion_nombre'] ?? ''),
+                        ],
+                        'publico'
+                    );
+                    $eventoSocial['es_propio'] = true;
+                } catch (\Throwable $e) {
+                    error_log('[RutinasController Social Publish Warning] ' . $e->getMessage());
+                }
+            }
+
             self::json(201, [
-                'ok'           => true,
-                'mensaje'      => '¡Pausa activa completada! Tu racha e historial han sido actualizados.',
-                'resultado'    => $resultado,
-                'estadisticas' => $estadisticas,
+                'ok'            => true,
+                'mensaje'       => '¡Pausa activa completada! Tu racha e historial han sido actualizados.',
+                'resultado'     => $resultado,
+                'estadisticas'  => $estadisticas,
+                'evento_social' => $eventoSocial,
             ]);
         }
 

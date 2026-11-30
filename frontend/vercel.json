@@ -2,6 +2,7 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://pausas-activas-inteligentes.onrender.com/api/:path*" },
+    { "source": "/og-cover.png", "destination": "/public/og-cover.png" },
     { "source": "/login", "destination": "/login.html" },
     { "source": "/parques", "destination": "/parques.html" },
     { "source": "/rutinas", "destination": "/rutinas.html" },

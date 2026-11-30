@@ -128,6 +128,12 @@ function buildCacheableUserSnapshot(user, includePhoto = true) {
     mejor_racha: Number(user.mejor_racha || 0),
     ultima_pausa_fecha: user.ultima_pausa_fecha || null,
     meta_diaria_min: Number(user.meta_diaria_min || 15),
+    compartir_actividad_publica:
+      user.compartir_actividad_publica !== undefined
+        ? Boolean(user.compartir_actividad_publica)
+        : prefs && prefs.compartir_actividad_publica !== undefined
+          ? Boolean(prefs.compartir_actividad_publica)
+          : true,
     preferencias: prefs
   };
 }
@@ -453,6 +459,30 @@ export async function syncSession(options = {}) {
   return res;
 }
 
+export function obtenerFeedComunidad(limit = 20, offset = 0) {
+  const safeLimit = Math.max(1, Math.min(50, Number(limit || 20)));
+  const safeOffset = Math.max(0, Number(offset || 0));
+  return request('social.php', {
+    method: 'GET',
+    params: { limit: safeLimit, offset: safeOffset },
+    silentColdStart: true
+  });
+}
+
+export function publicarActividadSocial(payload) {
+  return request('social.php', {
+    method: 'POST',
+    body: payload
+  });
+}
+
+export function eliminarActividadSocial(id) {
+  return request('social.php', {
+    method: 'DELETE',
+    params: { id: Number(id) }
+  });
+}
+
 export const ApiClient = {
   request,
   syncSession,
@@ -765,22 +795,33 @@ export const ApiClient = {
     },
     registrarPausa(datosPausa) {
       const mins = Math.max(1, Math.round(Number(datosPausa.duracion_segundos || 180) / 60));
+      const payload = {
+        accion: 'completar_pausa',
+        rutina_id: datosPausa.rutina_id || 1,
+        rutina_titulo: datosPausa.rutina_titulo || undefined,
+        ubicacion_nombre: datosPausa.parque_nombre || 'Espacio Personal / Santa Catarina',
+        parque_osm_id: datosPausa.parque_osm_id || null,
+        actividad_realizada: datosPausa.actividad || 'computadora',
+        necesidad_atendida: datosPausa.necesidad || 'moverse',
+        tiempo_minutos: mins,
+        completada_sentado: Boolean(datosPausa.modo_sentado),
+        esfuerzo: Number(datosPausa.esfuerzo || 3),
+        calificacion: Number(datosPausa.calificacion || datosPausa.utilidad || 5)
+      };
+      if (datosPausa.publicar_comunidad !== undefined) {
+        payload.publicar_comunidad = Boolean(datosPausa.publicar_comunidad);
+      }
       return request('rutinas.php?accion=completar_pausa', {
         method: 'POST',
-        body: {
-          accion: 'completar_pausa',
-          rutina_id: datosPausa.rutina_id || 1,
-          ubicacion_nombre: datosPausa.parque_nombre || 'Espacio Personal / Santa Catarina',
-          parque_osm_id: datosPausa.parque_osm_id || null,
-          actividad_realizada: datosPausa.actividad || 'computadora',
-          necesidad_atendida: datosPausa.necesidad || 'moverse',
-          tiempo_minutos: mins,
-          completada_sentado: Boolean(datosPausa.modo_sentado),
-          esfuerzo: Number(datosPausa.esfuerzo || 3),
-          calificacion: Number(datosPausa.calificacion || datosPausa.utilidad || 5)
-        }
+        body: payload
       });
     }
+  },
+
+  social: {
+    obtenerFeedComunidad,
+    publicarActividadSocial,
+    eliminarActividadSocial
   },
 
   chat: {

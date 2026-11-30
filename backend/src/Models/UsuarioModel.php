@@ -41,7 +41,43 @@ final class UsuarioModel
         'tiempo_defecto'              => 3,
         'objetivo_defecto'            => 'relajarse',
         'chatbot_habilitado'          => true,
+        'compartir_actividad_publica' => true,
     ];
+
+    private static ?bool $hasCompartirColumnCache = null;
+
+    private static function hasCompartirActividadColumn(PDO $pdo): bool
+    {
+        if (self::$hasCompartirColumnCache !== null) {
+            return self::$hasCompartirColumnCache;
+        }
+
+        try {
+            if (self::isSqlSrv()) {
+                $val = $pdo->query("SELECT COL_LENGTH(N'dbo.usuarios', N'compartir_actividad_publica')")->fetchColumn();
+                self::$hasCompartirColumnCache = ($val !== false && $val !== null);
+            } else {
+                $stmt = $pdo->query("SHOW COLUMNS FROM usuarios LIKE 'compartir_actividad_publica'");
+                self::$hasCompartirColumnCache = ($stmt !== false && $stmt->fetch(PDO::FETCH_ASSOC) !== false);
+            }
+        } catch (\Throwable $e) {
+            self::$hasCompartirColumnCache = false;
+        }
+
+        return self::$hasCompartirColumnCache;
+    }
+
+    /**
+     * Indica si el usuario permite publicar automáticamente sus actividades en el muro público.
+     */
+    public static function comparteActividadPublica(int $usuarioId): bool
+    {
+        $user = self::findById($usuarioId);
+        if ($user === null) {
+            return false;
+        }
+        return (bool)($user['compartir_actividad_publica'] ?? $user['preferencias']['compartir_actividad_publica'] ?? true);
+    }
 
     private static function isSqlSrv(): bool
     {
@@ -633,22 +669,45 @@ final class UsuarioModel
         }
 
         $nowExpr = self::nowSql();
-        $stmt = $pdo->prepare(
-            "UPDATE usuarios
-             SET nombre = :nombre,
-                 ocupacion = :ocupacion,
-                 meta_diaria_min = :meta,
-                 preferencias_json = :prefs,
-                 actualizado_en = {$nowExpr}
-             WHERE id = :id"
-        );
-        $stmt->execute([
-            ':nombre'    => mb_substr(trim($nombre), 0, 100, 'UTF-8'),
-            ':ocupacion' => $ocupacionValida,
-            ':meta'      => $metaValida,
-            ':prefs'     => json_encode($prefsFusionadas, JSON_UNESCAPED_UNICODE),
-            ':id'        => $usuarioId,
-        ]);
+        $compartirPublico = !empty($prefsFusionadas['compartir_actividad_publica']) ? 1 : 0;
+
+        if (self::hasCompartirActividadColumn($pdo)) {
+            $stmt = $pdo->prepare(
+                "UPDATE usuarios
+                 SET nombre = :nombre,
+                     ocupacion = :ocupacion,
+                     meta_diaria_min = :meta,
+                     preferencias_json = :prefs,
+                     compartir_actividad_publica = :compartir,
+                     actualizado_en = {$nowExpr}
+                 WHERE id = :id"
+            );
+            $stmt->execute([
+                ':nombre'    => mb_substr(trim($nombre), 0, 100, 'UTF-8'),
+                ':ocupacion' => $ocupacionValida,
+                ':meta'      => $metaValida,
+                ':prefs'     => json_encode($prefsFusionadas, JSON_UNESCAPED_UNICODE),
+                ':compartir' => $compartirPublico,
+                ':id'        => $usuarioId,
+            ]);
+        } else {
+            $stmt = $pdo->prepare(
+                "UPDATE usuarios
+                 SET nombre = :nombre,
+                     ocupacion = :ocupacion,
+                     meta_diaria_min = :meta,
+                     preferencias_json = :prefs,
+                     actualizado_en = {$nowExpr}
+                 WHERE id = :id"
+            );
+            $stmt->execute([
+                ':nombre'    => mb_substr(trim($nombre), 0, 100, 'UTF-8'),
+                ':ocupacion' => $ocupacionValida,
+                ':meta'      => $metaValida,
+                ':prefs'     => json_encode($prefsFusionadas, JSON_UNESCAPED_UNICODE),
+                ':id'        => $usuarioId,
+            ]);
+        }
 
         return self::findById($usuarioId);
     }
@@ -665,11 +724,28 @@ final class UsuarioModel
 
         $pdo = Database::getConnection();
         $nowExpr = self::nowSql();
-        $stmt = $pdo->prepare("UPDATE usuarios SET preferencias_json = :prefs, actualizado_en = {$nowExpr} WHERE id = :id");
-        $stmt->execute([
-            ':prefs' => json_encode($prefsLimpias, JSON_UNESCAPED_UNICODE),
-            ':id'    => $usuarioId,
-        ]);
+        $compartirPublico = !empty($prefsLimpias['compartir_actividad_publica']) ? 1 : 0;
+
+        if (self::hasCompartirActividadColumn($pdo)) {
+            $stmt = $pdo->prepare(
+                "UPDATE usuarios
+                 SET preferencias_json = :prefs,
+                     compartir_actividad_publica = :compartir,
+                     actualizado_en = {$nowExpr}
+                 WHERE id = :id"
+            );
+            $stmt->execute([
+                ':prefs'     => json_encode($prefsLimpias, JSON_UNESCAPED_UNICODE),
+                ':compartir' => $compartirPublico,
+                ':id'        => $usuarioId,
+            ]);
+        } else {
+            $stmt = $pdo->prepare("UPDATE usuarios SET preferencias_json = :prefs, actualizado_en = {$nowExpr} WHERE id = :id");
+            $stmt->execute([
+                ':prefs' => json_encode($prefsLimpias, JSON_UNESCAPED_UNICODE),
+                ':id'    => $usuarioId,
+            ]);
+        }
 
         return self::findById($usuarioId);
     }
@@ -829,6 +905,9 @@ final class UsuarioModel
             'tiempo_defecto'              => $tiempoDef,
             'objetivo_defecto'            => $objetivoDef,
             'chatbot_habilitado'          => array_key_exists('chatbot_habilitado', $prefs) ? (bool)$prefs['chatbot_habilitado'] : true,
+            'compartir_actividad_publica' => array_key_exists('compartir_actividad_publica', $prefs)
+                ? (bool)$prefs['compartir_actividad_publica']
+                : true,
         ];
     }
 
@@ -849,9 +928,17 @@ final class UsuarioModel
         $row['racha_actual']         = (int)($row['racha_actual'] ?? 0);
         $row['mejor_racha']          = (int)($row['mejor_racha'] ?? 0);
         $row['meta_diaria_min']      = (int)($row['meta_diaria_min'] ?? 15);
-        $row['preferencias']         = self::sanitizePreferences(
+        $prefsHidratadas             = self::sanitizePreferences(
             is_array($prefsRaw) ? array_merge(self::PREFERENCIAS_DEFAULT, $prefsRaw) : self::PREFERENCIAS_DEFAULT
         );
+
+        $compartirPublica = array_key_exists('compartir_actividad_publica', $row)
+            ? (bool)$row['compartir_actividad_publica']
+            : (bool)$prefsHidratadas['compartir_actividad_publica'];
+
+        $prefsHidratadas['compartir_actividad_publica'] = $compartirPublica;
+        $row['compartir_actividad_publica'] = $compartirPublica;
+        $row['preferencias'] = $prefsHidratadas;
 
         return $row;
     }
@@ -869,6 +956,10 @@ final class UsuarioModel
         $horasDesde = max(0, (int)($user['horas_desde_registro'] ?? 0));
         $horasRestantes = !$verificado ? max(0, 168 - $horasDesde) : null;
         $diasRestantes  = !$verificado ? max(1, (int)ceil($horasRestantes / 24)) : null;
+        $prefs = $user['preferencias'] ?? self::PREFERENCIAS_DEFAULT;
+        $compartirPublica = array_key_exists('compartir_actividad_publica', $user)
+            ? (bool)$user['compartir_actividad_publica']
+            : (bool)($prefs['compartir_actividad_publica'] ?? true);
 
         return [
             'id'                           => (int)($user['id'] ?? 0),
@@ -884,7 +975,8 @@ final class UsuarioModel
             'mejor_racha'                  => (int)($user['mejor_racha'] ?? 0),
             'ultima_pausa_fecha'           => $user['ultima_pausa_fecha'] ?? null,
             'meta_diaria_min'              => (int)($user['meta_diaria_min'] ?? 15),
-            'preferencias'                 => $user['preferencias'] ?? self::PREFERENCIAS_DEFAULT,
+            'compartir_actividad_publica'  => $compartirPublica,
+            'preferencias'                 => $prefs,
             'creado_en'                    => $user['creado_en'] ?? null,
         ];
     }

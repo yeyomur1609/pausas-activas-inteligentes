@@ -63,6 +63,7 @@ function syncSettingsFormFields() {
   const chkMotion = document.getElementById('pref-reducir-movimiento');
   const chkSound = document.getElementById('pref-alertas-sonoras');
   const chkChatbot = document.getElementById('pref-chatbot-habilitado');
+  const chkCompartirPublico = document.getElementById('pref-compartir-publico');
   const selFont = document.getElementById('pref-escala-fuente');
   const selFreq = document.getElementById('pref-frecuencia-min');
   const selUbicacionDef = document.getElementById('pref-ubicacion-defecto');
@@ -82,6 +83,7 @@ function syncSettingsFormFields() {
   if (chkMotion) chkMotion.checked = Boolean(a11yState.reducir_movimiento);
   if (chkSound) chkSound.checked = Boolean(a11yState.alertas_sonoras);
   if (chkChatbot) chkChatbot.checked = Boolean(a11yState.chatbot_habilitado);
+  if (chkCompartirPublico) chkCompartirPublico.checked = Boolean(a11yState.compartir_actividad_publica);
   if (selFont) selFont.value = escala || 'normal';
   if (selFreq) selFreq.value = String(a11yState.frecuencia_pausa_min || 45);
   if (selUbicacionDef) selUbicacionDef.value = a11yState.ubicacion_defecto || 'computadora';
@@ -227,6 +229,10 @@ function bindSettingsEvents() {
       a11yState.reducir_movimiento = document.getElementById('pref-reducir-movimiento').checked;
       a11yState.alertas_sonoras = document.getElementById('pref-alertas-sonoras').checked;
       a11yState.chatbot_habilitado = document.getElementById('pref-chatbot-habilitado').checked;
+      const chkCompartir = document.getElementById('pref-compartir-publico');
+      if (chkCompartir) {
+        a11yState.compartir_actividad_publica = Boolean(chkCompartir.checked);
+      }
       a11yState.escala_fuente = document.getElementById('pref-escala-fuente').value;
       a11yState.frecuencia_pausa_min = Number(document.getElementById('pref-frecuencia-min').value || 45);
       a11yState.ubicacion_defecto = document.getElementById('pref-ubicacion-defecto').value;
@@ -392,6 +398,8 @@ async function bootAjustesPage() {
     const res = await ApiClient.usuarios.perfil();
     if (res && res.usuario) {
       setSessionUser(res.usuario);
+      hydrateUserPreferencesFromServer(res.usuario);
+      syncSettingsFormFields();
       syncLayoutUserUI(res.usuario);
       syncSettingsAccountUI(res.usuario);
     }
