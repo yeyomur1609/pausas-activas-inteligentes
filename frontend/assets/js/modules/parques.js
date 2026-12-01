@@ -211,8 +211,8 @@ function renderParksCatalog() {
   if (mapState.isLoadingParks && mapState.parks.length === 0) {
     container.innerHTML = `
       <li class="card">
-        <h2 class="module-card-title">Consultando OpenStreetMap (Overpass API)...</h2>
-        <p class="module-card-desc">Obteniendo parques públicos, áreas recreativas, equipamiento y distancias en tiempo real.</p>
+        <h2 class="module-card-title">Buscando parques cercanos…</h2>
+        <p class="module-card-desc">Obteniendo parques públicos, equipamiento y distancias en tu zona.</p>
       </li>
     `;
     return;
@@ -221,10 +221,10 @@ function renderParksCatalog() {
   if (mapState.parksErrorMessage && mapState.parks.length === 0) {
     container.innerHTML = `
       <li class="card">
-        <h2 class="module-card-title">No se pudo conectar con Overpass API</h2>
+        <h2 class="module-card-title">No se pudieron cargar los parques cercanos</h2>
         <p class="module-card-desc">${escapeHtml(mapState.parksErrorMessage)}</p>
         <button type="button" class="btn btn-primary btn-sm mt-3" data-action="retry-overpass">
-          Reintentar consulta en Overpass API
+          Reintentar
         </button>
       </li>
     `;
@@ -235,8 +235,8 @@ function renderParksCatalog() {
   if (filtered.length === 0) {
     container.innerHTML = `
       <li class="card">
-        <h2 class="module-card-title">Sin parques para este filtro o radio</h2>
-        <p class="module-card-desc">Prueba seleccionando "Todos los parques" o moviendo el mapa hacia otra zona.</p>
+        <h2 class="module-card-title">Sin parques para este filtro o zona</h2>
+        <p class="module-card-desc">Prueba seleccionando "Todos" o moviendo el mapa hacia otra zona.</p>
       </li>
     `;
     return;
@@ -256,7 +256,7 @@ function renderParksCatalog() {
           <button type="button" class="park-item-card ${isSelected ? 'selected' : ''}" data-select-park-id="${escapeHtml(park.id)}" aria-pressed="${isSelected ? 'true' : 'false'}">
             <span class="module-card-header">
               <span class="badge ${park.accesible_silla_ruedas ? 'badge-success' : 'badge-info'}">
-                ${park.accesible_silla_ruedas ? '♿ Silla de ruedas (OSM)' : '🌳 Parque OSM'}
+                ${park.accesible_silla_ruedas ? '♿ Accesible' : '🌳 Parque público'}
               </span>
               <span class="stat-label">${park.distancia_m} m (~${idaVueltaMin} min ida/vuelta) ${isFav ? '★' : ''}</span>
             </span>
@@ -348,7 +348,7 @@ function updateUserLocationMarker(lat, lng, accuracyMeters) {
   if (!mapState.leafletMap || typeof window.L === 'undefined') return;
   const popupLabel = mapState.hasLiveGeolocation
     ? `<strong>Tu ubicación en tiempo real</strong><br>Precisión GPS: ±${Math.round(accuracyMeters || 15)} m`
-    : '<strong>Centro de búsqueda actual</strong><br>Activa GPS en "Mi Ubicación" para rastreo continuo';
+    : '<strong>Centro de búsqueda actual</strong><br>Activa GPS en "Mi ubicación" para rastreo continuo';
 
   if (mapState.userLocationMarker) {
     mapState.userLocationMarker.setLatLng([lat, lng]);
@@ -407,8 +407,8 @@ function normalizeServerParks(rawParks, refLat, refLng) {
       return {
         id: String(p.id || p.parque_osm_id || p.osm_id || `osm-park-${idx}`),
         osm_id: String(p.parque_osm_id || p.osm_id || p.id || `osm_sc_${idx}`),
-        nombre: p.nombre || 'Parque Público (OpenStreetMap)',
-        direccion: p.direccion || 'Área pública verificada en OpenStreetMap',
+        nombre: p.nombre || 'Parque público',
+        direccion: p.direccion || 'Santa Catarina, N.L.',
         latitud: pLat,
         longitud: pLng,
         distancia_m: calculateDistanceMeters(refLat, refLng, pLat, pLng),
@@ -481,7 +481,7 @@ async function fetchNearbyParks(lat, lng, radio = DEFAULT_SEARCH_RADIUS, { force
         .sort((a, b) => a.distancia_m - b.distancia_m);
       applyLoadedParks(
         recalculated,
-        `OpenStreetMap Overpass (${recalculated.length} parques • Caché en memoria)`,
+        `${recalculated.length} parques cercanos`,
         clampedRadio
       );
       return;
@@ -500,9 +500,9 @@ async function fetchNearbyParks(lat, lng, radio = DEFAULT_SEARCH_RADIUS, { force
   mapState.isLoadingParks = true;
   mapState.parksErrorMessage = null;
   mapState.lastParksFetchCoords = { lat, lng };
-  setMapLoadingIndicator(true, 'Consultando parques en OpenStreetMap…');
+  setMapLoadingIndicator(true, 'Buscando parques cercanos…');
   if (statusBadge && mapState.parks.length === 0) {
-    statusBadge.textContent = 'Consultando OpenStreetMap Overpass API en vivo...';
+    statusBadge.textContent = 'Buscando parques cercanos…';
   }
   if (mapState.parks.length === 0) {
     renderParksCatalog();
@@ -517,7 +517,7 @@ async function fetchNearbyParks(lat, lng, radio = DEFAULT_SEARCH_RADIUS, { force
     setMapLoadingIndicator(false);
 
     if (!res || res.ok === false || !Array.isArray(res.parques)) {
-      throw new Error((res && res.error) || 'Respuesta inválida de OpenStreetMap Overpass API.');
+      throw new Error((res && res.error) || 'No se pudieron obtener los parques cercanos en este momento.');
     }
 
     const normalized = normalizeServerParks(res.parques, mapState.userCoords.lat, mapState.userCoords.lng);
@@ -527,10 +527,8 @@ async function fetchNearbyParks(lat, lng, radio = DEFAULT_SEARCH_RADIUS, { force
     });
 
     const sourceLabel = res.cache_stale
-      ? `OpenStreetMap (${normalized.length} parques • Respaldo reciente)`
-      : res.fuente_cache
-        ? `OpenStreetMap Overpass (${normalized.length} parques • Caché rápido)`
-        : `OpenStreetMap Overpass en Vivo (${normalized.length} parques)`;
+      ? `${normalized.length} parques cercanos · datos recientes`
+      : `${normalized.length} parques cercanos`;
     applyLoadedParks(normalized, sourceLabel, clampedRadio);
   } catch (err) {
     // Ignorar peticiones canceladas intencionalmente por movimiento del mapa o cambio de consulta
@@ -542,14 +540,14 @@ async function fetchNearbyParks(lat, lng, radio = DEFAULT_SEARCH_RADIUS, { force
     mapState.isLoadingParks = false;
     mapState.activeParksAbortController = null;
     setMapLoadingIndicator(false);
-    mapState.parksErrorMessage = (err && err.message) || 'Error al consultar OpenStreetMap Overpass API.';
+    mapState.parksErrorMessage = (err && err.message) || 'No se pudieron cargar los parques cercanos.';
 
     if (mapState.parks.length === 0) {
       renderLeafletMarkers();
-      renderSelectedParkEmptyState('No se pudieron cargar parques desde Overpass API', mapState.parksErrorMessage);
+      renderSelectedParkEmptyState('No se pudieron cargar los parques cercanos', mapState.parksErrorMessage);
       renderParksCatalog();
     }
-    if (statusBadge) statusBadge.textContent = 'Error temporal al consultar Overpass API';
+    if (statusBadge) statusBadge.textContent = 'Error temporal al cargar parques';
     showToast(mapState.parksErrorMessage, 'error');
   }
 }
@@ -587,7 +585,7 @@ function setMapBaseLayer(mode, persist = true) {
 function startRealtimeGeolocationWatch(centerOnNextFix = false) {
   if (!('geolocation' in navigator)) {
     const statusBadge = document.getElementById('map-status-badge');
-    if (statusBadge) statusBadge.textContent = 'Geolocalización no soportada • Mostrando área actual';
+    if (statusBadge) statusBadge.textContent = 'Geolocalización no soportada · Mostrando área actual';
     return;
   }
   if (centerOnNextFix) mapState.shouldCenterOnNextFix = true;
@@ -626,8 +624,8 @@ function startRealtimeGeolocationWatch(centerOnNextFix = false) {
       if (statusBadge && mapState.parks.length === 0) {
         statusBadge.textContent =
           geoErr && geoErr.code === 1
-            ? 'Permiso GPS denegado • Consultando OSM en zona actual'
-            : 'Señal GPS no disponible • Consultando OSM en zona actual';
+            ? 'Permiso GPS denegado · Buscando parques en la zona'
+            : 'Señal GPS no disponible · Buscando parques en la zona';
       }
     },
     { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
@@ -818,7 +816,7 @@ function bindParkEvents() {
       }
 
       try {
-        setMapLoadingIndicator(true, 'Buscando zona en OpenStreetMap…');
+        setMapLoadingIndicator(true, 'Buscando ubicación…');
         const geoRes = await ApiClient.mapa.buscarDireccion(`${query}, Santa Catarina, Nuevo Leon`);
         setMapLoadingIndicator(false);
         const candidatos = geoRes && (geoRes.lugares || geoRes.resultados);
@@ -850,7 +848,7 @@ function bindParkEvents() {
         showToast('Tu navegador no soporta geolocalización.', 'error');
         return;
       }
-      showToast('Obteniendo ubicación GPS de alta precisión...', 'info');
+      showToast('Obteniendo ubicación GPS de alta precisión…', 'info');
       mapState.shouldCenterOnNextFix = true;
       startRealtimeGeolocationWatch(true);
       navigator.geolocation.getCurrentPosition(
@@ -987,7 +985,7 @@ function initLeafletMap() {
   // Capa 2: Mapa Estándar OpenStreetMap
   mapState.baseLayers.standard = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors • Overpass API en Vivo'
+    attribution: '&copy; OpenStreetMap contributors'
   });
 
   // Capas independientes de marcadores y rutas (persisten al alternar Satelital / Estándar)

@@ -217,8 +217,11 @@ function bindSettingsEvents() {
 
   const formA11y = document.getElementById('form-settings-a11y');
   if (formA11y) {
+    let a11ySaveSeq = 0;
+    let lastConfirmedState = { ...a11yState };
+
     const syncAndSaveA11yFromForm = async ({ notifySuccess = true } = {}) => {
-      const prevState = { ...a11yState };
+      const seq = ++a11ySaveSeq;
       const submitBtn = formA11y.querySelector('button[type="submit"]');
 
       a11yState.tema_claro = document.getElementById('pref-tema-claro').checked;
@@ -239,6 +242,7 @@ function bindSettingsEvents() {
       a11yState.tiempo_defecto = Number(document.getElementById('pref-tiempo-defecto').value || 3);
       a11yState.objetivo_defecto = document.getElementById('pref-objetivo-defecto').value;
 
+      const intendedSnapshot = { ...a11yState };
       applyA11yToDOM();
       scheduleErgonomicReminderTimer();
 
@@ -249,11 +253,15 @@ function bindSettingsEvents() {
 
       try {
         await saveA11yPreferences({ throwOnError: true });
-        if (notifySuccess) {
-          showToast('Preferencias guardadas correctamente.', 'success');
+        if (seq === a11ySaveSeq) {
+          lastConfirmedState = intendedSnapshot;
+          if (notifySuccess) {
+            showToast('Preferencias guardadas correctamente.', 'success');
+          }
         }
       } catch (err) {
-        Object.assign(a11yState, prevState);
+        if (seq !== a11ySaveSeq) return;
+        Object.assign(a11yState, lastConfirmedState);
         persistLocalA11yPreferences();
         applyA11yToDOM();
         syncSettingsFormFields();
@@ -263,7 +271,7 @@ function bindSettingsEvents() {
           'error'
         );
       } finally {
-        if (notifySuccess && submitBtn) {
+        if (notifySuccess && submitBtn && seq === a11ySaveSeq) {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Guardar preferencias';
         }

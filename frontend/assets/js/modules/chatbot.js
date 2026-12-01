@@ -7,6 +7,7 @@ import { getSelectedParkFromStorage, showToast } from './ui.js';
 import { appendChatBubbleToContainer, appendChatTypingIndicator, initProtectedPage } from './layout.js';
 
 const chatHistory = [];
+let isMainChatSending = false;
 
 function renderParkContext() {
   const label = document.getElementById('chat-park-context-label');
@@ -17,13 +18,18 @@ function renderParkContext() {
 
 async function sendMainChatMessage(userMessage) {
   const cleanMessage = String(userMessage || '').trim();
-  if (!cleanMessage) return;
+  if (!cleanMessage || isMainChatSending) return;
 
+  isMainChatSending = true;
   const list = document.getElementById('chat-messages-list');
   const btnSend = document.getElementById('btn-chat-send');
+  const chips = document.querySelectorAll('[data-chat-prompt]');
   appendChatBubbleToContainer(list, cleanMessage, 'user', false);
   const typingBubble = appendChatTypingIndicator(list);
   if (btnSend) btnSend.disabled = true;
+  chips.forEach((c) => {
+    c.disabled = true;
+  });
 
   try {
     const contextoParque = getSelectedParkFromStorage();
@@ -46,7 +52,11 @@ async function sendMainChatMessage(userMessage) {
     appendChatBubbleToContainer(list, `No se pudo consultar a ActiBot: ${errorMsg}`, 'error', false);
     showToast(errorMsg, 'error');
   } finally {
+    isMainChatSending = false;
     if (btnSend) btnSend.disabled = false;
+    chips.forEach((c) => {
+      c.disabled = false;
+    });
   }
 }
 

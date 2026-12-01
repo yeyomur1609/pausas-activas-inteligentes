@@ -434,6 +434,7 @@ function bindLoginForms() {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Creando cuenta…';
       }
+      let redirecting = false;
       try {
         const res = await ApiClient.auth.registro({
           nombre,
@@ -448,6 +449,7 @@ function bindLoginForms() {
         if (res && res.usuario) {
           setSessionUser(res.usuario);
           hydrateUserPreferencesFromServer(res.usuario);
+          redirecting = true;
           redirectAfterLogin();
           return;
         }
@@ -458,7 +460,7 @@ function bindLoginForms() {
       } catch (err) {
         showToast(err.message || 'No se pudo completar el registro.', 'error');
       } finally {
-        if (submitBtn) {
+        if (!redirecting && submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Crear cuenta';
         }
@@ -496,6 +498,12 @@ function bindLoginForms() {
       e.preventDefault();
       const email = document.getElementById('otp-email').value.trim();
       const codigo = document.getElementById('otp-code').value.trim();
+      const submitBtn = formVerifyOtp.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando…';
+      }
+      let redirecting = false;
       try {
         const res = await ApiClient.auth.verificarEmail(email, codigo);
         if (res && res.token) {
@@ -504,13 +512,19 @@ function bindLoginForms() {
         if (res && res.usuario) {
           setSessionUser(res.usuario);
           hydrateUserPreferencesFromServer(res.usuario);
+          redirecting = true;
           redirectAfterLogin();
           return;
         }
         switchAuthTab('login', true);
-        showToast(res.mensaje || '¡Correo verificado con éxito!', 'success');
+        showToast(res.mensaje || 'Correo verificado con éxito.', 'success');
       } catch (err) {
         showToast(err.message || 'Código OTP inválido o expirado.', 'error');
+      } finally {
+        if (!redirecting && submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Confirmar correo';
+        }
       }
     });
   }
@@ -523,11 +537,16 @@ function bindLoginForms() {
         showToast('Ingresa tu correo electrónico primero.', 'error');
         return;
       }
+      btnResendOtp.disabled = true;
+      btnResendOtp.textContent = 'Reenviando…';
       try {
         const res = await ApiClient.auth.reenviarCodigo(email);
         showToast(res.mensaje || 'Nuevo código OTP enviado a tu correo.', 'info');
       } catch (err) {
         showToast(err.message || 'No se pudo reenviar el código.', 'error');
+      } finally {
+        btnResendOtp.disabled = false;
+        btnResendOtp.textContent = 'Reenviar código';
       }
     });
   }
@@ -537,6 +556,11 @@ function bindLoginForms() {
     formRecoverReq.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('recover-email').value.trim();
+      const submitBtn = formRecoverReq.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando código…';
+      }
       try {
         const res = await ApiClient.auth.solicitarRecuperacion(email);
         const confirmEmail = document.getElementById('recover-confirm-email');
@@ -545,6 +569,11 @@ function bindLoginForms() {
         showToast(res.mensaje || 'Código de recuperación enviado a tu correo.', 'info');
       } catch (err) {
         showToast(err.message || 'Error al solicitar recuperación.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Enviar código';
+        }
       }
     });
   }
@@ -557,6 +586,12 @@ function bindLoginForms() {
       const codeEl = document.getElementById('recover-confirm-code');
       const codigo = codeEl ? codeEl.value.trim() : '';
       const nuevaPassword = document.getElementById('recover-confirm-password').value;
+      const submitBtn = formRecoverConfirm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Guardando…';
+      }
+      let redirecting = false;
       try {
         const res = await ApiClient.auth.confirmarRecuperacion(email, codigo, nuevaPassword, pendingResetToken);
         pendingResetToken = '';
@@ -571,6 +606,7 @@ function bindLoginForms() {
         if (res && res.usuario) {
           setSessionUser(res.usuario);
           hydrateUserPreferencesFromServer(res.usuario);
+          redirecting = true;
           redirectAfterLogin();
           return;
         }
@@ -578,6 +614,11 @@ function bindLoginForms() {
         showToast(res.mensaje || 'Contraseña restablecida. Ahora puedes iniciar sesión.', 'success');
       } catch (err) {
         showToast(err.message || 'Código o enlace inválido, o contraseña no válida.', 'error');
+      } finally {
+        if (!redirecting && submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Guardar nueva contraseña';
+        }
       }
     });
   }

@@ -3,7 +3,7 @@
  * Inyecta navbar con enlaces reales <a>, menú móvil, banner de verificación,
  * footer, widget WCAG, cajón flotante ActiBot y toast.
  */
-import { ApiClient, getSessionUser } from './api-client.js';
+import { ApiClient, getCachedSession, getSessionUser, setSessionUser } from './api-client.js';
 import {
   a11yState,
   applyA11yToDOM,
@@ -65,7 +65,7 @@ function buildBottomNavLink(href, label, viewKey, activeView, extraHtml = '') {
   const activeClass = isActive ? ' active' : '';
   const ariaCurrent = isActive ? ' aria-current="page"' : '';
   const icon = NAV_ICONS[viewKey] || '';
-  return `<a href="${href}" class="bottom-nav-btn${activeClass}" data-nav-view="${viewKey}"${ariaCurrent}>${icon}<span class="bottom-nav-label">${label}${extraHtml}</span></a>`;
+  return `<a href="${href}" class="bottom-nav-btn${activeClass}" data-nav-view="${viewKey}"${ariaCurrent}>${icon}<span class="bottom-nav-label">${label}</span>${extraHtml}</a>`;
 }
 
 export function renderAppLayout({ activeView = detectActiveView(), includeFloatingChat = true } = {}) {
@@ -433,13 +433,20 @@ function bindFloatingChatEvents() {
     closeBtn.addEventListener('click', () => toggleFloatingChatDrawer(false, true));
   }
 
+  let isFloatingChatSending = false;
+
   async function sendFloatingMessage(userText) {
     const clean = String(userText || '').trim();
-    if (!clean) return;
+    if (!clean || isFloatingChatSending) return;
+    isFloatingChatSending = true;
     appendChatBubbleToContainer(messagesList, clean, 'user', false);
     const typingBubble = appendChatTypingIndicator(messagesList);
     const submitBtn = floatingForm ? floatingForm.querySelector('button[type="submit"]') : null;
+    const promptChips = document.querySelectorAll('[data-floating-prompt]');
     if (submitBtn) submitBtn.disabled = true;
+    promptChips.forEach((btn) => {
+      btn.disabled = true;
+    });
 
     try {
       const parkCtx = getSelectedParkFromStorage();
@@ -458,9 +465,12 @@ function bindFloatingChatEvents() {
       appendChatBubbleToContainer(messagesList, `No se pudo consultar a ActiBot: ${msg}`, 'error', false);
       showToast(msg, 'error');
     } finally {
+      isFloatingChatSending = false;
       if (submitBtn) submitBtn.disabled = false;
+      promptChips.forEach((btn) => {
+        btn.disabled = false;
+      });
     }
-    toggleFloatingChatDrawer(true);
   }
 
   document.addEventListener('click', (e) => {
@@ -550,13 +560,19 @@ export async function initPublicLegalPage() {
   applyA11yToDOM();
   document.body.classList.remove('auth-checking');
 
+  const cached = getCachedSession();
+  const initialUser = (cached && cached.user) || getSessionUser() || null;
+  if (initialUser) {
+    setSessionUser(initialUser);
+  }
+
   // Renderizar el shell de forma síncrona para evitar CLS durante la verificación de sesión
   renderAppLayout({
     activeView: 'legal',
     includeFloatingChat: false
   });
   applyA11yToDOM();
-  syncLayoutUserUI(null);
+  syncLayoutUserUI(initialUser);
   bindA11yWidgetEvents();
   bindGlobalLayoutActions();
   bindCookieBannerEvents();
@@ -579,7 +595,7 @@ export async function initPublicLegalPage() {
     }
   };
 
-  updateLegalLinks(Boolean(getSessionUser()));
+  updateLegalLinks(Boolean(initialUser));
 
   const user = await syncOptionalSession();
   syncLayoutUserUI(user);

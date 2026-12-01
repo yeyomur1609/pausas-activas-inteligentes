@@ -95,6 +95,7 @@ body.a11y-fuente-muy-grande {
 html:has(body.a11y-high-contrast),
 html:has(body.a11y-alto-contraste) {
   color-scheme: dark;
+  background-color: #000000;
 }
 
 body.a11y-high-contrast,
@@ -231,6 +232,14 @@ body.a11y-alto-contraste {
   background-color: var(--color-10-accent);
   color: #000000;
   border: 2px solid #ffffff;
+}
+
+:is(body.a11y-high-contrast, body.a11y-alto-contraste) :is(
+  .nav-item-btn.active,
+  .bottom-nav-btn.active
+) .nav-amber-dot {
+  background-color: #000000;
+  border: 1.5px solid #ffd166;
 }
 
 :is(body.a11y-high-contrast, body.a11y-alto-contraste) :is(

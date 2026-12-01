@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Parques en Santa Catarina | Pausas Activas Inteligentes</title>
-  <meta name="description" content="Mapa interactivo con Leaflet y OpenStreetMap Overpass API en tiempo real para encontrar parques públicos accesibles y rutas peatonales en Santa Catarina, N.L.">
+  <meta name="description" content="Mapa interactivo para encontrar parques públicos cercanos, áreas accesibles y rutas peatonales en Santa Catarina, N.L.">
   <meta name="theme-color" content="#f5f5f7">
 
   <meta property="og:type" content="website">
@@ -50,7 +50,7 @@
     <section class="view-section active" data-view="parques" aria-labelledby="heading-parques">
       <div class="map-toolbar">
         <div>
-          <span id="map-status-badge" class="badge badge-info" aria-live="polite">Consultando parques en OpenStreetMap…</span>
+          <span id="map-status-badge" class="badge badge-info" aria-live="polite">Buscando parques cercanos…</span>
           <h1 id="heading-parques" class="hero-title" tabindex="-1">Parques cercanos</h1>
         </div>
 
@@ -97,7 +97,7 @@
         <aside class="park-detail-sheet" aria-labelledby="selected-park-name">
           <span class="badge badge-eucalyptus">Parque seleccionado</span>
           <h2 id="selected-park-name" class="module-card-title">Cargando parques cercanos…</h2>
-          <p id="selected-park-address" class="module-card-desc">Esperando coordenadas GPS y resultados en tiempo real de OpenStreetMap.</p>
+          <p id="selected-park-address" class="module-card-desc">Esperando ubicación y parques públicos cercanos en tu zona.</p>
           <p id="selected-park-distance" class="stat-label">Distancia calculada automáticamente al recibir resultados.</p>
           <div id="selected-park-tags" class="filter-chips-row"></div>
 

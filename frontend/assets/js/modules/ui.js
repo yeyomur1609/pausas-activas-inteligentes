@@ -574,6 +574,13 @@ export function scheduleErgonomicReminderTimer(isBusyFn = null) {
   }, freqMinutes * 60 * 1000);
 }
 
+let pendingPwaBannerReveal = null;
+
+function isCookieBannerVisible() {
+  const cookieBanner = document.getElementById('cookie-consent-banner');
+  return Boolean(cookieBanner && !cookieBanner.classList.contains('hidden'));
+}
+
 export function bindCookieBannerEvents() {
   const banner = document.getElementById('cookie-consent-banner');
   const btnAccept = document.getElementById('btn-accept-cookies');
@@ -590,6 +597,11 @@ export function bindCookieBannerEvents() {
       localStorage.setItem(STORAGE_KEYS.COOKIES_ACCEPTED, 'true');
     } catch (_err) {}
     banner.classList.add('hidden');
+    if (typeof pendingPwaBannerReveal === 'function') {
+      const reveal = pendingPwaBannerReveal;
+      pendingPwaBannerReveal = null;
+      reveal();
+    }
   });
 }
 
@@ -610,22 +622,31 @@ export function setupSmartPwaInstallBanner() {
     isDismissed = localStorage.getItem(STORAGE_KEYS.PWA_DISMISSED) === '1';
   } catch (_err) {}
 
+  const revealPwaBannerSafely = (buttonLabel) => {
+    if (!pwaBanner || isStandalone || isDismissed) return;
+    const doShow = () => {
+      pwaBanner.classList.remove('hidden');
+      if (btnTriggerBanner && buttonLabel) btnTriggerBanner.textContent = buttonLabel;
+    };
+    if (isCookieBannerVisible()) {
+      pendingPwaBannerReveal = doShow;
+    } else {
+      doShow();
+    }
+  };
+
   const ua = window.navigator.userAgent || '';
   const isIosDevice = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
 
   if (!isStandalone && !isDismissed && isIosDevice && pwaBanner) {
-    pwaBanner.classList.remove('hidden');
-    if (btnTriggerBanner) btnTriggerBanner.textContent = '📲 Ver pasos para iPhone / iPad';
+    revealPwaBannerSafely('Ver pasos para iPhone / iPad');
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPwaPrompt = e;
     if (btnSidebarInstall) btnSidebarInstall.classList.remove('hidden');
-    if (!isStandalone && !isDismissed && pwaBanner) {
-      pwaBanner.classList.remove('hidden');
-      if (btnTriggerBanner) btnTriggerBanner.textContent = '📲 Instalar Web App Ahora';
-    }
+    revealPwaBannerSafely('Instalar aplicación');
   });
 
   const dismissHandler = () => {

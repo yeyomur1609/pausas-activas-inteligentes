@@ -182,6 +182,7 @@ const rState = {
   activeRoutine: FALLBACK_ROUTINES[0],
   lastCompletedRoutine: null,
   lastCompletionResult: null,
+  userInteractedWithPlayer: false,
   generator: {
     category: 'computadora',
     durationMin: 3,
@@ -413,6 +414,7 @@ function stopRoutineTimer() {
 
 function startRoutineTimer() {
   if (rState.player.isRunning) return;
+  rState.userInteractedWithPlayer = true;
   rState.player.isRunning = true;
   renderCurrentPlayerStep();
   playExerciseAnimation();
@@ -465,6 +467,7 @@ function updateUtilitySliderLabel(val) {
 }
 
 function completeRoutineSession() {
+  rState.userInteractedWithPlayer = true;
   stopRoutineTimer();
   stopExerciseAnimation();
   triggerVisualFlashAlert();
@@ -527,6 +530,7 @@ function completeRoutineSession() {
 }
 
 function advanceToNextStepOrFinish() {
+  rState.userInteractedWithPlayer = true;
   const steps = Array.isArray(rState.activeRoutine.pasos) ? rState.activeRoutine.pasos : [];
   if (rState.player.stepIndex + 1 < steps.length) {
     rState.player.stepIndex += 1;
@@ -546,14 +550,18 @@ function advanceToNextStepOrFinish() {
   }
 }
 
-function loadRoutineIntoPlayer(routine, autoStart = false) {
+function loadRoutineIntoPlayer(routine, autoStart = false, { userInitiated = false } = {}) {
   if (!routine) return;
+  if (userInitiated || autoStart) {
+    rState.userInteractedWithPlayer = true;
+  }
   stopRoutineTimer();
   rState.activeRoutine = routine;
   rState.player.stepIndex = 0;
 
   const liveWorkspace = document.getElementById('routine-live-workspace');
   const celebrationBox = document.getElementById('routine-celebration-box');
+  const wasCelebrationOpen = Boolean(celebrationBox && !celebrationBox.classList.contains('hidden'));
   if (liveWorkspace) liveWorkspace.classList.remove('hidden');
   if (celebrationBox) celebrationBox.classList.add('hidden');
 
@@ -565,11 +573,17 @@ function loadRoutineIntoPlayer(routine, autoStart = false) {
   renderCurrentPlayerStep();
   loadCurrentStepAnimation(autoStart);
   if (autoStart) startRoutineTimer();
+
+  if (wasCelebrationOpen) {
+    const pauseBtn = document.getElementById('btn-player-pause');
+    if (pauseBtn) pauseBtn.focus();
+  }
 }
 
 function jumpToRoutineStep(stepIndex) {
   if (!rState.activeRoutine || !Array.isArray(rState.activeRoutine.pasos)) return;
   if (stepIndex < 0 || stepIndex >= rState.activeRoutine.pasos.length) return;
+  rState.userInteractedWithPlayer = true;
   const wasRunning = rState.player.isRunning;
   stopRoutineTimer();
   rState.player.stepIndex = stepIndex;
@@ -790,6 +804,8 @@ async function bootRutinasPage() {
   syncGeneratorFromDefaults();
   bindRoutineEvents();
 
+  const startParam = new URLSearchParams(window.location.search).get('start');
+
   renderRoutinesCatalog();
   loadRoutineIntoPlayer(rState.routines[0], false);
 
@@ -798,15 +814,16 @@ async function bootRutinasPage() {
     if (res && Array.isArray(res.rutinas) && res.rutinas.length > 0) {
       rState.routines = res.rutinas.map(normalizeRoutineFromServer);
       renderRoutinesCatalog();
-      loadRoutineIntoPlayer(rState.routines[0], false);
+      if (!rState.player.isRunning && !rState.userInteractedWithPlayer && !startParam) {
+        loadRoutineIntoPlayer(rState.routines[0], false);
+      }
     }
   } catch (_err) {
     // Mantiene FALLBACK_ROUTINES
   }
 
   // Soporte de enlace directo desde Parques (`rutinas.html?start=3`)
-  const startParam = new URLSearchParams(window.location.search).get('start');
-  if (startParam) {
+  if (startParam && !rState.userInteractedWithPlayer) {
     const target = rState.routines.find((r) => Number(r.id) === Number(startParam)) || rState.routines[0];
     loadRoutineIntoPlayer(target, true);
   }
