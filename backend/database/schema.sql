@@ -333,7 +333,7 @@ BEGIN
         metadatos NVARCHAR(MAX) NULL,
         visibilidad NVARCHAR(15) NOT NULL CONSTRAINT DF_actividad_comunidad_visibilidad DEFAULT N'publico'
             CONSTRAINT CK_actividad_comunidad_visibilidad CHECK (visibilidad IN (N'publico', N'privado')),
-        creado_en DATETIME2 NOT NULL CONSTRAINT DF_actividad_comunidad_creado_en DEFAULT SYSUTCDATETIME(),
+        creado_en DATETIME2(0) NOT NULL CONSTRAINT DF_actividad_comunidad_creado_en DEFAULT SYSUTCDATETIME(),
         CONSTRAINT FK_actividad_comunidad_usuario
             FOREIGN KEY (usuario_id) REFERENCES dbo.usuarios(id)
             ON DELETE CASCADE
