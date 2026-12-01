@@ -114,7 +114,33 @@
         </aside>
       </div>
 
-      <ul id="parks-catalog-list" class="park-list-grid" aria-label="Listado de parques disponibles"></ul>
+      <ul id="parks-catalog-list" class="park-list-grid" aria-label="Listado de parques disponibles" aria-busy="true">
+        <li class="sr-only">Buscando parques cercanos…</li>
+        <li class="skeleton-grid-card" aria-hidden="true">
+          <div class="skeleton-community-head">
+            <span class="skeleton-block skeleton-badge"></span>
+            <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+          </div>
+          <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+        </li>
+        <li class="skeleton-grid-card" aria-hidden="true">
+          <div class="skeleton-community-head">
+            <span class="skeleton-block skeleton-badge"></span>
+            <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+          </div>
+          <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-block skeleton-line"></span>
+        </li>
+        <li class="skeleton-grid-card" aria-hidden="true">
+          <div class="skeleton-community-head">
+            <span class="skeleton-block skeleton-badge"></span>
+            <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+          </div>
+          <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+          <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+        </li>
+      </ul>
     </section>
   </main>
 

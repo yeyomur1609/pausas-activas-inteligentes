@@ -1,6 +1,6 @@
 /**
  * Módulo de Ventana: Inicio (index.html) — ES Module
- * Gestiona Hero Timer 2 min, Bento Grid, Pausa 60s, Telemetría, Historial y Muro Comunitario.
+ * Gestiona el Temporizador Unificado (60s / 2m), Bento Grid, Telemetría, Historial y Muro Comunitario.
  */
 import {
   ApiClient,
@@ -29,10 +29,10 @@ import { compartirLogro } from './social-share.js';
 
 const COMMUNITY_PAGE_SIZE = 6;
 const EVENT_TYPE_META = {
-  rutina_completada: { label: 'Rutina completada', badgeClass: 'badge-eucalyptus', icon: '🧘' },
-  racha_activa: { label: 'Racha activa', badgeClass: 'badge-success', icon: '🔥' },
-  parque_favorito: { label: 'Parque favorito', badgeClass: 'badge-info', icon: '🌳' },
-  logro_desbloqueado: { label: 'Logro desbloqueado', badgeClass: 'badge-warning', icon: '🏅' }
+  rutina_completada: { label: 'Rutina completada', badgeClass: 'badge-eucalyptus', fallbackAvatar: '🧘' },
+  racha_activa: { label: 'Racha activa', badgeClass: 'badge-success', fallbackAvatar: '🏃' },
+  parque_favorito: { label: 'Parque favorito', badgeClass: 'badge-info', fallbackAvatar: '🌿' },
+  logro_desbloqueado: { label: 'Logro desbloqueado', badgeClass: 'badge-warning', fallbackAvatar: '⚡' }
 };
 
 let remoteHistory = [];
@@ -48,6 +48,39 @@ const communityState = {
   error: null,
   requestSeq: 0
 };
+
+function buildHistorySkeletonMarkup() {
+  const row = `
+    <div class="skeleton-row-card" aria-hidden="true">
+      <div class="skeleton-stack">
+        <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+        <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+      </div>
+      <span class="skeleton-block skeleton-badge"></span>
+    </div>
+  `;
+  return `<span class="sr-only">Cargando historial de pausas activas…</span>${row}${row}${row}`;
+}
+
+function buildCommunitySkeletonMarkup() {
+  const card = `
+    <div class="skeleton-community-card" aria-hidden="true">
+      <div class="skeleton-community-head">
+        <div class="skeleton-community-author">
+          <span class="skeleton-block skeleton-avatar"></span>
+          <div class="skeleton-stack">
+            <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+            <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+          </div>
+        </div>
+        <span class="skeleton-block skeleton-badge"></span>
+      </div>
+      <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+      <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+    </div>
+  `;
+  return `<span class="sr-only">Cargando actividad de la comunidad…</span>${card}${card}${card}`;
+}
 
 function renderStatsBar(stats) {
   const rachaActualEl = document.getElementById('stat-racha-actual');
@@ -71,7 +104,7 @@ function renderStatsBar(stats) {
   if (totalPausasEl) totalPausasEl.textContent = String(totalPausas);
   if (minTotalesEl) minTotalesEl.textContent = `${minTotales} min`;
   if (utilidadPromEl) {
-    utilidadPromEl.textContent = `Tiempo activo · Utilidad ${utilidadPromedio}★`;
+    utilidadPromEl.textContent = `Tiempo activo · ${utilidadPromedio} / 5`;
   }
 
   const metaMin = Number(stats.meta_diaria_min || a11yState.meta_diaria_minutos || 15);
@@ -84,7 +117,7 @@ function renderStatsBar(stats) {
 
   if (goalBadge) {
     goalBadge.textContent =
-      pct >= 100 ? 'Meta diaria cumplida' : `Meta diaria · ${pct}% completado hoy`;
+      pct >= 100 ? 'Meta diaria cumplida' : `Meta diaria · ${pct}% hoy`;
     goalBadge.className = pct >= 100 ? 'badge badge-success' : 'badge badge-info';
   }
   if (goalLabel) {
@@ -96,16 +129,36 @@ function renderStatsBar(stats) {
   }
 }
 
-function renderUserHistory(historyList = []) {
+function renderUserHistory(historyList = [], { isLoading = false, error = null } = {}) {
   const historyContainer = document.getElementById('user-history-list');
   if (!historyContainer) return;
+
+  historyContainer.setAttribute('aria-busy', String(Boolean(isLoading)));
+
+  if (isLoading) {
+    historyContainer.innerHTML = buildHistorySkeletonMarkup();
+    return;
+  }
+
+  if (error) {
+    historyContainer.innerHTML = `
+      <div class="community-state-box">
+        <strong>No se pudo cargar tu historial</strong>
+        <p class="stat-label">${escapeHtml(error)}</p>
+        <button type="button" class="btn btn-secondary btn-sm mt-3" data-action="retry-telemetry-history">
+          Reintentar
+        </button>
+      </div>
+    `;
+    return;
+  }
 
   if (!Array.isArray(historyList) || historyList.length === 0) {
     historyContainer.innerHTML = `
       <div class="history-item-row">
         <div>
           <strong>Sin pausas registradas hoy</strong>
-          <p class="stat-label">Completa una pausa de 60s o inicia una rutina guiada para inaugurar tu historial.</p>
+          <p class="stat-label">Completa una pausa guiada de 60s o 2m para inaugurar tu historial.</p>
         </div>
         <span class="badge badge-info">Listo</span>
       </div>
@@ -120,7 +173,7 @@ function renderUserHistory(historyList = []) {
       <div class="history-item-row">
         <div>
           <strong>${escapeHtml(h.titulo)}</strong>
-          <p class="stat-label">${escapeHtml(h.modo)} • ${escapeHtml(h.parque)} • Esfuerzo ${Number(h.esfuerzo || 3)}/5 • Utilidad ${Number(h.calificacion || 5)}★ (${escapeHtml(h.fecha)})</p>
+          <p class="stat-label">${escapeHtml(h.modo)} · ${escapeHtml(h.parque)} · Esfuerzo ${Number(h.esfuerzo || 3)}/5 · Utilidad ${Number(h.calificacion || 5)}/5 (${escapeHtml(h.fecha)})</p>
         </div>
         <span class="badge badge-success">+${Number(h.minutos)} min</span>
       </div>
@@ -167,14 +220,10 @@ function renderCommunityFeed() {
 
   if (!container) return;
   syncCommunityScopeTabs();
+  container.setAttribute('aria-busy', String(Boolean(communityState.isLoading)));
 
   if (communityState.isLoading) {
-    container.innerHTML = `
-      <div class="community-state-box">
-        <strong>Cargando actividad de la comunidad…</strong>
-        <p class="stat-label">Sincronizando publicaciones recientes del muro social.</p>
-      </div>
-    `;
+    container.innerHTML = buildCommunitySkeletonMarkup();
     if (pagination) pagination.classList.add('hidden');
     return;
   }
@@ -237,7 +286,7 @@ function renderCommunityFeed() {
       const meta = EVENT_TYPE_META[ev.tipo_evento] || EVENT_TYPE_META.rutina_completada;
       const isOwn = Boolean(ev.es_propio) || (currentUserId > 0 && Number(ev.usuario_id) === currentUserId);
       const isPrivate = ev.visibilidad === 'privado';
-      const avatar = escapeHtml(ev.usuario_avatar || meta.icon);
+      const avatar = escapeHtml(ev.usuario_avatar || meta.fallbackAvatar);
       const author = escapeHtml(ev.usuario_nombre || 'Miembro de la Comunidad');
       const fecha = escapeHtml(ev.fecha_legible || '');
       const titulo = escapeHtml(ev.titulo || '');
@@ -255,7 +304,7 @@ function renderCommunityFeed() {
               </div>
             </div>
             <div class="community-event-badges">
-              <span class="badge ${meta.badgeClass}"><span aria-hidden="true">${meta.icon}</span> ${meta.label}</span>
+              <span class="badge ${meta.badgeClass}">${meta.label}</span>
               ${isPrivate ? '<span class="badge badge-info">Privado</span>' : ''}
             </div>
           </div>
@@ -326,7 +375,6 @@ async function loadCommunityFeed(offset = communityState.offset, { announce = fa
     communityState.isLoading = false;
     communityState.error = null;
 
-    // Recuperación automática si eliminaciones concurrentes dejaron el offset fuera de rango
     if (
       communityState.scope === 'publico' &&
       communityState.disponible &&
@@ -372,6 +420,7 @@ function bindCommunityWallEvents() {
   const btnPrev = document.getElementById('btn-community-prev');
   const btnNext = document.getElementById('btn-community-next');
   const feedContainer = document.getElementById('community-feed-list');
+  const historyContainer = document.getElementById('user-history-list');
 
   syncCommunityComposerPrivacyHint();
   onA11yChange(syncCommunityComposerPrivacyHint);
@@ -456,7 +505,6 @@ function bindCommunityWallEvents() {
         toggleComposer(false, true);
         showToast((res && res.mensaje) || 'Publicación guardada correctamente.', 'success');
 
-        // Si se guardó como privada por configuración de Ajustes, mostrar inmediatamente "Mis publicaciones"
         if (res && res.evento && res.evento.visibilidad === 'privado') {
           communityState.scope = 'mis_eventos';
         }
@@ -483,6 +531,15 @@ function bindCommunityWallEvents() {
       await loadCommunityFeed(communityState.offset + communityState.limit, { announce: true });
       if (btnNext.disabled && btnPrev && !btnPrev.disabled) btnPrev.focus();
       else if (btnNext.disabled && btnRefresh) btnRefresh.focus();
+    });
+  }
+
+  if (historyContainer) {
+    historyContainer.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-action="retry-telemetry-history"]')) {
+        await refreshTelemetryDashboard({ showSkeleton: true });
+        announceToScreenReader('Actualizando historial de pausas.');
+      }
     });
   }
 
@@ -535,7 +592,10 @@ function bindCommunityWallEvents() {
   }
 }
 
-async function refreshTelemetryDashboard() {
+async function refreshTelemetryDashboard({ showSkeleton = false } = {}) {
+  if (showSkeleton) {
+    renderUserHistory([], { isLoading: true });
+  }
   try {
     const res = await ApiClient.usuarios.perfil();
     if (res && res.usuario) {
@@ -556,9 +616,14 @@ async function refreshTelemetryDashboard() {
         fecha: item.fecha || item.completada_en || 'Reciente'
       }));
       renderUserHistory(remoteHistory);
+    } else {
+      renderUserHistory(remoteHistory);
     }
-  } catch (_err) {
+  } catch (err) {
     renderStatsBar({ racha_actual: 0, racha_maxima: 0, total_pausas: 0, minutos_totales: 0 });
+    renderUserHistory([], {
+      error: (err && err.message) || 'No pudimos conectar con el servidor para sincronizar tu historial.'
+    });
   }
 }
 
@@ -585,68 +650,74 @@ async function recordQuickPause(durationSec, routineTitle = 'Pausa Activa Rápid
 
 function initInteractiveSaaSWidgets() {
   const heroCard = document.getElementById('hero-timer-mockup');
-  const previewSection = document.getElementById('saas-60s-preview');
   const eyeDigits = document.getElementById('bento-eye-digits');
 
-  const HERO_STEP_SEC = 40;
-  const HERO_TOTAL_SEC = 120;
   const HERO_FLOWS = {
     neck: {
-      label: 'Cuello y Hombros',
+      label: 'Cuello y trapecios',
       steps: [
         {
-          title: 'Inclinación Cervical Suave',
-          desc: 'Relaja ambos hombros hacia abajo, inclina suavemente tu oído derecho hacia el hombro derecho y respira con calma.',
+          shortTitle: '01. Retracción Cervical y Trapecio',
+          title: 'Retracción Cervical y Trapecio',
+          desc: 'Lleva la barbilla suavemente hacia atrás, relaja ambos hombros e inclina la cabeza de lado a lado.',
           breath: 'Inhala 4s · Exhala 6s'
         },
         {
-          title: 'Giros de Hombros y Trapecio',
-          desc: 'Dibuja círculos lentos hacia atrás con ambos hombros para liberar la rigidez del trapecio y el cuello.',
+          shortTitle: '02. Giros de Hombros y Apertura de Pecho',
+          title: 'Giros de Hombros y Apertura de Pecho',
+          desc: 'Dibuja círculos amplios y lentos hacia atrás con los codos relajados para soltar la espalda alta.',
           breath: 'Círculos lentos · Mandíbula suelta'
         },
         {
-          title: 'Apertura de Pecho y Clavícula',
-          desc: 'Entrelaza ligeramente las manos detrás de tu espalda o respaldo y eleva el esternón con una inhalación profunda.',
-          breath: 'Abre el pecho · Exhala suave'
+          shortTitle: '03. Respiración Restauradora 4-6',
+          title: 'Respiración Restauradora 4-6',
+          desc: 'Inhala 4 segundos por la nariz y exhala suavemente durante 6 segundos alargando la columna.',
+          breath: 'Inhala 4s · Exhala 6s'
         }
       ]
     },
-    mobility: {
-      label: 'Movilidad en Escritorio',
+    eyes: {
+      label: 'Vista y enfoque',
       steps: [
         {
-          title: 'Giro Torácico Sentado',
-          desc: 'Siéntate erguido, apoya tu mano derecha sobre el muslo izquierdo y gira suavemente hacia cada lado.',
-          breath: 'Alarga columna · Giro suave'
+          shortTitle: '01. Descanso Ocular con Palmas Tibias',
+          title: 'Descanso Ocular con Palmas Tibias',
+          desc: 'Frota suavemente tus palmas y cubre tus ojos cerrados sin presionar los párpados.',
+          breath: 'Oscuridad suave · Respiración lenta'
         },
         {
-          title: 'Liberación de Muñecas y Antebrazos',
-          desc: 'Extiende un brazo al frente con la palma hacia arriba y lleva suavemente los dedos hacia abajo para aliviar la fatiga del teclado.',
-          breath: 'Codo relajado · Respiración fluida'
+          shortTitle: '02. Enfoque a Horizonte Lejano (6m)',
+          title: 'Enfoque a Horizonte Lejano (6m)',
+          desc: 'Relaja el cristalino mirando sin esfuerzo hacia una ventana o punto distante a más de 6 metros.',
+          breath: 'Mirada relajada · Hombros sueltos'
         },
         {
-          title: 'Activación de Cadera y Tobillos',
-          desc: 'Ponte de pie cómodamente o alterna elevaciones de talones para activar la circulación y despejar la mente.',
-          breath: 'Movimiento ligero · Enfoque renovado'
+          shortTitle: '03. Parpadeo Lento y Relajación de Sienes',
+          title: 'Parpadeo Lento y Relajación de Sienes',
+          desc: 'Realiza 10 parpadeos pausados mientras liberas la tensión en pómulos y mandíbula.',
+          breath: '10 parpadeos · Inhala y suelta'
         }
       ]
     },
-    seated: {
-      label: 'Flujo Sentado',
+    wrists: {
+      label: 'Muñecas y espalda',
       steps: [
         {
-          title: 'Alcance Lateral en Silla de Ruedas',
-          desc: 'Con los frenos asegurados, apoya una mano en el descansabrazos y extiende el brazo contrario suavemente por encima de la cabeza.',
-          breath: 'Cadera firme · Respira profundo'
+          shortTitle: '01. Deslizamiento Suave de Tendones',
+          title: 'Deslizamiento Suave de Tendones',
+          desc: 'Abre los dedos en abanico, llévalos a posición plana y cierra en un puño suave para aliviar el teclado.',
+          breath: 'Movimiento fluido · Sin tensión'
         },
         {
-          title: 'Onda Espinal Gato-Vaca Sentado',
-          desc: 'Exhala redondeando suavemente los hombros al frente; inhala abriendo el pecho hacia arriba con el abdomen firme.',
-          breath: 'Inhala al abrir · Exhala al redondear'
+          shortTitle: '02. Estiramiento de Antebrazos y Giro Torácico',
+          title: 'Estiramiento de Antebrazos y Giro Torácico',
+          desc: 'Extiende cada brazo al frente con palma arriba y realiza un giro suave del tronco en tu silla o de pie.',
+          breath: 'Alarga columna · Exhala al girar'
         },
         {
-          title: 'Respiración Vagal 4-6',
-          desc: 'Descansa las manos sobre tus piernas y alarga cada exhalación para calmar la tensión del sistema nervioso.',
+          shortTitle: '03. Exhalación con Postura Erguida',
+          title: 'Exhalación con Postura Erguida',
+          desc: 'Desliza los omóplatos suavemente hacia abajo y descansa las manos sobre tus muslos durante 6 segundos.',
           breath: 'Inhala 4s · Exhala 6s'
         }
       ]
@@ -656,15 +727,15 @@ function initInteractiveSaaSWidgets() {
   const CADENCE_NUDGES = {
     '30': {
       title: 'Próximo aviso postural en 30 min',
-      text: 'Frecuencia de enfoque intenso: separa los hombros de las orejas, parpadea 5 veces despacio y nivela la altura del monitor.'
+      text: 'Enfoque intenso: separa los hombros de las orejas, parpadea 5 veces despacio y nivela tu monitor.'
     },
     '45': {
       title: 'Próximo aviso postural en 45 min',
-      text: 'Revisión rápida: relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza suavemente sobre la columna.'
+      text: 'Relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza sobre la columna.'
     },
     '60': {
       title: 'Próximo aviso postural en 60 min',
-      text: 'Bloque de trabajo profundo: ponte de pie o libera tu postura en silla para una pausa ergonómica de 2 minutos.'
+      text: 'Bloque profundo: cambia de postura o inicia una pausa guiada de 2 minutos.'
     }
   };
 
@@ -672,81 +743,27 @@ function initInteractiveSaaSWidgets() {
     pie: [
       {
         title: '1. Ajuste Escapular',
-        desc: 'Ponte de pie con espalda recta y junta suavemente los omóplatos hacia atrás',
+        desc: 'Espalda recta y omóplatos suavemente hacia atrás',
         duration: '40s'
       },
       {
-        title: '2. Marcha Activa de Tobillos y Cadera',
-        desc: 'Alterna elevaciones talón-punta para activar la circulación frente al escritorio',
+        title: '2. Activación de Tobillos y Cadera',
+        desc: 'Elevaciones talón-punta frente al escritorio',
         duration: '40s'
       }
     ],
     sentado: [
       {
         title: '1. Alcance Torácico Sentado',
-        desc: 'Asegura los frenos o apoya los pies, entrelaza las manos y estira suavemente hacia arriba',
+        desc: 'Pies firmes o frenos puestos, entrelaza manos y estira arriba',
         duration: '40s'
       },
       {
-        title: '2. Inclinación Adaptada de Muñeca y Cuello',
-        desc: 'Apoya una palma en el descansabrazos mientras inclinas suavemente el oído hacia el hombro libre',
+        title: '2. Inclinación Adaptada de Cuello',
+        desc: 'Apoya una mano en el descansabrazos e inclina al lado opuesto',
         duration: '40s'
       }
     ]
-  };
-
-  const PREVIEW_60S_FLOWS = {
-    neck: {
-      label: 'Cuello y Trapecios',
-      phases: [
-        {
-          title: '01. Retracción Cervical y Liberación de Trapecio',
-          desc: 'Lleva la barbilla suavemente hacia atrás e inclina la cabeza de lado a lado.'
-        },
-        {
-          title: '02. Giros de Hombros y Apertura de Pecho',
-          desc: 'Dibuja círculos amplios y lentos hacia atrás con los codos relajados.'
-        },
-        {
-          title: '03. Respiración Restauradora 4-6',
-          desc: 'Inhala 4 segundos por la nariz y exhala suavemente durante 6 segundos.'
-        }
-      ]
-    },
-    eyes: {
-      label: 'Vista y Enfoque',
-      phases: [
-        {
-          title: '01. Descanso Ocular con Palmas Tibias',
-          desc: 'Frota suavemente tus palmas y cubre tus ojos cerrados sin presionar los párpados.'
-        },
-        {
-          title: '02. Enfoque a Horizonte Lejano (6 Metros)',
-          desc: 'Relaja el cristalino mirando sin esfuerzo hacia una ventana o árbol lejano.'
-        },
-        {
-          title: '03. Parpadeo Lento y Relajación de Sienes',
-          desc: 'Realiza 10 parpadeos pausados mientras relajas pómulos y mandíbula.'
-        }
-      ]
-    },
-    wrists: {
-      label: 'Muñecas y Espalda',
-      phases: [
-        {
-          title: '01. Deslizamiento Suave de Tendones',
-          desc: 'Abre los dedos en abanico, llévalos a posición plana y cierra en puño suave.'
-        },
-        {
-          title: '02. Estiramiento de Extensores de Antebrazo',
-          desc: 'Extiende el brazo al frente con comodidad y dirige las puntas de los dedos hacia abajo.'
-        },
-        {
-          title: '03. Exhalación con Postura Erguida',
-          desc: 'Desliza los omóplatos suavemente hacia abajo durante una exhalación de 6 segundos.'
-        }
-      ]
-    }
   };
 
   const setText = (el, txt) => {
@@ -760,20 +777,17 @@ function initInteractiveSaaSWidgets() {
     });
   };
 
-  const intervals = { hero: null, eye: null, preview60: null };
+  const intervals = { hero: null, eye: null };
   const s = {
+    heroDuration: 120,
     heroMode: 'neck',
-    heroRemaining: HERO_TOTAL_SEC,
+    heroRemaining: 120,
     heroRunning: false,
     heroDone: false,
+    heroLastPhase: 0,
     eyeRemaining: 20,
     eyeRunning: false,
-    eyeDone: false,
-    previewTopic: 'neck',
-    previewRemaining: 60,
-    previewRunning: false,
-    previewDone: false,
-    previewLastPhase: 0
+    eyeDone: false
   };
 
   const clearSlot = (slot) => {
@@ -794,14 +808,10 @@ function initInteractiveSaaSWidgets() {
       s.eyeRunning = false;
       renderEye();
     }
-    if (except !== 'preview60' && s.previewRunning) {
-      clearSlot('preview60');
-      s.previewRunning = false;
-      renderPreview60();
-    }
   };
 
-  // --- Hero 2 min ---
+  // --- Temporizador Principal Unificado (60s / 2m) ---
+  const heroHeadingLabel = document.getElementById('hero-timer-heading-label');
   const heroStatusBadge = document.getElementById('hero-timer-status-badge');
   const heroDial = document.getElementById('hero-timer-dial');
   const heroDigits = document.getElementById('hero-timer-digits');
@@ -810,41 +820,78 @@ function initInteractiveSaaSWidgets() {
   const heroStepBadge = document.getElementById('hero-timer-step-badge');
   const heroStepTitle = document.getElementById('hero-timer-step-title');
   const heroStepDesc = document.getElementById('hero-timer-step-desc');
+  const heroPhasesList = document.getElementById('hero-timer-phases-list');
+  const chkHeroChime = document.getElementById('chk-hero-timer-chime');
   const btnHeroToggle = document.getElementById('btn-hero-timer-toggle');
   const btnHeroNext = document.getElementById('btn-hero-timer-next');
   const btnHeroReset = document.getElementById('btn-hero-timer-reset');
+  const heroDoneBox = document.getElementById('hero-timer-done-box');
+  const heroDoneTitle = document.getElementById('hero-timer-done-title');
+  const btnShareHero = document.getElementById('btn-share-hero-timer');
+  const btnHeroTry60 = document.getElementById('btn-hero-try-60s');
+
+  const getHeroStepSec = () => Math.round(s.heroDuration / 3);
+  const getDurationShortLabel = () => (s.heroDuration === 60 ? '60s' : '2m');
+  const getDurationHumanLabel = () => (s.heroDuration === 60 ? '60 segundos' : '2 minutos');
 
   function renderHero() {
     const flow = HERO_FLOWS[s.heroMode] || HERO_FLOWS.neck;
-    const elapsed = HERO_TOTAL_SEC - s.heroRemaining;
+    const totalSec = s.heroDuration;
+    const stepSec = getHeroStepSec();
+    const elapsed = totalSec - s.heroRemaining;
     const stepIdx = s.heroDone
       ? flow.steps.length - 1
-      : Math.min(flow.steps.length - 1, Math.floor(elapsed / HERO_STEP_SEC));
+      : Math.min(flow.steps.length - 1, Math.floor(elapsed / stepSec));
     const step = flow.steps[stepIdx];
 
+    setText(heroHeadingLabel, `Pausa guiada · ${totalSec === 60 ? '60s' : '2 min'}`);
     setText(heroDigits, formatSecondsMMSS(s.heroRemaining));
     setText(heroBreath, s.heroDone ? 'Completada · Calma renovada' : step.breath);
     if (heroDial) heroDial.classList.toggle('is-running', s.heroRunning);
     if (heroProgress) {
+      heroProgress.max = totalSec;
       heroProgress.value = elapsed;
+      heroProgress.setAttribute('aria-valuemax', String(totalSec));
       heroProgress.setAttribute('aria-valuenow', String(elapsed));
     }
-    setText(heroStepBadge, `Paso ${stepIdx + 1} de 3 · ${HERO_STEP_SEC}s`);
+    setText(heroStepBadge, `Fase ${stepIdx + 1} de 3 · ${stepSec}s`);
     setText(heroStepTitle, step.title);
     setText(heroStepDesc, step.desc);
+
+    if (heroPhasesList) {
+      heroPhasesList.querySelectorAll('[data-hero-phase]').forEach((el, idx) => {
+        const item = flow.steps[idx];
+        if (item) {
+          setText(el.querySelector('strong'), item.shortTitle);
+          setText(el.querySelector('.hero-phase-duration'), `${stepSec}s`);
+        }
+        const isDone = s.heroDone || idx < stepIdx;
+        const isActive = !s.heroDone && idx === stepIdx;
+        el.classList.toggle('done', isDone);
+        el.classList.toggle('active', isActive);
+        if (isActive) {
+          el.setAttribute('aria-current', 'step');
+        } else {
+          el.removeAttribute('aria-current');
+        }
+      });
+    }
 
     if (heroStatusBadge) {
       if (s.heroDone) setText(heroStatusBadge, 'Completado · 00:00');
       else if (s.heroRunning) setText(heroStatusBadge, `En curso · ${formatSecondsMMSS(s.heroRemaining)}`);
       else if (elapsed > 0) setText(heroStatusBadge, `En pausa · ${formatSecondsMMSS(s.heroRemaining)}`);
-      else setText(heroStatusBadge, 'Listo · 2:00');
+      else setText(heroStatusBadge, `Listo · ${formatSecondsMMSS(totalSec)}`);
     }
 
+    if (heroDoneBox) heroDoneBox.classList.toggle('hidden', !s.heroDone);
+    if (heroDoneTitle) setText(heroDoneTitle, `Pausa de ${getDurationHumanLabel()} completada`);
+
     if (btnHeroToggle) {
-      if (s.heroDone) setText(btnHeroToggle, 'Repetir pausa 2:00');
+      if (s.heroDone) setText(btnHeroToggle, `Repetir pausa ${getDurationShortLabel()}`);
       else if (s.heroRunning) setText(btnHeroToggle, 'Pausar');
       else if (elapsed > 0) setText(btnHeroToggle, 'Reanudar');
-      else setText(btnHeroToggle, 'Iniciar pausa 2:00');
+      else setText(btnHeroToggle, `Iniciar pausa ${getDurationShortLabel()}`);
     }
   }
 
@@ -854,70 +901,110 @@ function initInteractiveSaaSWidgets() {
     s.heroDone = true;
     s.heroRemaining = 0;
     renderHero();
-    playCompletionChime();
+    playCompletionChime(chkHeroChime ? chkHeroChime.checked : a11yState.alertas_sonoras);
     const flow = HERO_FLOWS[s.heroMode] || HERO_FLOWS.neck;
-    recordQuickPause(HERO_TOTAL_SEC, `Pausa de 2 min: ${flow.label}`);
-    showToast('¡Pausa activa de 2 minutos completada! Tu progreso fue actualizado.', 'success');
-    announceToScreenReader('Pausa activa de 2 minutos completada.');
+    const durHuman = getDurationHumanLabel();
+    recordQuickPause(s.heroDuration, `Pausa de ${getDurationShortLabel()}: ${flow.label}`);
+    showToast(`Pausa activa de ${durHuman} completada. Tu progreso fue actualizado.`, 'success');
+    announceToScreenReader(`Pausa activa de ${durHuman} completada.`);
   }
 
-  function resetHero(modeKey = s.heroMode) {
+  function resetHero(modeKey = s.heroMode, durationSec = s.heroDuration) {
     clearSlot('hero');
     s.heroMode = HERO_FLOWS[modeKey] ? modeKey : 'neck';
+    s.heroDuration = Number(durationSec) === 60 ? 60 : 120;
     s.heroRunning = false;
     s.heroDone = false;
-    s.heroRemaining = HERO_TOTAL_SEC;
+    s.heroRemaining = s.heroDuration;
+    s.heroLastPhase = 0;
     setPill('[data-hero-mode]', 'data-hero-mode', s.heroMode);
+    setPill('[data-hero-duration]', 'data-hero-duration', s.heroDuration);
     renderHero();
   }
 
+  function startHero() {
+    if (s.heroDone) resetHero(s.heroMode, s.heroDuration);
+    if (s.heroRunning) return;
+    pauseOthers('hero');
+    s.heroRunning = true;
+    renderHero();
+    announceToScreenReader(`Pausa activa de ${getDurationHumanLabel()} iniciada.`);
+    intervals.hero = window.setInterval(() => {
+      if (s.heroRemaining <= 1) {
+        finishHero();
+        return;
+      }
+      s.heroRemaining -= 1;
+      const stepSec = getHeroStepSec();
+      const nextPhase = Math.min(2, Math.floor((s.heroDuration - s.heroRemaining) / stepSec));
+      if (nextPhase > s.heroLastPhase) {
+        s.heroLastPhase = nextPhase;
+        if (chkHeroChime && chkHeroChime.checked) playCompletionChime(true);
+      }
+      renderHero();
+    }, 1000);
+  }
+
   if (heroCard) {
-    document.querySelectorAll('[data-hero-mode]').forEach((btn) => {
+    document.querySelectorAll('[data-hero-duration]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-hero-mode') || 'neck';
-        resetHero(mode);
-        announceToScreenReader(`Temporizador cambiado a ${(HERO_FLOWS[mode] || HERO_FLOWS.neck).label}.`);
+        const nextDur = Number(btn.getAttribute('data-hero-duration')) === 60 ? 60 : 120;
+        resetHero(s.heroMode, nextDur);
+        announceToScreenReader(`Duración ajustada a ${getDurationHumanLabel()}.`);
       });
     });
 
+    document.querySelectorAll('[data-hero-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-hero-mode') || 'neck';
+        resetHero(mode, s.heroDuration);
+        announceToScreenReader(`Zona cambiada a ${(HERO_FLOWS[mode] || HERO_FLOWS.neck).label}.`);
+      });
+    });
+
+    if (heroPhasesList) {
+      heroPhasesList.addEventListener('click', (e) => {
+        const phaseBtn = e.target.closest('[data-hero-phase]');
+        if (!phaseBtn) return;
+        const idx = Number(phaseBtn.getAttribute('data-hero-phase'));
+        if (!Number.isInteger(idx) || idx < 0 || idx > 2) return;
+        const stepSec = getHeroStepSec();
+        s.heroDone = false;
+        s.heroRemaining = Math.max(1, s.heroDuration - idx * stepSec);
+        s.heroLastPhase = idx;
+        renderHero();
+        announceToScreenReader(`Fase ${idx + 1} seleccionada.`);
+      });
+    }
+
     if (btnHeroToggle) {
       btnHeroToggle.addEventListener('click', () => {
-        if (s.heroDone) resetHero(s.heroMode);
         if (s.heroRunning) {
           clearSlot('hero');
           s.heroRunning = false;
           renderHero();
-          announceToScreenReader('Pausa de 2 minutos en pausa.');
+          announceToScreenReader(`Pausa de ${getDurationHumanLabel()} en pausa.`);
           return;
         }
-        pauseOthers('hero');
-        s.heroRunning = true;
-        renderHero();
-        announceToScreenReader('Pausa activa de 2 minutos iniciada.');
-        intervals.hero = window.setInterval(() => {
-          if (s.heroRemaining <= 1) {
-            finishHero();
-            return;
-          }
-          s.heroRemaining -= 1;
-          renderHero();
-        }, 1000);
+        startHero();
       });
     }
 
     if (btnHeroNext) {
       btnHeroNext.addEventListener('click', () => {
         if (s.heroDone) {
-          resetHero(s.heroMode);
+          resetHero(s.heroMode, s.heroDuration);
           return;
         }
-        const elapsed = HERO_TOTAL_SEC - s.heroRemaining;
-        const idx = Math.floor(elapsed / HERO_STEP_SEC);
+        const stepSec = getHeroStepSec();
+        const elapsed = s.heroDuration - s.heroRemaining;
+        const idx = Math.floor(elapsed / stepSec);
         if (idx >= 2) {
           finishHero();
           return;
         }
-        s.heroRemaining = Math.max(1, HERO_TOTAL_SEC - (idx + 1) * HERO_STEP_SEC);
+        s.heroRemaining = Math.max(1, s.heroDuration - (idx + 1) * stepSec);
+        s.heroLastPhase = idx + 1;
         s.heroDone = false;
         renderHero();
       });
@@ -925,10 +1012,31 @@ function initInteractiveSaaSWidgets() {
 
     if (btnHeroReset) {
       btnHeroReset.addEventListener('click', () => {
-        resetHero(s.heroMode);
-        announceToScreenReader('Temporizador de 2 minutos reiniciado.');
+        resetHero(s.heroMode, s.heroDuration);
+        announceToScreenReader(`Temporizador de ${getDurationHumanLabel()} reiniciado.`);
       });
     }
+
+    if (btnHeroTry60) {
+      btnHeroTry60.addEventListener('click', () => {
+        resetHero(s.heroMode, 60);
+        heroCard.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        startHero();
+      });
+    }
+
+    if (btnShareHero) {
+      btnShareHero.addEventListener('click', () => {
+        const flow = HERO_FLOWS[s.heroMode] || HERO_FLOWS.neck;
+        compartirLogro({
+          titulo: `¡Completé mi pausa de ${getDurationHumanLabel()} (${flow.label})!`,
+          texto: 'Recargué mi postura y enfoque con una pausa activa guiada en Pausas Activas Inteligentes.',
+          url: '/',
+          modalTitle: 'Compartir logro'
+        });
+      });
+    }
+
     renderHero();
   }
 
@@ -980,7 +1088,7 @@ function initInteractiveSaaSWidgets() {
       if (s.eyeDone) setText(eyeStatus, 'Completado · Vista descansada. Regresa suavemente a tu pantalla.');
       else if (s.eyeRunning) setText(eyeStatus, 'En curso · Mira a 6 metros de distancia y parpadea despacio.');
       else if (elapsed > 0) setText(eyeStatus, `En pausa · ${s.eyeRemaining}s restantes.`);
-      else setText(eyeStatus, 'Listo · Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.');
+      else setText(eyeStatus, 'Listo · Enfoca un punto lejano y parpadea despacio.');
     }
     if (btnEyeToggle) {
       if (s.eyeDone) setText(btnEyeToggle, 'Repetir 20s');
@@ -1013,7 +1121,7 @@ function initInteractiveSaaSWidgets() {
           s.eyeRemaining = 0;
           renderEye();
           playCompletionChime();
-          showToast('¡Descanso visual 20-20-20 completado!', 'success');
+          showToast('Descanso visual 20-20-20 completado.', 'success');
           return;
         }
         s.eyeRemaining -= 1;
@@ -1022,131 +1130,8 @@ function initInteractiveSaaSWidgets() {
     });
   }
 
-  // --- Preview 60s ---
-  const btnHeroTry60 = document.getElementById('btn-hero-try-60s');
-  const chkPreview60Chime = document.getElementById('chk-preview-60s-chime');
-  const btnPreview60Toggle = document.getElementById('btn-preview-60s-toggle');
-  const btnPreview60Reset = document.getElementById('btn-preview-60s-reset');
-  const preview60Digits = document.getElementById('preview-60s-digits');
-  const preview60Badge = document.getElementById('preview-60s-badge');
-  const preview60Progress = document.getElementById('preview-60s-progress');
-  const preview60PhasesList = document.getElementById('preview-60s-phases-list');
-  const preview60DoneBox = document.getElementById('preview-60s-done-box');
-
-  function renderPreview60() {
-    const flow = PREVIEW_60S_FLOWS[s.previewTopic] || PREVIEW_60S_FLOWS.neck;
-    const elapsed = 60 - s.previewRemaining;
-    const phaseIdx = s.previewDone ? 2 : Math.min(2, Math.floor(elapsed / 20));
-
-    setText(preview60Digits, formatSecondsMMSS(s.previewRemaining));
-    if (preview60Progress) {
-      preview60Progress.value = elapsed;
-      preview60Progress.setAttribute('aria-valuenow', String(elapsed));
-    }
-    if (preview60Badge) {
-      if (s.previewDone) setText(preview60Badge, 'Completado · 00:00');
-      else if (s.previewRunning) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 · En curso`);
-      else if (elapsed > 0) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 · En pausa`);
-      else setText(preview60Badge, 'Fase 1 de 3 · Listo');
-    }
-    if (preview60PhasesList) {
-      preview60PhasesList.querySelectorAll('.saas-60s-phase-item').forEach((el, idx) => {
-        const item = flow.phases[idx];
-        if (item) {
-          setText(el.querySelector('strong'), item.title);
-          setText(el.querySelector('.stat-label'), item.desc);
-        }
-        el.classList.toggle('done', s.previewDone || idx < phaseIdx);
-        el.classList.toggle('active', !s.previewDone && idx === phaseIdx);
-      });
-    }
-    if (preview60DoneBox) preview60DoneBox.classList.toggle('hidden', !s.previewDone);
-    if (btnPreview60Toggle) {
-      if (s.previewDone) setText(btnPreview60Toggle, 'Repetir pausa de 60s');
-      else if (s.previewRunning) setText(btnPreview60Toggle, 'Pausar');
-      else if (elapsed > 0) setText(btnPreview60Toggle, 'Reanudar');
-      else setText(btnPreview60Toggle, 'Iniciar pausa de 60s');
-    }
-  }
-
-  function resetPreview60(topicKey = s.previewTopic) {
-    clearSlot('preview60');
-    s.previewTopic = PREVIEW_60S_FLOWS[topicKey] ? topicKey : 'neck';
-    s.previewRunning = false;
-    s.previewDone = false;
-    s.previewRemaining = 60;
-    s.previewLastPhase = 0;
-    setPill('[data-preview60-topic]', 'data-preview60-topic', s.previewTopic);
-    renderPreview60();
-  }
-
-  function startPreview60() {
-    if (s.previewDone) resetPreview60(s.previewTopic);
-    if (s.previewRunning) return;
-    pauseOthers('preview60');
-    s.previewRunning = true;
-    renderPreview60();
-    intervals.preview60 = window.setInterval(() => {
-      if (s.previewRemaining <= 1) {
-        clearSlot('preview60');
-        s.previewRunning = false;
-        s.previewDone = true;
-        s.previewRemaining = 0;
-        renderPreview60();
-        playCompletionChime(chkPreview60Chime ? chkPreview60Chime.checked : a11yState.alertas_sonoras);
-        const flow = PREVIEW_60S_FLOWS[s.previewTopic] || PREVIEW_60S_FLOWS.neck;
-        recordQuickPause(60, `Pausa de 60s: ${flow.label}`);
-        showToast('¡Pausa de 60 segundos completada! ¿Te sientes más ligero?', 'success');
-        return;
-      }
-      s.previewRemaining -= 1;
-      const nextPhase = Math.min(2, Math.floor((60 - s.previewRemaining) / 20));
-      if (nextPhase > s.previewLastPhase) {
-        s.previewLastPhase = nextPhase;
-        if (chkPreview60Chime && chkPreview60Chime.checked) playCompletionChime(true);
-      }
-      renderPreview60();
-    }, 1000);
-  }
-
-  if (previewSection) {
-    document.querySelectorAll('[data-preview60-topic]').forEach((btn) => {
-      btn.addEventListener('click', () => resetPreview60(btn.getAttribute('data-preview60-topic') || 'neck'));
-    });
-    if (btnPreview60Toggle) {
-      btnPreview60Toggle.addEventListener('click', () => {
-        if (s.previewRunning) {
-          clearSlot('preview60');
-          s.previewRunning = false;
-          renderPreview60();
-          return;
-        }
-        startPreview60();
-      });
-    }
-    if (btnPreview60Reset) btnPreview60Reset.addEventListener('click', () => resetPreview60(s.previewTopic));
-    if (btnHeroTry60) {
-      btnHeroTry60.addEventListener('click', () => {
-        previewSection.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-        if (!s.previewRunning) startPreview60();
-      });
-    }
-    const btnSharePreview60 = document.getElementById('btn-share-preview-60s');
-    if (btnSharePreview60) {
-      btnSharePreview60.addEventListener('click', () => {
-        const flow = PREVIEW_60S_FLOWS[s.previewTopic] || PREVIEW_60S_FLOWS.neck;
-        compartirLogro({
-          titulo: `¡Completé mi pausa de 60 segundos (${flow.label})!`,
-          texto: 'Recargué mi postura y enfoque con una pausa activa guiada en Pausas Activas Inteligentes.',
-          url: '/'
-        });
-      });
-    }
-    renderPreview60();
-  }
-
   return {
-    isAnyRunning: () => Boolean(s.heroRunning || s.eyeRunning || s.previewRunning)
+    isAnyRunning: () => Boolean(s.heroRunning || s.eyeRunning)
   };
 }
 

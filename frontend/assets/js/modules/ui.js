@@ -450,11 +450,11 @@ export function bindA11yWidgetEvents() {
     if (handleHorizontalArrowNav(e, '[data-gen-duration]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-gen-need]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-avatar-choice]', true)) return;
+    if (handleHorizontalArrowNav(e, '[data-hero-duration]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-hero-mode]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-bento-cadence]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-bento-posture]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-routine-posture]', true)) return;
-    if (handleHorizontalArrowNav(e, '[data-preview60-topic]', false)) return;
   });
 }
 

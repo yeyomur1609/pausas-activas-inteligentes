@@ -118,6 +118,8 @@
   --switch-track-off: #8e8e93;
   --switch-thumb: #ffffff;
   --progress-fill: #0071e3;
+  --skeleton-base: #e6e6eb;
+  --skeleton-highlight: #f2f2f7;
 
   /* Acento principal Apple Blue (Botones #0071E3 = 4.70:1 con #FFF; enlaces #0058B0 = 6.75:1) */
   --color-10-accent: #0071e3;
@@ -266,6 +268,8 @@ body.tema-oscuro {
   --switch-track-off: #3a3a3c;
   --switch-thumb: #ffffff;
   --progress-fill: #4da6ff;
+  --skeleton-base: #2c2c2e;
+  --skeleton-highlight: #3a3a3d;
 
   --color-10-accent: #0071e3;
   --color-10-accent-deep: #005ec2;

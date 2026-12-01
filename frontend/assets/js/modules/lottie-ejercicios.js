@@ -314,7 +314,7 @@ function mountAnimationPath(container, path, token) {
     } else {
       // Muestra un fotograma ilustrativo claro mientras el temporizador está listo/pausado
       anim.goToAndStop(staticFrame, true);
-      updateStageUI('ready', 'Guía visual lista • Pulsa Iniciar');
+      updateStageUI('ready', 'Guía visual lista · Pulsa Iniciar');
     }
   });
 

@@ -11,7 +11,7 @@
   <meta property="og:locale" content="es_MX">
   <meta property="og:site_name" content="Pausas Activas Inteligentes">
   <meta property="og:title" content="Pausas Activas Inteligentes — Bienestar Ergonómico y Parques en Santa Catarina">
-  <meta property="og:description" content="Explora parques cercanos, realiza pausas ergonómicas de 2 a 5 minutos con adaptaciones inclusivas y comparte tus logros con la comunidad.">
+  <meta property="og:description" content="Explora parques cercanos, realiza pausas ergonómicas de 60 segundos a 5 minutos con adaptaciones inclusivas y comparte tus logros con la comunidad.">
   <meta property="og:url" content="https://pausas-activas-inteligentes.vercel.app/">
   <meta property="og:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
   <meta property="og:image:type" content="image/png">
@@ -46,15 +46,15 @@
 
   <main id="main-content" class="app-main" tabindex="-1">
     <section class="view-section active" data-view="inicio" aria-labelledby="heading-inicio">
-      <!-- HERO: CLARIDAD INMEDIATA Y TEMPORIZADOR DE PAUSA ACTIVA -->
+      <!-- HERO: CLARIDAD INMEDIATA Y TEMPORIZADOR PRINCIPAL UNIFICADO (60s / 2m) -->
       <div class="saas-hero-grid">
         <div class="saas-hero-copy">
           <span class="badge badge-info">Bienestar ergonómico · Santa Catarina</span>
           <h1 id="heading-inicio" class="saas-hero-title" tabindex="-1">
-            Recarga tu enfoque con pausas guiadas de 2 minutos.
+            Recarga tu enfoque con pausas guiadas.
           </h1>
           <p class="saas-hero-subtitle">
-            Alivia la rigidez cervical, la fatiga visual y la tensión postural con micro-estiramientos inclusivos, guía ergonómica de ActiBot y parques públicos cercanos.
+            Alivia la rigidez cervical, la fatiga visual y la tensión postural en 60 segundos o 2 minutos con ejercicios inclusivos, ActiBot y parques cercanos.
           </p>
           <div class="hero-cta-group">
             <button type="button" id="btn-hero-try-60s" class="btn btn-primary">
@@ -76,53 +76,90 @@
           </div>
         </div>
 
-        <div id="hero-timer-mockup" class="saas-hero-timer-card" role="region" aria-label="Temporizador interactivo de pausa activa de 2 minutos">
+        <div id="hero-timer-mockup" class="saas-hero-timer-card" role="region" aria-label="Temporizador principal de pausa activa">
           <div class="saas-mockup-chrome">
             <span class="saas-chrome-dots">
               <span class="saas-chrome-dot" aria-hidden="true"></span>
-              <span>Pausa guiada de 2 minutos</span>
+              <span id="hero-timer-heading-label">Pausa guiada · 2 min</span>
             </span>
-            <span id="hero-timer-status-badge" class="badge badge-info">Listo · 2:00</span>
+            <span id="hero-timer-status-badge" class="badge badge-info">Listo · 02:00</span>
           </div>
 
-          <div class="saas-mockup-mode-pills" role="group" aria-label="Seleccionar flujo de pausa de 2 minutos">
-            <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y hombros</button>
-            <button type="button" class="saas-mini-pill" data-hero-mode="mobility" aria-pressed="false">Escritorio</button>
-            <button type="button" class="saas-mini-pill" data-hero-mode="seated" aria-pressed="false">Sentado</button>
+          <div class="hero-timer-controls-stack">
+            <div class="saas-mockup-mode-pills hero-duration-pills" role="group" aria-label="Seleccionar duración de la pausa">
+              <button type="button" class="saas-mini-pill" data-hero-duration="60" aria-pressed="false">60s</button>
+              <button type="button" class="saas-mini-pill active" data-hero-duration="120" aria-pressed="true">2m</button>
+            </div>
+
+            <div class="saas-mockup-mode-pills" role="group" aria-label="Seleccionar zona de enfoque de la pausa">
+              <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y trapecios</button>
+              <button type="button" class="saas-mini-pill" data-hero-mode="eyes" aria-pressed="false">Vista y enfoque</button>
+              <button type="button" class="saas-mini-pill" data-hero-mode="wrists" aria-pressed="false">Muñecas y espalda</button>
+            </div>
           </div>
 
           <div class="saas-dial-stage">
-            <div id="hero-timer-dial" class="saas-dial-ring" role="timer" aria-label="Reloj de cuenta regresiva de 2 minutos">
+            <div id="hero-timer-dial" class="saas-dial-ring" role="timer" aria-label="Cuenta regresiva de pausa activa">
               <span id="hero-timer-digits" class="saas-dial-digits">02:00</span>
             </div>
             <span id="hero-timer-breath" class="saas-dial-cue">Inhala 4s · Exhala 6s</span>
           </div>
 
-          <progress id="hero-timer-progress" class="csp-progress saas-progress" max="120" value="0" aria-label="Progreso de la pausa de 2 minutos" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"></progress>
+          <progress id="hero-timer-progress" class="csp-progress saas-progress" max="120" value="0" aria-label="Progreso de la pausa guiada" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"></progress>
 
           <div class="saas-mockup-step-box" aria-live="polite">
-            <span id="hero-timer-step-badge" class="badge badge-info">Paso 1 de 3 · 40s</span>
-            <strong id="hero-timer-step-title">Inclinación Cervical Suave</strong>
+            <span id="hero-timer-step-badge" class="badge badge-info">Fase 1 de 3 · 40s</span>
+            <strong id="hero-timer-step-title">Retracción Cervical y Trapecio</strong>
             <p id="hero-timer-step-desc" class="stat-label">
-              Relaja ambos hombros hacia abajo, inclina suavemente tu oído derecho hacia el hombro derecho y respira con calma.
+              Lleva la barbilla suavemente hacia atrás, relaja ambos hombros e inclina la cabeza de lado a lado.
             </p>
           </div>
 
+          <div id="hero-timer-phases-list" class="saas-60s-phase-list" role="group" aria-label="Fases de la pausa activa">
+            <button type="button" class="saas-60s-phase-item active" data-hero-phase="0" aria-current="step">
+              <span><strong>01. Retracción Cervical y Trapecio</strong></span>
+              <span class="hero-phase-duration">40s</span>
+            </button>
+            <button type="button" class="saas-60s-phase-item" data-hero-phase="1">
+              <span><strong>02. Giros de Hombros y Apertura de Pecho</strong></span>
+              <span class="hero-phase-duration">40s</span>
+            </button>
+            <button type="button" class="saas-60s-phase-item" data-hero-phase="2">
+              <span><strong>03. Respiración Restauradora 4-6</strong></span>
+              <span class="hero-phase-duration">40s</span>
+            </button>
+          </div>
+
+          <label class="checkbox-consent-row hero-timer-chime-row">
+            <input type="checkbox" id="chk-hero-timer-chime" checked>
+            <span class="checkbox-consent-label">Campana suave al cambiar de fase</span>
+          </label>
+
           <div class="saas-mockup-actions">
-            <button type="button" id="btn-hero-timer-toggle" class="btn btn-primary btn-sm">Iniciar pausa 2:00</button>
+            <button type="button" id="btn-hero-timer-toggle" class="btn btn-primary btn-sm">Iniciar pausa 2m</button>
             <button type="button" id="btn-hero-timer-next" class="btn btn-secondary btn-sm">Siguiente</button>
             <button type="button" id="btn-hero-timer-reset" class="btn btn-secondary btn-sm">Reiniciar</button>
+          </div>
+
+          <div id="hero-timer-done-box" class="saas-60s-done-box hidden" aria-live="polite">
+            <div>
+              <strong id="hero-timer-done-title">Pausa completada</strong>
+              <p class="stat-label">Tu progreso fue sumado a tu meta diaria.</p>
+            </div>
+            <div class="hero-cta-group">
+              <button type="button" id="btn-share-hero-timer" class="btn btn-eucalyptus btn-sm">Compartir logro</button>
+              <a href="rutinas.html" class="btn btn-primary btn-sm">Ver rutinas</a>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- BENTO GRID: RECORDATORIOS, ESTIRAMIENTOS, DESCANSO VISUAL Y ACCESOS -->
+      <!-- BENTO GRID: HERRAMIENTAS DIARIAS ALIGERADAS -->
       <section id="bento-features" class="saas-section" aria-labelledby="heading-bento">
         <div class="saas-section-header">
-          <span class="badge badge-info">Herramientas diarias</span>
-          <h2 id="heading-bento" class="saas-section-title">Cuida tu postura y vista sin interrumpir tu ritmo</h2>
+          <h2 id="heading-bento" class="saas-section-title">Herramientas diarias</h2>
           <p class="saas-section-lead">
-            Avisos discretos, estiramientos adaptados de pie o sentado, descanso ocular 20-20-20 y acceso directo a parques y ActiBot.
+            Cuida tu postura, movilidad y descanso visual sin interrumpir tu jornada.
           </p>
         </div>
 
@@ -132,10 +169,12 @@
               <div>
                 <h3 class="module-card-title">Recordatorios posturales</h3>
                 <p class="module-card-desc">
-                  Configura avisos discretos cada 30, 45 o 60 minutos para soltar cuello, espalda y muñecas sin monitoreo invasivo.
+                  Avisos discretos cada 30, 45 o 60 min sin monitoreo invasivo.
                 </p>
               </div>
-              <span class="bento-icon-tile" aria-hidden="true">🔔</span>
+              <span class="bento-icon-tile bento-icon-tile--accent" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </span>
             </div>
             <div class="saas-mockup-mode-pills" role="group" aria-label="Previsualizar intervalo de recordatorio">
               <button type="button" class="saas-mini-pill" data-bento-cadence="30" aria-pressed="false">30 min</button>
@@ -145,7 +184,7 @@
             <div class="bento-nudge-preview" aria-live="polite">
               <strong id="bento-posture-nudge-title">Próximo aviso postural en 45 min</strong>
               <p id="bento-posture-nudge-text" class="stat-label">
-                Revisión rápida: relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza suavemente sobre la columna.
+                Relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza sobre la columna.
               </p>
             </div>
           </article>
@@ -155,10 +194,12 @@
               <div>
                 <h3 class="module-card-title">Micro-estiramientos inclusivos</h3>
                 <p class="module-card-desc">
-                  Alterna entre movilidad de pie y ejercicios adaptados para silla de ruedas o escritorio.
+                  Ejercicios breves adaptados de pie o en silla de ruedas.
                 </p>
               </div>
-              <span class="bento-icon-tile" aria-hidden="true">🧘</span>
+              <span class="bento-icon-tile bento-icon-tile--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 10h14"/><path d="m12 10-2 9"/><path d="m12 10 2 9"/></svg>
+              </span>
             </div>
             <div class="saas-mockup-mode-pills" role="group" aria-label="Alternar postura de estiramiento">
               <button type="button" class="saas-mini-pill active" data-bento-posture="pie" aria-pressed="true">De pie</button>
@@ -166,11 +207,11 @@
             </div>
             <div id="bento-stretch-list" class="bento-micro-list" aria-live="polite">
               <div class="bento-micro-row">
-                <span><strong>1. Ajuste Escapular</strong><br><span class="stat-label">Ponte de pie con espalda recta y junta suavemente los omóplatos hacia atrás</span></span>
+                <span><strong>1. Ajuste Escapular</strong><br><span class="stat-label">Espalda recta y omóplatos suavemente hacia atrás</span></span>
                 <span class="badge badge-info">40s</span>
               </div>
               <div class="bento-micro-row">
-                <span><strong>2. Marcha Activa de Tobillos y Cadera</strong><br><span class="stat-label">Alterna elevaciones talón-punta para activar la circulación frente al escritorio</span></span>
+                <span><strong>2. Activación de Tobillos y Cadera</strong><br><span class="stat-label">Elevaciones talón-punta frente al escritorio</span></span>
                 <span class="badge badge-info">40s</span>
               </div>
             </div>
@@ -182,17 +223,19 @@
               <div>
                 <h3 class="module-card-title">Descanso visual 20-20-20</h3>
                 <p class="module-card-desc">
-                  Relaja los músculos oculares enfocando un punto a 6 metros de distancia durante 20 segundos cada 20 minutos.
+                  Enfoca un punto lejano 20 segundos para aliviar la vista.
                 </p>
               </div>
-              <span class="bento-icon-tile" aria-hidden="true">👁️</span>
+              <span class="bento-icon-tile bento-icon-tile--accent" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
             </div>
             <div class="bento-eye-console">
               <div class="bento-eye-header">
                 <div>
                   <strong id="bento-eye-digits" class="saas-60s-digits">00:20</strong>
                   <p id="bento-eye-status" class="stat-label" aria-live="polite">
-                    Listo · Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.
+                    Listo · Enfoca un punto lejano y parpadea despacio.
                   </p>
                 </div>
                 <button type="button" id="btn-bento-eye-toggle" class="btn btn-eucalyptus btn-sm">Iniciar 20s</button>
@@ -206,18 +249,20 @@
               <div>
                 <h3 class="module-card-title">ActiBot y parques cercanos</h3>
                 <p class="module-card-desc">
-                  Obtén asesoría ergonómica personalizada o traza rutas peatonales hacia parques públicos de Santa Catarina.
+                  Asesoría ergonómica y rutas hacia parques de Santa Catarina.
                 </p>
               </div>
-              <span class="bento-icon-tile" aria-hidden="true">🌿</span>
+              <span class="bento-icon-tile bento-icon-tile--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              </span>
             </div>
             <div class="bento-micro-list">
               <div class="bento-micro-row">
-                <span><strong>ActiBot</strong><br><span class="stat-label">Orientación ergonómica y rutinas adaptadas al instante</span></span>
+                <span><strong>ActiBot</strong><br><span class="stat-label">Orientación ergonómica al instante</span></span>
                 <a href="chatbot.html" class="btn btn-secondary btn-sm">Conversar</a>
               </div>
               <div class="bento-micro-row">
-                <span><strong>Parques en vivo</strong><br><span class="stat-label">Mapa satelital y rutas peatonales en Santa Catarina</span></span>
+                <span><strong>Parques cercanos</strong><br><span class="stat-label">Mapa satelital y rutas peatonales</span></span>
                 <a href="parques.html" class="btn btn-secondary btn-sm">Explorar</a>
               </div>
             </div>
@@ -225,98 +270,47 @@
         </div>
       </section>
 
-      <!-- PAUSA INTERACTIVA DE 60 SEGUNDOS -->
-      <section id="saas-60s-preview" class="saas-60s-section" aria-labelledby="heading-preview-60s">
-        <div class="saas-60s-card">
-          <div class="saas-60s-controls-col">
-            <span class="badge badge-eucalyptus">Pausa rápida</span>
-            <h2 id="heading-preview-60s" class="saas-section-title">Pausa guiada de 60 segundos</h2>
-            <p class="saas-section-lead">
-              Elige la zona con mayor tensión y sigue tres movimientos suaves de 20 segundos directamente desde aquí.
-            </p>
-            <div class="saas-mockup-mode-pills" role="group" aria-label="Elegir enfoque de la pausa de 60 segundos">
-              <button type="button" class="saas-mini-pill active" data-preview60-topic="neck" aria-pressed="true">Cuello y trapecios</button>
-              <button type="button" class="saas-mini-pill" data-preview60-topic="eyes" aria-pressed="false">Vista y enfoque</button>
-              <button type="button" class="saas-mini-pill" data-preview60-topic="wrists" aria-pressed="false">Muñecas y espalda</button>
-            </div>
-            <label class="checkbox-consent-row">
-              <input type="checkbox" id="chk-preview-60s-chime" checked>
-              <span class="checkbox-consent-label">Reproducir campana suave al cambiar de fase</span>
-            </label>
-            <div class="hero-cta-group">
-              <button type="button" id="btn-preview-60s-toggle" class="btn btn-primary">Iniciar pausa de 60s</button>
-              <button type="button" id="btn-preview-60s-reset" class="btn btn-secondary">Reiniciar</button>
-            </div>
-          </div>
-
-          <div class="saas-60s-player-panel" role="region" aria-label="Reproductor en vivo de pausa de 60 segundos">
-            <div class="saas-60s-top-row">
-              <span id="preview-60s-digits" class="saas-60s-digits" role="timer" aria-label="Cuenta regresiva de 60 segundos">01:00</span>
-              <span id="preview-60s-badge" class="badge badge-info">Fase 1 de 3 · Listo</span>
-            </div>
-            <progress id="preview-60s-progress" class="csp-progress saas-progress" max="60" value="0" aria-label="Progreso de la pausa de 60 segundos" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"></progress>
-            <div id="preview-60s-phases-list" class="saas-60s-phase-list">
-              <div class="saas-60s-phase-item active">
-                <span><strong>01. Retracción Cervical y Liberación de Trapecio</strong><br><span class="stat-label">Lleva la barbilla suavemente hacia atrás e inclina la cabeza de lado a lado.</span></span>
-                <span class="badge badge-info">20s</span>
-              </div>
-              <div class="saas-60s-phase-item">
-                <span><strong>02. Giros de Hombros y Apertura de Pecho</strong><br><span class="stat-label">Dibuja círculos amplios y lentos hacia atrás con los codos relajados.</span></span>
-                <span class="badge badge-info">20s</span>
-              </div>
-              <div class="saas-60s-phase-item">
-                <span><strong>03. Respiración Restauradora 4-6</strong><br><span class="stat-label">Inhala 4 segundos por la nariz y exhala suavemente durante 6 segundos.</span></span>
-                <span class="badge badge-info">20s</span>
-              </div>
-            </div>
-            <div id="preview-60s-done-box" class="saas-60s-done-box hidden" aria-live="polite">
-              <div>
-                <strong>Pausa de 60 segundos completada</strong>
-                <p class="stat-label">Tu progreso fue sumado a tu meta diaria.</p>
-              </div>
-              <div class="hero-cta-group">
-                <button type="button" id="btn-share-preview-60s" class="btn btn-eucalyptus btn-sm">Compartir logro</button>
-                <a href="rutinas.html" class="btn btn-primary btn-sm">Ver rutinas</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- TELEMETRÍA PERSONAL, META DIARIA, HISTORIAL Y MURO DE LA COMUNIDAD -->
       <section id="workspace-telemetry-panel" class="saas-telemetry-section" aria-labelledby="heading-telemetry">
         <div class="saas-section-header">
-          <span class="badge badge-info">Tu progreso</span>
           <h2 id="heading-telemetry" class="saas-section-title">Resumen personal y comunidad</h2>
         </div>
 
         <div class="stats-grid" aria-label="Métricas de racha y pausas activas">
           <div class="stat-card">
-            <div class="stat-icon-wrap" aria-hidden="true">🔥</div>
+            <div class="stat-icon-wrap stat-icon-wrap--accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>
+            </div>
             <div>
               <p id="stat-racha-actual" class="stat-value">0 días</p>
               <p class="stat-label">Racha actual</p>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon-wrap" aria-hidden="true">🏆</div>
+            <div class="stat-icon-wrap stat-icon-wrap--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
             <div>
               <p id="stat-racha-maxima" class="stat-value">0 días</p>
               <p class="stat-label">Mejor racha</p>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon-wrap" aria-hidden="true">⏱️</div>
+            <div class="stat-icon-wrap stat-icon-wrap--accent" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
             <div>
               <p id="stat-total-pausas" class="stat-value">0</p>
               <p class="stat-label">Pausas completadas</p>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon-wrap" aria-hidden="true">⭐</div>
+            <div class="stat-icon-wrap stat-icon-wrap--teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
             <div>
               <p id="stat-minutos-totales" class="stat-value">0 min</p>
-              <p id="stat-utilidad-promedio" class="stat-label">Tiempo activo · Utilidad 5.0★</p>
+              <p id="stat-utilidad-promedio" class="stat-label">Tiempo activo · 5.0 / 5</p>
             </div>
           </div>
         </div>
@@ -324,7 +318,7 @@
         <div class="card daily-goal-card" aria-label="Progreso de meta diaria de bienestar">
           <div class="module-card-header">
             <div>
-              <span id="daily-goal-badge" class="badge badge-info">Meta diaria · 0% completado hoy</span>
+              <span id="daily-goal-badge" class="badge badge-info">Meta diaria · 0% hoy</span>
               <h3 class="module-card-title mt-3">Meta diaria de bienestar</h3>
               <p id="daily-goal-label" class="module-card-desc">0 de 15 minutos recomendados completados hoy.</p>
             </div>
@@ -344,13 +338,28 @@
               </div>
               <button type="button" id="btn-export-csv-home" class="btn btn-secondary btn-sm">Exportar CSV</button>
             </div>
-            <div id="user-history-list" class="history-list">
-              <div class="history-item-row">
-                <div>
-                  <strong>Cargando historial…</strong>
-                  <p class="stat-label">Sincronizando tus pausas activas registradas.</p>
+            <div id="user-history-list" class="history-list" aria-busy="true">
+              <span class="sr-only">Cargando historial de pausas activas…</span>
+              <div class="skeleton-row-card" aria-hidden="true">
+                <div class="skeleton-stack">
+                  <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                  <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
                 </div>
-                <span class="badge badge-info">En vivo</span>
+                <span class="skeleton-block skeleton-badge"></span>
+              </div>
+              <div class="skeleton-row-card" aria-hidden="true">
+                <div class="skeleton-stack">
+                  <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                  <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                </div>
+                <span class="skeleton-block skeleton-badge"></span>
+              </div>
+              <div class="skeleton-row-card" aria-hidden="true">
+                <div class="skeleton-stack">
+                  <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                  <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+                </div>
+                <span class="skeleton-block skeleton-badge"></span>
               </div>
             </div>
           </article>
@@ -428,10 +437,49 @@
               </div>
             </form>
 
-            <div id="community-feed-list" class="community-feed-list" role="tabpanel" aria-labelledby="community-tab-publico">
-              <div class="community-state-box">
-                <strong>Cargando actividad de la comunidad…</strong>
-                <p class="stat-label">Obteniendo publicaciones recientes del muro social.</p>
+            <div id="community-feed-list" class="community-feed-list" role="tabpanel" aria-labelledby="community-tab-publico" aria-busy="true">
+              <span class="sr-only">Cargando actividad de la comunidad…</span>
+              <div class="skeleton-community-card" aria-hidden="true">
+                <div class="skeleton-community-head">
+                  <div class="skeleton-community-author">
+                    <span class="skeleton-block skeleton-avatar"></span>
+                    <div class="skeleton-stack">
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                    </div>
+                  </div>
+                  <span class="skeleton-block skeleton-badge"></span>
+                </div>
+                <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                <span class="skeleton-block skeleton-line"></span>
+              </div>
+              <div class="skeleton-community-card" aria-hidden="true">
+                <div class="skeleton-community-head">
+                  <div class="skeleton-community-author">
+                    <span class="skeleton-block skeleton-avatar"></span>
+                    <div class="skeleton-stack">
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                    </div>
+                  </div>
+                  <span class="skeleton-block skeleton-badge"></span>
+                </div>
+                <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+              </div>
+              <div class="skeleton-community-card" aria-hidden="true">
+                <div class="skeleton-community-head">
+                  <div class="skeleton-community-author">
+                    <span class="skeleton-block skeleton-avatar"></span>
+                    <div class="skeleton-stack">
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                      <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+                    </div>
+                  </div>
+                  <span class="skeleton-block skeleton-badge"></span>
+                </div>
+                <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+                <span class="skeleton-block skeleton-line"></span>
               </div>
             </div>
 

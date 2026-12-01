@@ -244,6 +244,7 @@ function syncGeneratorFromDefaults() {
 function renderRoutinesCatalog() {
   const container = document.getElementById('routines-catalog-container');
   if (!container) return;
+  container.setAttribute('aria-busy', 'false');
 
   container.innerHTML = rState.routines
     .map((r) => {
@@ -758,7 +759,7 @@ function bindRoutineEvents() {
       btnSaveEval.textContent = '✓ Evaluación guardada';
       const publicadoTxt = res && res.evento_social ? ' · Publicado en la comunidad' : '';
       showToast(
-        `¡Evaluación guardada! Esfuerzo: ${effortVal}/5 • Utilidad: ${utilityVal}/5 ⭐${publicadoTxt}`,
+        `Evaluación guardada. Esfuerzo: ${effortVal}/5 · Utilidad: ${utilityVal}/5${publicadoTxt}`,
         'success'
       );
     });

@@ -124,6 +124,8 @@ body.a11y-alto-contraste {
   --switch-track-off: #000000;
   --switch-thumb: #ffffff;
   --progress-fill: #66b2ff;
+  --skeleton-base: #141417;
+  --skeleton-highlight: #141417;
 
   --color-eucalyptus: #5ef2c8;
   --color-eucalyptus-deep: #3fd9ae;
@@ -270,7 +272,6 @@ body.a11y-alto-contraste {
   .hero-banner,
   .saas-hero-timer-card,
   .bento-card,
-  .saas-60s-card,
   .routine-player-card,
   .lottie-stage-card,
   .card,
@@ -293,6 +294,11 @@ body.a11y-alto-contraste {
 ) {
   background-image: none !important;
   border-width: 2px;
+}
+
+:is(body.a11y-high-contrast, body.a11y-alto-contraste) .skeleton-block {
+  background-image: none !important;
+  border: 1px solid #ffffff;
 }
 
 /* Alerta visual de destello suave para usuarios con hipoacusia o sin sonido */

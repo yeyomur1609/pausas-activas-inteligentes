@@ -793,8 +793,26 @@ body:is(.a11y-font-large, .a11y-font-xlarge, .a11y-fuente-grande, .a11y-fuente-m
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-lg);
   flex-shrink: 0;
+}
+
+.stat-icon-wrap svg,
+.bento-icon-tile svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.stat-icon-wrap--accent,
+.bento-icon-tile--accent {
+  background-color: var(--color-10-accent-soft);
+  color: var(--color-10-accent-text);
+}
+
+.stat-icon-wrap--teal,
+.bento-icon-tile--teal {
+  background-color: var(--color-eucalyptus-soft);
+  color: var(--color-eucalyptus);
 }
 
 .stat-value {
@@ -3023,56 +3041,20 @@ body[data-initial-view="404"] .app-footer {
   flex: 1 1 10rem;
 }
 
-/* Sección Interactiva: Pausa de 60 Segundos */
-.saas-60s-section {
-  padding: 1rem 0 2.75rem;
-  scroll-margin-top: 5.25rem;
+/* Temporizador Principal Unificado (60s / 2m + Fases + Números Tabulares) */
+.hero-timer-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.saas-60s-card {
-  background-color: var(--color-30-surface);
-  border: 1px solid var(--color-30-border);
-  border-radius: var(--radius-xl);
-  padding: clamp(1.35rem, 3.5vw, 2.5rem);
-  box-shadow: var(--shadow-md);
+.hero-duration-pills {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (min-width: 900px) {
-  .saas-60s-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 2.5rem;
-  }
-}
-
-.saas-60s-controls-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.saas-60s-player-panel {
-  background-color: var(--color-30-surface-elevated);
-  border: 1px solid var(--color-30-border);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  min-width: 0;
-}
-
-.saas-60s-top-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
+.hero-timer-chime-row {
+  margin-top: -0.15rem;
 }
 
 .saas-60s-digits {
@@ -3084,23 +3066,42 @@ body[data-initial-view="404"] .app-footer {
   color: var(--text-primary);
 }
 
+#hero-timer-status-badge,
+#hero-timer-step-badge,
+#social-post-char-count,
+#community-page-indicator,
+.hero-phase-duration {
+  font-variant-numeric: tabular-nums;
+}
+
 .saas-60s-phase-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .saas-60s-phase-item {
+  width: 100%;
+  min-height: var(--touch-min);
+  text-align: left;
+  cursor: pointer;
   background-color: var(--color-30-surface);
-  border: 1px solid var(--color-30-border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-md);
-  padding: 0.72rem 0.95rem;
+  padding: 0.62rem 0.9rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.55rem;
   font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.saas-60s-phase-item:hover {
+  border-color: var(--color-10-accent);
+  background-color: var(--color-30-surface-hover);
 }
 
 .saas-60s-phase-item > span:first-child {
@@ -3128,9 +3129,15 @@ body[data-initial-view="404"] .app-footer {
   color: var(--color-success);
 }
 
+.hero-phase-duration {
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
 .saas-60s-done-box {
   background-color: var(--color-success-bg);
-  border: 1px solid var(--border-success);
+  border: 1px solid var(--color-success);
   border-radius: var(--radius-md);
   padding: 0.95rem 1.05rem;
   display: flex;
@@ -3143,6 +3150,126 @@ body[data-initial-view="404"] .app-footer {
 .saas-telemetry-section {
   padding-top: 2.25rem;
   border-top: 1px solid var(--color-30-border);
+}
+
+/* ==========================================================================
+   ESTADOS DE CARGA SKELETON (DISCRETOS, ACCESIBLES Y CON REDUCED MOTION)
+   ========================================================================== */
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-block {
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block {
+    animation: skeletonShimmer 1.6s ease-in-out infinite;
+  }
+}
+
+.skeleton-line {
+  height: 0.78rem;
+  width: 100%;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-line--title {
+  height: 0.95rem;
+  width: 62%;
+}
+
+.skeleton-line--medium {
+  width: 82%;
+}
+
+.skeleton-line--short {
+  width: 42%;
+}
+
+.skeleton-badge {
+  height: 1.55rem;
+  width: 4.5rem;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.skeleton-avatar {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+.skeleton-row-card {
+  background-color: var(--color-30-surface-elevated);
+  border: 1px solid var(--color-30-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skeleton-community-card {
+  background-color: var(--color-30-surface-elevated);
+  border: 1px solid var(--color-30-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.skeleton-community-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skeleton-community-author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-grid-card {
+  background-color: var(--color-30-surface);
+  border: 1px solid var(--color-30-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-sm);
 }
 
 progress.csp-progress.saas-progress::-webkit-progress-value {

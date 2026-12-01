@@ -204,17 +204,29 @@ function renderLeafletMarkers() {
   });
 }
 
+function buildParkSkeletonMarkup() {
+  const item = `
+    <li class="skeleton-grid-card" aria-hidden="true">
+      <div class="skeleton-community-head">
+        <span class="skeleton-block skeleton-badge"></span>
+        <span class="skeleton-block skeleton-line skeleton-line--short"></span>
+      </div>
+      <span class="skeleton-block skeleton-line skeleton-line--title"></span>
+      <span class="skeleton-block skeleton-line skeleton-line--medium"></span>
+    </li>
+  `;
+  return `<li class="sr-only">Buscando parques cercanos…</li>${item}${item}${item}`;
+}
+
 function renderParksCatalog() {
   const container = document.getElementById('parks-catalog-list');
   if (!container) return;
 
-  if (mapState.isLoadingParks && mapState.parks.length === 0) {
-    container.innerHTML = `
-      <li class="card">
-        <h2 class="module-card-title">Buscando parques cercanos…</h2>
-        <p class="module-card-desc">Obteniendo parques públicos, equipamiento y distancias en tu zona.</p>
-      </li>
-    `;
+  const isLoadingInitial = Boolean(mapState.isLoadingParks && mapState.parks.length === 0);
+  container.setAttribute('aria-busy', String(isLoadingInitial));
+
+  if (isLoadingInitial) {
+    container.innerHTML = buildParkSkeletonMarkup();
     return;
   }
 
@@ -256,9 +268,9 @@ function renderParksCatalog() {
           <button type="button" class="park-item-card ${isSelected ? 'selected' : ''}" data-select-park-id="${escapeHtml(park.id)}" aria-pressed="${isSelected ? 'true' : 'false'}">
             <span class="module-card-header">
               <span class="badge ${park.accesible_silla_ruedas ? 'badge-success' : 'badge-info'}">
-                ${park.accesible_silla_ruedas ? '♿ Accesible' : '🌳 Parque público'}
+                ${park.accesible_silla_ruedas ? 'Accesible' : 'Parque público'}
               </span>
-              <span class="stat-label">${park.distancia_m} m (~${idaVueltaMin} min ida/vuelta) ${isFav ? '★' : ''}</span>
+              <span class="stat-label">${park.distancia_m} m (~${idaVueltaMin} min ida/vuelta)${isFav ? ' · Favorito' : ''}</span>
             </span>
             <span class="module-card-title">${escapeHtml(park.nombre)}</span>
             <span class="module-card-desc">${escapeHtml(park.direccion)}</span>
