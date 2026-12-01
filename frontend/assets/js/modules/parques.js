@@ -366,8 +366,8 @@ function updateUserLocationMarker(lat, lng, accuracyMeters) {
         radius: clampedRadius,
         color: '#ffffff',
         weight: 2,
-        fillColor: '#f26b50',
-        fillOpacity: 0.2
+        fillColor: '#0071e3',
+        fillOpacity: 0.18
       }).addTo(mapState.leafletMap);
     }
   }
@@ -662,14 +662,14 @@ async function drawPedestrianRoute() {
   const idaYVueltaMin = Math.max(5, Math.min(60, idaMin * 2));
   mapState.selectedParkWalkMinutes = idaYVueltaMin;
 
-  // Doble trazo (borde blanco + línea coral) para contraste óptimo sobre vista satelital y mapa estándar
+  // Doble trazo (borde blanco + línea Apple Blue) para contraste óptimo sobre vista satelital y mapa estándar
   const casingLine = window.L.polyline(coordsList, {
     color: '#ffffff',
     weight: 8,
-    opacity: 0.9
+    opacity: 0.92
   });
   const routeLine = window.L.polyline(coordsList, {
-    color: '#f26b50',
+    color: '#0071e3',
     weight: 4.5,
     opacity: 1,
     dashArray: '8, 6'

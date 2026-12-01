@@ -273,7 +273,7 @@ export function applyA11yToDOM() {
   if (themeMeta) {
     themeMeta.setAttribute(
       'content',
-      a11yState.alto_contraste ? '#000000' : a11yState.tema_claro ? '#2e6f65' : '#0f172a'
+      a11yState.alto_contraste ? '#000000' : a11yState.tema_claro ? '#f5f5f7' : '#0c0c0e'
     );
   }
 

@@ -230,8 +230,8 @@ function ensureShareModal() {
     >
       <header class="modal-header">
         <div>
-          <span class="badge badge-info">Compartir en Comunidad</span>
-          <h2 id="social-share-modal-title" class="module-card-title">Compartir tu logro</h2>
+          <span class="badge badge-info">Compartir</span>
+          <h2 id="social-share-modal-title" class="module-card-title mt-3">Compartir tu logro</h2>
         </div>
         <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-sm" aria-label="Cerrar ventana de compartir"><span aria-hidden="true">✕</span></button>
       </header>

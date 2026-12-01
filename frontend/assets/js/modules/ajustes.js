@@ -73,8 +73,8 @@ function syncSettingsFormFields() {
   if (chkTemaClaro) chkTemaClaro.checked = Boolean(a11yState.tema_claro);
   if (labelTemaActivo) {
     labelTemaActivo.textContent = a11yState.tema_claro
-      ? '☀️ Modo Claro Activo (Desmarca para Modo Oscuro)'
-      : '🌙 Modo Oscuro Activo (Marca para Modo Claro)';
+      ? 'Modo claro'
+      : 'Modo oscuro';
   }
   if (chkContrast) chkContrast.checked = Boolean(a11yState.alto_contraste);
   if (chkReadable) chkReadable.checked = Boolean(a11yState.fuente_legible);

@@ -78,7 +78,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         </p>
       </div>
       <div class="hero-cta-group mt-3">
-        <button type="button" id="btn-trigger-pwa-banner" class="btn btn-primary btn-sm">📲 Instalar / Ver pasos</button>
+        <button type="button" id="btn-trigger-pwa-banner" class="btn btn-primary btn-sm">Instalar aplicación</button>
         <button type="button" id="btn-dismiss-pwa-banner" class="btn btn-secondary btn-sm">Ahora no</button>
       </div>
     </aside>
@@ -88,11 +88,11 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         <div id="mobile-brand-avatar" class="brand-logo" aria-hidden="true"><img src="public/logo.svg" alt="" class="brand-logo-img"></div>
         <div>
           <p class="brand-title">Pausas Activas</p>
-          <p class="brand-subtitle">Ergonomía con IA</p>
+          <p class="brand-subtitle">Bienestar ergonómico</p>
         </div>
       </a>
       <div class="mobile-topbar-actions">
-        <a href="login.html" id="btn-open-auth-mobile" class="btn btn-primary btn-sm">Iniciar Sesión</a>
+        <a href="login.html" id="btn-open-auth-mobile" class="btn btn-primary btn-sm">Iniciar sesión</a>
       </div>
     </header>
   `;
@@ -110,7 +110,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         <div id="sidebar-brand-avatar" class="brand-logo" aria-hidden="true"><img src="public/logo.svg" alt="" class="brand-logo-img"></div>
         <div>
           <p class="brand-title">Pausas Activas Inteligentes</p>
-          <p class="brand-subtitle">Ergonomía Laboral con IA</p>
+          <p class="brand-subtitle">Bienestar ergonómico</p>
         </div>
       </a>
 
@@ -118,17 +118,17 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         ${buildNavLink('index.html', 'Inicio', 'inicio', activeView)}
         ${buildNavLink('rutinas.html', 'Rutinas', 'rutinas', activeView)}
         ${buildNavLink('parques.html', 'Parques', 'parques', activeView)}
-        ${buildNavLink('chatbot.html', 'ActiBot IA', 'chatbot', activeView)}
+        ${buildNavLink('chatbot.html', 'ActiBot', 'chatbot', activeView)}
         ${buildNavLink('ajustes.html', 'Ajustes', 'ajustes', activeView, '<span id="nav-ajustes-dot" class="nav-amber-dot hidden" title="Verificación de correo pendiente"></span>')}
         ${buildNavLink('legal.html', 'Legal', 'legal', activeView)}
       </nav>
 
       <div class="sidebar-footer">
         <span id="sidebar-user-status" class="nav-user-pill hidden">Vista Invitado</span>
-        <a href="login.html" id="btn-open-auth-sidebar" class="btn btn-secondary btn-sm" data-open-auth="login">Iniciar Sesión</a>
-        <a href="login.html?tab=registro" id="btn-start-free-navbar" class="btn btn-primary btn-sm" data-open-auth="registro">Crear Cuenta</a>
-        <button type="button" id="btn-logout-sidebar" class="btn btn-secondary btn-sm hidden">Cerrar Sesión</button>
-        <button type="button" id="btn-install-pwa" class="btn btn-accent-outline btn-sm hidden">Instalar App</button>
+        <a href="login.html" id="btn-open-auth-sidebar" class="btn btn-secondary btn-sm" data-open-auth="login">Iniciar sesión</a>
+        <a href="login.html?tab=registro" id="btn-start-free-navbar" class="btn btn-primary btn-sm" data-open-auth="registro">Crear cuenta</a>
+        <button type="button" id="btn-logout-sidebar" class="btn btn-secondary btn-sm hidden">Cerrar sesión</button>
+        <button type="button" id="btn-install-pwa" class="btn btn-accent-outline btn-sm hidden">Instalar app</button>
       </div>
     </div>
   `;
@@ -174,8 +174,8 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
       <aside id="floating-chat-drawer" class="floating-chat-drawer hidden" aria-label="Asistente flotante ActiBot">
         <header class="chat-header">
           <div>
-            <strong class="module-card-title">🤖 ActiBot • Ayuda Rápida</strong>
-            <p class="stat-label">Ergonomía y Parques de Santa Catarina</p>
+            <strong class="module-card-title">ActiBot</strong>
+            <p class="stat-label">Asistente ergonómico y parques</p>
           </div>
           <div class="mobile-topbar-actions">
             <a href="chatbot.html" class="btn btn-secondary btn-sm">Expandir</a>
@@ -184,11 +184,11 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         </header>
         <div id="floating-chat-messages" class="floating-chat-messages" aria-live="polite">
           <div class="chat-bubble chat-bubble-assistant">
-            <p>¡Hola! ¿En qué te ayudo hoy? Elige una consulta rápida o escríbeme:</p>
+            <p>Hola, ¿en qué puedo ayudarte hoy? Elige una consulta rápida o escribe tu pregunta.</p>
             <div class="chat-action-links">
-              <a href="rutinas.html" class="btn btn-primary btn-sm">Ir al Generador de Rutinas 🚀</a>
-              <a href="parques.html" class="btn btn-secondary btn-sm">Ver Mapa de Parques 🌳</a>
-              <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ir a Ajustes ⚙️</a>
+              <a href="rutinas.html" class="btn btn-primary btn-sm">Ir a Rutinas</a>
+              <a href="parques.html" class="btn btn-secondary btn-sm">Ver Parques</a>
+              <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ajustes</a>
             </div>
           </div>
         </div>
@@ -200,13 +200,13 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         <form id="form-floating-chatbot" class="chat-input-bar">
           <div class="search-field-stack">
             <label for="floating-chat-input" class="form-label form-label-compact">Pregunta rápida a ActiBot</label>
-            <input type="text" id="floating-chat-input" class="form-input" placeholder="Escribe tu pregunta rápida..." maxlength="400" required>
+            <input type="text" id="floating-chat-input" class="form-input" placeholder="Escribe tu consulta…" maxlength="400" required>
           </div>
           <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
         </form>
       </aside>
       <button type="button" id="btn-fab-actibot" class="fab-actibot-btn" aria-label="Abrir asistente flotante ActiBot" aria-expanded="false" aria-controls="floating-chat-drawer">
-        🤖 ActiBot IA
+        <span aria-hidden="true">✦</span><span>ActiBot</span>
       </button>
     `
     : '';
@@ -250,13 +250,15 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
             <span>Pausar animaciones</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
           </button>
           <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-            <span>Tema claro (#F8FAFC)</span><span class="a11y-switch-badge" aria-hidden="true">Sí</span>
+            <span>Tema claro</span><span class="a11y-switch-badge" aria-hidden="true">Sí</span>
           </button>
           <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">
             <span>Modo sentado / silla</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
           </button>
         </div>
-        <button type="button" id="btn-a11y-widget-reset" class="btn btn-secondary btn-sm btn-block">Restablecer preferencias</button>
+        <div class="a11y-widget-footer">
+          <button type="button" id="btn-a11y-widget-reset" class="btn btn-secondary btn-sm btn-block">Restablecer preferencias</button>
+        </div>
       </div>
       <button type="button" id="btn-a11y-widget-toggle" class="a11y-fab-btn" aria-expanded="false" aria-controls="a11y-widget-panel" aria-label="Abrir panel de accesibilidad universal">
         <span aria-hidden="true">♿</span><span>Accesibilidad</span>
@@ -374,9 +376,9 @@ export function appendChatBubbleToContainer(container, text, role, includeAction
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'chat-action-links';
     actionsDiv.innerHTML = `
-      <a href="rutinas.html" class="btn btn-primary btn-sm">Ir al Generador de Rutinas 🚀</a>
-      <a href="parques.html" class="btn btn-secondary btn-sm">Ver Mapa de Parques 🌳</a>
-      <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ir a Ajustes ⚙️</a>
+      <a href="rutinas.html" class="btn btn-primary btn-sm">Ir a Rutinas</a>
+      <a href="parques.html" class="btn btn-secondary btn-sm">Ver Parques</a>
+      <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ajustes</a>
     `;
     bubble.appendChild(actionsDiv);
   }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Iniciar Sesión | Pausas Activas Inteligentes</title>
   <meta name="description" content="Inicia sesión o crea tu cuenta en Pausas Activas Inteligentes para acceder a tus rutinas ergonómicas, parques públicos de Santa Catarina y ActiBot.">
-  <meta name="theme-color" content="#2e6f65">
+  <meta name="theme-color" content="#f5f5f7">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
@@ -44,53 +44,53 @@
         </div>
         <div>
           <p class="brand-title">Pausas Activas Inteligentes</p>
-          <p class="brand-subtitle">Bienestar Ergonómico &amp; Parques</p>
+          <p class="brand-subtitle">Bienestar ergonómico</p>
         </div>
       </a>
 
       <div class="login-topbar-actions">
-        <a href="legal.html" class="login-topbar-link">Aviso Legal</a>
+        <a href="legal.html" class="login-topbar-link">Aviso legal</a>
       </div>
     </div>
   </header>
 
   <main id="main-content" class="login-page-main" tabindex="-1">
     <div class="login-page-grid">
-      <!-- Columna 1: Panel de Marca Minimalista -->
+      <!-- Columna 1: Presentación serena -->
       <section class="login-brand-panel" aria-labelledby="login-brand-heading">
         <div class="login-brand-top">
-          <span class="badge badge-info">Plataforma Segura · WCAG 2.2 AA</span>
+          <span class="badge badge-info">Accesible WCAG 2.2 AA</span>
           <h1 id="login-brand-heading" class="login-brand-title">
-            Tu espacio personal de pausas activas y bienestar ergonómico
+            Tu espacio personal de pausas activas y bienestar ergonómico.
           </h1>
           <p class="login-brand-desc">
-            Accede a micro-estiramientos guiados de 2 a 5 minutos, explora parques públicos accesibles en Santa Catarina, Nuevo León y conversa con ActiBot.
+            Realiza micro-estiramientos guiados de 2 a 5 minutos, explora parques públicos accesibles en Santa Catarina y recibe orientación de ActiBot.
           </p>
         </div>
 
         <ul class="login-feature-list" aria-label="Beneficios incluidos en tu cuenta">
           <li class="login-feature-item">
-            <span class="badge badge-success">01 · Ergonomía</span>
+            <strong class="login-feature-title">Ergonomía inclusiva</strong>
             <p class="module-card-desc">
-              Rutinas adaptadas de pie o en silla de ruedas con temporizador guiado y alertas sonoras suaves.
+              Rutinas adaptadas de pie o en silla de ruedas con temporizador visual y alertas sonoras suaves.
             </p>
           </li>
           <li class="login-feature-item">
-            <span class="badge badge-info">02 · Mapa Local</span>
+            <strong class="login-feature-title">Mapa de parques en vivo</strong>
             <p class="module-card-desc">
-              Geolocalización en vivo de parques y rutas peatonales seguras en Santa Catarina, N.L.
+              Geolocalización y rutas peatonales seguras hacia áreas verdes públicas en Santa Catarina, N.L.
             </p>
           </li>
           <li class="login-feature-item">
-            <span class="badge badge-info">03 · ActiBot IA</span>
+            <strong class="login-feature-title">Asistente ActiBot</strong>
             <p class="module-card-desc">
-              Asistente ergonómico especializado para cuello, espalda, fatiga visual y movilidad inclusiva.
+              Guía personalizada para aliviar cuello, espalda, fatiga visual y postura frente a pantalla.
             </p>
           </li>
         </ul>
 
         <p class="login-brand-footnote">
-          Protección de sesión segura con verificación en 7 días, enlace mágico sin contraseña y control total de tus preferencias de accesibilidad.
+          Acceso seguro con correo y contraseña o enlace mágico sin contraseña, con control total de tus preferencias de privacidad y accesibilidad.
         </p>
       </section>
 
@@ -99,14 +99,14 @@
         <div class="login-card-header">
           <h2 id="auth-card-title" class="module-card-title" tabindex="-1">Accede a tu cuenta</h2>
           <p class="auth-gate-subtitle">
-            Inicia sesión, crea tu cuenta nueva o solicita un enlace mágico de un solo clic.
+            Inicia sesión, crea una cuenta o entra con un enlace mágico en tu correo.
           </p>
         </div>
 
         <div class="auth-tabs" role="tablist" aria-label="Opciones de acceso">
-          <button type="button" id="auth-tab-login" class="auth-tab-btn active" data-auth-tab="login" role="tab" aria-selected="true" aria-controls="auth-panel-login">Iniciar Sesión</button>
-          <button type="button" id="auth-tab-registro" class="auth-tab-btn" data-auth-tab="registro" role="tab" aria-selected="false" aria-controls="auth-panel-registro">Crear Cuenta</button>
-          <button type="button" id="auth-tab-magic_link" class="auth-tab-btn" data-auth-tab="magic_link" role="tab" aria-selected="false" aria-controls="auth-panel-magic_link">Enlace Mágico</button>
+          <button type="button" id="auth-tab-login" class="auth-tab-btn active" data-auth-tab="login" role="tab" tabindex="0" aria-selected="true" aria-controls="auth-panel-login">Iniciar sesión</button>
+          <button type="button" id="auth-tab-registro" class="auth-tab-btn" data-auth-tab="registro" role="tab" tabindex="-1" aria-selected="false" aria-controls="auth-panel-registro">Crear cuenta</button>
+          <button type="button" id="auth-tab-magic_link" class="auth-tab-btn" data-auth-tab="magic_link" role="tab" tabindex="-1" aria-selected="false" aria-controls="auth-panel-magic_link">Enlace mágico</button>
         </div>
 
         <!-- Panel 1: Login -->
@@ -114,13 +114,13 @@
           <form id="form-auth-login">
             <div class="form-group">
               <label for="login-email" class="form-label">Correo electrónico</label>
-              <input type="email" id="login-email" class="form-input" placeholder="tu@correo.edu.mx" required autocomplete="email">
+              <input type="email" id="login-email" class="form-input" placeholder="nombre@correo.com" required autocomplete="email">
             </div>
             <div class="form-group">
               <label for="login-password" class="form-label">Contraseña</label>
               <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Entrar a mi Cuenta</button>
+            <button type="submit" class="btn btn-primary btn-block">Continuar</button>
           </form>
           <div class="player-controls">
             <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="recuperar_solicitar">
@@ -143,8 +143,8 @@
               <input type="text" id="reg-nombre" class="form-input" placeholder="Ej. Ana Sofía Garza" required minlength="2" maxlength="100" autocomplete="name">
             </div>
             <div class="form-group">
-              <label for="reg-email" class="form-label">Correo electrónico real (tendrás 7 días para confirmarlo)</label>
-              <input type="email" id="reg-email" class="form-input" placeholder="tu@correo.com" required autocomplete="email">
+              <label for="reg-email" class="form-label">Correo electrónico (tendrás 7 días para confirmarlo)</label>
+              <input type="email" id="reg-email" class="form-input" placeholder="nombre@correo.com" required autocomplete="email">
             </div>
             <div class="form-group">
               <label for="reg-carrera" class="form-label">Ocupación o actividad principal</label>
@@ -177,7 +177,7 @@
                 Consulta el <a href="legal.html" class="auth-legal-link">Aviso de Privacidad (LFPDPPP)</a> y el <a href="legal.html" class="auth-legal-link">Descargo de Responsabilidad Médica</a>.
               </p>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Crear Cuenta y Entrar Ahora</button>
+            <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
           </form>
         </div>
 
@@ -188,16 +188,16 @@
           </p>
           <form id="form-auth-magic-link">
             <div class="form-group">
-              <label for="magic-email" class="form-label">Tu correo electrónico registrado</label>
-              <input type="email" id="magic-email" class="form-input" placeholder="tu@correo.com" required autocomplete="email">
+              <label for="magic-email" class="form-label">Correo electrónico registrado</label>
+              <input type="email" id="magic-email" class="form-input" placeholder="nombre@correo.com" required autocomplete="email">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Enviar Enlace Mágico</button>
+            <button type="submit" class="btn btn-primary btn-block">Enviar enlace mágico</button>
           </form>
         </div>
 
         <!-- Panel 4: Verificar Correo OTP -->
         <div data-auth-panel="verificar_email" class="hidden">
-          <span class="badge badge-info">Verificación de Seguridad</span>
+          <span class="badge badge-info">Verificación</span>
           <h3 class="module-card-title mt-3">Ingresa tu código de 6 dígitos</h3>
           <p class="module-card-desc mb-4">
             Enviamos un código de verificación a tu correo electrónico.
@@ -211,17 +211,17 @@
               <label for="otp-code" class="form-label">Código OTP de 6 dígitos</label>
               <input type="text" id="otp-code" class="form-input" placeholder="123456" pattern="\d{6}" maxlength="6" inputmode="numeric" required>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Verificar y Confirmar Correo</button>
+            <button type="submit" class="btn btn-primary btn-block">Confirmar correo</button>
           </form>
           <div class="player-controls">
-            <button type="button" id="btn-resend-otp" class="btn btn-secondary btn-sm">Reenviar código nuevo</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">← Volver a Iniciar Sesión</button>
+            <button type="button" id="btn-resend-otp" class="btn btn-secondary btn-sm">Reenviar código</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">Volver a iniciar sesión</button>
           </div>
         </div>
 
         <!-- Panel 5: Solicitar Recuperación de Contraseña -->
         <div data-auth-panel="recuperar_solicitar" class="hidden">
-          <h3 class="module-card-title">Recuperar Contraseña</h3>
+          <h3 class="module-card-title">Recuperar contraseña</h3>
           <p class="module-card-desc mb-4">
             Te enviaremos un código de 6 dígitos para restablecer tu contraseña de forma segura.
           </p>
@@ -230,16 +230,16 @@
               <label for="recover-email" class="form-label">Correo electrónico de tu cuenta</label>
               <input type="email" id="recover-email" class="form-input" required autocomplete="email">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Enviar Código de Recuperación</button>
+            <button type="submit" class="btn btn-primary btn-block">Enviar código</button>
           </form>
           <div class="player-controls">
-            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">← Volver a Iniciar Sesión</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">Volver a iniciar sesión</button>
           </div>
         </div>
 
         <!-- Panel 6: Confirmar Recuperación de Contraseña -->
         <div data-auth-panel="recuperar_confirmar" class="hidden">
-          <h3 class="module-card-title">Definir Nueva Contraseña</h3>
+          <h3 class="module-card-title">Definir nueva contraseña</h3>
           <form id="form-auth-recover-confirm">
             <div class="form-group">
               <label for="recover-confirm-email" class="form-label">Correo electrónico</label>
@@ -253,10 +253,10 @@
               <label for="recover-confirm-password" class="form-label">Nueva contraseña (mín. 8 caracteres, mayúscula, número y símbolo)</label>
               <input type="password" id="recover-confirm-password" class="form-input" minlength="8" required autocomplete="new-password">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Guardar Nueva Contraseña</button>
+            <button type="submit" class="btn btn-primary btn-block">Guardar nueva contraseña</button>
           </form>
           <div class="player-controls">
-            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">← Volver a Iniciar Sesión</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-auth-tab="login">Volver a iniciar sesión</button>
           </div>
         </div>
       </section>
@@ -301,7 +301,7 @@
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-          <span>Tema claro (#F8FAFC)</span>
+          <span>Tema claro</span>
           <span class="a11y-switch-badge" aria-hidden="true">Sí</span>
         </button>
         <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">

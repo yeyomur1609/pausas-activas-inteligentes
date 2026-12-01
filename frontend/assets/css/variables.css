@@ -1,43 +1,7 @@
 /* ==========================================================================
    TIPOGRAFÍAS AUTOALOJADAS (100% OFFLINE PWA + CSP 'self')
-   Fraunces (Display Editorial) + Atkinson Hyperlegible (UI Inclusiva) + IBM Plex Mono (Telemetría)
+   Atkinson Hyperlegible (Modo Alta Legibilidad) + IBM Plex Mono (Respaldo tabular)
    ========================================================================== */
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/fraunces-latin-ext-600.woff2') format('woff2');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/fraunces-latin-600.woff2') format('woff2');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/fraunces-latin-ext-700.woff2') format('woff2');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/fraunces-latin-700.woff2') format('woff2');
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
 
 @font-face {
   font-family: 'Atkinson Hyperlegible';
@@ -115,66 +79,71 @@
   color-scheme: light;
 
   /* ==========================================================================
-     SAAS PALETTE: REFRESHING EUCALYPTUS & ENERGETIC CORAL (WCAG 2.2 AA VERIFIED)
-     60% Dominant   -> Soft off-white backgrounds & calm breathing space (#F8FAFC)
-     30% Secondary  -> Crisp white bento cards, eucalyptus wash & calming green (#FFFFFF / #E9F3F1 / #2E6F65)
-     10% CTA Accent -> Energetic coral (#F26B50) strictly for Primary CTAs & active focus
+     APPLE HIG DESIGN TOKENS — MODO CLARO (WCAG 2.2 AA VERIFICADO)
+     Lienzo sereno (#F5F5F7), tarjetas blanco puro (#FFFFFF), bordes hairline,
+     acento principal Apple Blue (#0071E3 / #0066CC texto) y bienestar Teal (#0F766E)
      ========================================================================== */
 
-  /* 60% Color Dominante: Blanco roto suave y aireado */
-  --color-60-bg: #f8fafc;
-  --color-60-bg-subtle: #f1f5f9;
-  --color-60-overlay: rgba(15, 23, 42, 0.54);
-  --color-60-text: #0f172a;
-  --color-60-text-secondary: #334155;
-  --color-60-text-muted: #475569;
+  /* Lienzo neutro y texto de alta claridad */
+  --color-60-bg: #f5f5f7;
+  --color-60-bg-subtle: #ebebf0;
+  --color-60-overlay: rgba(15, 23, 42, 0.38);
+  --color-60-text: #1d1d1f;
+  --color-60-text-secondary: #424245;
+  --color-60-text-muted: #5e5e63;
 
-  /* 30% Color Secundario & Identidad Eucalipto */
-  --color-eucalyptus: #2e6f65;
-  --color-eucalyptus-deep: #22544d;
+  /* Acento secundario de bienestar ergonómico y naturaleza (Teal profundo >= 5.4:1) */
+  --color-eucalyptus: #0f766e;
+  --color-eucalyptus-deep: #0b5c56;
   --color-eucalyptus-ink: #ffffff;
-  --color-eucalyptus-soft: #e9f3f1;
-  --color-eucalyptus-soft-hover: #dbeae7;
-  --color-eucalyptus-border: #b6d0cb;
+  --color-eucalyptus-soft: #ebf7f5;
+  --color-eucalyptus-soft-hover: #dcf0ec;
+  --color-eucalyptus-border: rgba(15, 118, 110, 0.24);
 
+  /* Superficies elevadas, materiales translúcidos y bordes hairline */
   --color-30-surface: #ffffff;
-  --color-30-surface-elevated: #e9f3f1;
-  --color-30-surface-hover: #e1efec;
+  --color-30-surface-elevated: #f5f5f7;
+  --color-30-surface-hover: #efeff4;
   --color-30-nav: #ffffff;
-  --color-30-bar: rgba(248, 250, 252, 0.92);
-  --color-30-border: #d5e2df;
-  --color-30-border-strong: #5f7e78;
-  --color-30-text: #0f172a;
-  --color-30-text-muted: #475569;
+  --color-30-bar: rgba(255, 255, 255, 0.78);
+  --color-30-border: rgba(15, 23, 42, 0.08);
+  --color-30-border-strong: #76767a;
+  --color-30-text: #1d1d1f;
+  --color-30-text-muted: #5e5e63;
   --input-bg: #ffffff;
+  --segmented-track: rgba(118, 118, 128, 0.12);
+  --segmented-active-bg: #ffffff;
+  --segmented-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --switch-track-off: #d1d1d6;
+  --switch-thumb: #ffffff;
 
-  /* 10% Color de Acento Coral Energético (Primary CTAs & Live Action Focus) */
-  --color-10-accent: #f26b50;
-  --color-10-accent-deep: #e65e43;
-  --color-10-accent-hover: #fb8067;
-  --color-10-accent-ink: #0f172a;
-  --color-10-accent-text: #2e6f65;
-  --color-link-hover: #22544d;
-  --color-10-coral-text: #a93018;
-  --color-10-accent-soft: #feece8;
-  --color-10-accent-soft-hover: #fcdbd4;
-  --color-10-accent-border: #f26b50;
-  --color-10-focus: #2e6f65;
+  /* Acento principal Apple Blue (Botones #0071E3 = 4.70:1 con #FFF; enlaces #0058B0 = 6.75:1) */
+  --color-10-accent: #0071e3;
+  --color-10-accent-deep: #005ec2;
+  --color-10-accent-hover: #0062c8;
+  --color-10-accent-ink: #ffffff;
+  --color-10-accent-text: #0058b0;
+  --color-link-hover: #00438a;
+  --color-10-coral-text: #0058b0;
+  --color-10-accent-soft: rgba(0, 113, 227, 0.1);
+  --color-10-accent-soft-hover: rgba(0, 113, 227, 0.16);
+  --color-10-accent-border: rgba(0, 113, 227, 0.28);
+  --color-10-focus: #0071e3;
   --color-10-focus-halo: #ffffff;
 
-  /* Alias semánticos heredados */
+  /* Alias semánticos compartidos */
   --bg-primary: var(--color-60-bg);
   --bg-secondary: var(--color-60-bg-subtle);
   --bg-overlay: var(--color-60-overlay);
   --bar-surface: var(--color-30-bar);
-  --topbar-bg: #eff5f4;
+  --topbar-bg: var(--color-30-bar);
 
   --surface-primary: var(--color-30-surface);
   --surface-secondary: var(--color-30-surface-elevated);
   --surface-hover: var(--color-30-surface-hover);
   --surface-border: var(--color-30-border);
   --surface-border-strong: var(--color-30-border-strong);
-  --control-border: var(--color-30-border-strong);
+  --control-border: #7c7c82;
   --placeholder-color: var(--color-60-text-muted);
   --focus-ring: var(--color-10-focus);
   --focus-ring-halo: var(--color-10-focus-halo);
@@ -184,47 +153,47 @@
   --accent-primary-hover: var(--color-10-accent-hover);
   --accent-ink: var(--color-10-accent-ink);
   --accent-secondary: var(--color-eucalyptus);
-  --accent-glow: rgba(242, 107, 80, 0.22);
+  --accent-glow: rgba(0, 113, 227, 0.2);
 
-  /* Superficies de estado activo y temporizador */
-  --nav-active-bg: var(--color-eucalyptus-soft);
-  --bottom-nav-active-bg: var(--color-eucalyptus-soft);
-  --chip-text: var(--color-eucalyptus);
-  --chip-hover-bg: var(--color-eucalyptus-soft-hover);
-  --step-active-bg: var(--color-eucalyptus-soft);
-  --pill-active-bg: var(--color-eucalyptus);
+  /* Superficies de navegación, estados activos y temporizador */
+  --nav-active-bg: var(--color-10-accent-soft);
+  --bottom-nav-active-bg: var(--color-10-accent-soft);
+  --chip-text: var(--color-10-accent-text);
+  --chip-hover-bg: var(--color-10-accent-soft-hover);
+  --step-active-bg: var(--color-10-accent-soft);
+  --pill-active-bg: var(--color-10-accent);
   --avatar-active-bg: var(--color-10-accent-soft);
-  --timer-center-bg: radial-gradient(circle at center, #ffffff 0%, #e9f3f1 92%);
+  --timer-center-bg: radial-gradient(circle at 50% 35%, #ffffff 0%, #f5f5f7 100%);
 
-  /* Tipografía de alto contraste sobre #F8FAFC / #FFFFFF */
+  /* Tipografía de alto contraste sobre #F5F5F7 / #FFFFFF */
   --text-primary: var(--color-60-text);
   --text-secondary: var(--color-60-text-secondary);
   --text-muted: var(--color-60-text-muted);
   --text-inverse: #ffffff;
 
-  /* Estados semánticos WCAG AA */
-  --color-success: #22544d;
-  --color-success-bg: #e2f1ed;
-  --border-success: #5f7e78;
-  --color-warning: #7c3f00;
-  --color-warning-bg: #fbead0;
-  --border-warning: #a86b18;
-  --color-danger: #991b1b;
-  --color-danger-bg: #fee2e2;
-  --color-danger-hover: #fecaca;
-  --border-danger: #b91c1c;
-  --color-info: var(--color-eucalyptus);
-  --color-info-bg: var(--color-eucalyptus-soft);
-  --border-info: var(--color-eucalyptus-border);
+  /* Estados semánticos Apple HIG WCAG AA */
+  --color-success: #0d684c;
+  --color-success-bg: #eaf7f1;
+  --border-success: rgba(13, 104, 76, 0.24);
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fef6e7;
+  --border-warning: rgba(138, 75, 0, 0.26);
+  --color-danger: #c41e25;
+  --color-danger-bg: #fff1f1;
+  --color-danger-hover: #ffe2e2;
+  --border-danger: rgba(196, 30, 37, 0.28);
+  --color-info: var(--color-10-accent-text);
+  --color-info-bg: var(--color-10-accent-soft);
+  --border-info: var(--color-10-accent-border);
 
-  /* Trío tipográfico contextual */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans: 'Atkinson Hyperlegible', Verdana, sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  /* Pila tipográfica Apple HIG (SF Pro / System UI) + soporte tabular */
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, 'Segoe UI', 'Atkinson Hyperlegible', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', 'Atkinson Hyperlegible', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'IBM Plex Mono', Menlo, Monaco, monospace;
   --font-scale: 1;
 }
 
-/* Re-evaluado en :root y body para que var(--font-scale) recalcule la escala en cascada */
+/* Re-evaluado en :root y body para escalado dinámico (Dynamic Type) */
 :root,
 body {
   --font-size-xs: calc(0.75rem * var(--font-scale));
@@ -232,28 +201,28 @@ body {
   --font-size-base: calc(1rem * var(--font-scale));
   --font-size-lg: calc(1.125rem * var(--font-scale));
   --font-size-xl: calc(1.25rem * var(--font-scale));
-  --font-size-2xl: calc(1.6rem * var(--font-scale));
-  --font-size-3xl: calc(2rem * var(--font-scale));
+  --font-size-2xl: calc(1.625rem * var(--font-scale));
+  --font-size-3xl: calc(2.125rem * var(--font-scale));
 }
 
 :root {
-
-  /* Dimensiones táctiles y geometría arquitectónica en rem (WCAG 2.5.5 >= 2.75rem / 44px y zoom 200%) */
+  /* Geometría Apple HIG y áreas táctiles WCAG 2.5.5 (>= 44px / 2.75rem) */
   --touch-min: 2.75rem;
   --sidebar-width: 17.5rem;
-  --bottom-nav-height: 4.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
+  --bottom-nav-height: 4.35rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.05rem;
+  --radius-xl: 1.375rem;
   --radius-full: 9999px;
 
-  /* Elevación sutil estilo SaaS sobre blanco roto */
-  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(46, 111, 101, 0.04);
-  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(46, 111, 101, 0.05);
-  --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.12), 0 6px 18px rgba(46, 111, 101, 0.08);
-  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-normal: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Elevaciones discretas y materiales translúcidos */
+  --glass-blur: saturate(180%) blur(20px);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.11), 0 2px 8px rgba(0, 0, 0, 0.05);
+  --transition-fast: 180ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  --transition-normal: 280ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 html:has(body.tema-oscuro) {
@@ -261,61 +230,66 @@ html:has(body.tema-oscuro) {
 }
 
 /* ==========================================================================
-   MODO OSCURO OPCIONAL (EUCALIPTO NOCTURNO & CORAL)
+   MODO OSCURO ESTILO APPLE (iOS / macOS Dark Mode — WCAG 2.2 AA)
    ========================================================================== */
 body.tema-oscuro {
   color-scheme: dark;
 
-  --color-60-bg: #0f172a;
-  --color-60-bg-subtle: #141e33;
-  --color-60-overlay: rgba(9, 14, 26, 0.88);
-  --color-60-text: #f8fafc;
-  --color-60-text-secondary: #cbd5e1;
-  --color-60-text-muted: #a8b6c8;
+  --color-60-bg: #0c0c0e;
+  --color-60-bg-subtle: #141416;
+  --color-60-overlay: rgba(0, 0, 0, 0.68);
+  --color-60-text: #f5f5f7;
+  --color-60-text-secondary: #d1d1d6;
+  --color-60-text-muted: #a1a1a6;
 
-  --color-eucalyptus: #49b3a2;
-  --color-eucalyptus-deep: #389788;
-  --color-eucalyptus-ink: #0f172a;
-  --color-eucalyptus-soft: #1d353b;
-  --color-eucalyptus-soft-hover: #244249;
-  --color-eucalyptus-border: #3a756c;
+  --color-eucalyptus: #2dd4bf;
+  --color-eucalyptus-deep: #14b8a6;
+  --color-eucalyptus-ink: #071917;
+  --color-eucalyptus-soft: rgba(45, 212, 191, 0.14);
+  --color-eucalyptus-soft-hover: rgba(45, 212, 191, 0.22);
+  --color-eucalyptus-border: rgba(45, 212, 191, 0.34);
 
-  --color-30-surface: #1e293b;
-  --color-30-surface-elevated: #27354a;
-  --color-30-surface-hover: #31425b;
-  --color-30-nav: #162032;
-  --color-30-bar: rgba(22, 32, 50, 0.94);
-  --color-30-border: rgba(148, 163, 184, 0.28);
-  --color-30-border-strong: #6e819a;
-  --color-30-text: #f8fafc;
-  --color-30-text-muted: #a8b6c8;
-  --input-bg: #0f172a;
+  --color-30-surface: #1c1c1e;
+  --color-30-surface-elevated: #262629;
+  --color-30-surface-hover: #313135;
+  --color-30-nav: #161618;
+  --color-30-bar: rgba(24, 24, 27, 0.78);
+  --color-30-border: rgba(255, 255, 255, 0.1);
+  --color-30-border-strong: #8e8e93;
+  --color-30-text: #f5f5f7;
+  --color-30-text-muted: #a1a1a6;
+  --input-bg: #141416;
+  --segmented-track: rgba(118, 118, 128, 0.26);
+  --segmented-active-bg: #3a3a3c;
+  --segmented-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --switch-track-off: #39393d;
+  --switch-thumb: #ffffff;
 
-  --color-10-accent: #f26b50;
-  --color-10-accent-deep: #e65e43;
-  --color-10-accent-hover: #ff866e;
-  --color-10-accent-ink: #0f172a;
-  --color-10-accent-text: #5eead4;
-  --color-link-hover: #99f6e4;
-  --color-10-coral-text: #ff9c87;
-  --color-10-accent-soft: rgba(242, 107, 80, 0.18);
-  --color-10-accent-soft-hover: rgba(242, 107, 80, 0.26);
-  --color-10-accent-border: #f26b50;
-  --color-10-focus: #ffd166;
-  --color-10-focus-halo: #0f172a;
+  --color-10-accent: #0071e3;
+  --color-10-accent-deep: #005ec2;
+  --color-10-accent-hover: #0062c8;
+  --color-10-accent-ink: #ffffff;
+  --color-10-accent-text: #60b0ff;
+  --color-link-hover: #8fc8ff;
+  --color-10-coral-text: #60b0ff;
+  --color-10-accent-soft: rgba(41, 151, 255, 0.16);
+  --color-10-accent-soft-hover: rgba(41, 151, 255, 0.24);
+  --color-10-accent-border: rgba(77, 166, 255, 0.36);
+  --color-10-focus: #66b2ff;
+  --color-10-focus-halo: #0c0c0e;
 
   --bg-primary: var(--color-60-bg);
   --bg-secondary: var(--color-60-bg-subtle);
   --bg-overlay: var(--color-60-overlay);
   --bar-surface: var(--color-30-bar);
-  --topbar-bg: var(--color-30-nav);
+  --topbar-bg: var(--color-30-bar);
 
   --surface-primary: var(--color-30-surface);
   --surface-secondary: var(--color-30-surface-elevated);
   --surface-hover: var(--color-30-surface-hover);
   --surface-border: var(--color-30-border);
   --surface-border-strong: var(--color-30-border-strong);
-  --control-border: var(--color-30-border-strong);
+  --control-border: #8e8e93;
   --placeholder-color: var(--color-60-text-muted);
   --focus-ring: var(--color-10-focus);
   --focus-ring-halo: var(--color-10-focus-halo);
@@ -325,39 +299,38 @@ body.tema-oscuro {
   --accent-primary-hover: var(--color-10-accent-hover);
   --accent-ink: var(--color-10-accent-ink);
   --accent-secondary: var(--color-eucalyptus);
-  --accent-glow: rgba(242, 107, 80, 0.24);
+  --accent-glow: rgba(0, 113, 227, 0.3);
 
-  --nav-active-bg: var(--color-eucalyptus-soft);
-  --bottom-nav-active-bg: var(--color-eucalyptus-soft);
-  --chip-text: var(--color-eucalyptus);
-  --chip-hover-bg: var(--color-eucalyptus-soft-hover);
+  --nav-active-bg: var(--color-10-accent-soft);
+  --bottom-nav-active-bg: var(--color-10-accent-soft);
+  --chip-text: var(--color-10-accent-text);
+  --chip-hover-bg: var(--color-10-accent-soft-hover);
   --step-active-bg: var(--color-10-accent-soft);
-  --pill-active-bg: var(--color-eucalyptus);
+  --pill-active-bg: var(--color-10-accent);
   --avatar-active-bg: var(--color-10-accent-soft);
-  --timer-center-bg: radial-gradient(circle at center, #1e293b 0%, #0f172a 92%);
+  --timer-center-bg: radial-gradient(circle at 50% 35%, #262629 0%, #141416 100%);
 
   --text-primary: var(--color-60-text);
   --text-secondary: var(--color-60-text-secondary);
   --text-muted: var(--color-60-text-muted);
-  --text-inverse: #0f172a;
+  --text-inverse: #0c0c0e;
 
-  --color-success: #5eead4;
-  --color-success-bg: rgba(46, 111, 101, 0.28);
-  --border-success: rgba(94, 234, 212, 0.56);
-  --color-warning: #fcd34d;
-  --color-warning-bg: rgba(245, 158, 11, 0.16);
-  --border-warning: rgba(252, 211, 77, 0.56);
-  --color-danger: #fca5a5;
-  --color-danger-bg: rgba(239, 68, 68, 0.18);
-  --color-danger-hover: rgba(239, 68, 68, 0.28);
-  --border-danger: rgba(252, 165, 165, 0.62);
-  --color-info: var(--color-eucalyptus);
-  --color-info-bg: var(--color-eucalyptus-soft);
-  --border-info: var(--color-eucalyptus-border);
+  --color-success: #4cd9a0;
+  --color-success-bg: rgba(48, 209, 88, 0.15);
+  --border-success: rgba(76, 217, 160, 0.34);
+  --color-warning: #ffd466;
+  --color-warning-bg: rgba(255, 214, 10, 0.14);
+  --border-warning: rgba(255, 212, 102, 0.36);
+  --color-danger: #ff7b74;
+  --color-danger-bg: rgba(255, 69, 58, 0.16);
+  --color-danger-hover: rgba(255, 69, 58, 0.25);
+  --border-danger: rgba(255, 123, 116, 0.42);
+  --color-info: var(--color-10-accent-text);
+  --color-info-bg: var(--color-10-accent-soft);
+  --border-info: var(--color-10-accent-border);
 
-  --shadow-sm: 0 2px 10px rgba(2, 6, 23, 0.34);
-  --shadow-md: 0 12px 28px rgba(2, 6, 23, 0.48);
-  --shadow-lg: 0 22px 50px rgba(2, 6, 23, 0.68);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.68);
   background-color: var(--color-60-bg);
-  background-image: url('../../public/topo-pattern.svg');
 }

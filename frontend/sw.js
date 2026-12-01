@@ -4,7 +4,7 @@
  * - Estrategia Network-First para vistas HTML (excluyendo /api/ y peticiones *.php)
  */
 
-const CACHE_NAME = 'pai-static-v42';
+const CACHE_NAME = 'pai-static-v43';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -18,10 +18,6 @@ const STATIC_ASSETS = [
   './assets/css/variables.css',
   './assets/css/app.css',
   './assets/css/accessibility.css',
-  './assets/fonts/fraunces-latin-600.woff2',
-  './assets/fonts/fraunces-latin-ext-600.woff2',
-  './assets/fonts/fraunces-latin-700.woff2',
-  './assets/fonts/fraunces-latin-ext-700.woff2',
   './assets/fonts/atkinson-hyperlegible-latin-400.woff2',
   './assets/fonts/atkinson-hyperlegible-latin-ext-400.woff2',
   './assets/fonts/atkinson-hyperlegible-latin-700.woff2',

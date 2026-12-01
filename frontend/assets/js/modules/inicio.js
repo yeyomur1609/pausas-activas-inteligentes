@@ -655,15 +655,15 @@ function initInteractiveSaaSWidgets() {
 
   const CADENCE_NUDGES = {
     '30': {
-      title: '🔔 Próximo aviso postural suave en 30 min',
+      title: 'Próximo aviso postural en 30 min',
       text: 'Frecuencia de enfoque intenso: separa los hombros de las orejas, parpadea 5 veces despacio y nivela la altura del monitor.'
     },
     '45': {
-      title: '🔔 Próximo aviso postural suave en 45 min',
+      title: 'Próximo aviso postural en 45 min',
       text: 'Revisión rápida: relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza suavemente sobre la columna.'
     },
     '60': {
-      title: '🔔 Próximo aviso postural suave en 60 min',
+      title: 'Próximo aviso postural en 60 min',
       text: 'Bloque de trabajo profundo: ponte de pie o libera tu postura en silla para una pausa ergonómica de 2 minutos.'
     }
   };

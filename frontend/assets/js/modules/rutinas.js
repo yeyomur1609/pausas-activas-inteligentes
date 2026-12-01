@@ -250,14 +250,14 @@ function renderRoutinesCatalog() {
         <article class="card routine-card">
           <div>
             <div class="module-card-header">
-              <span class="badge badge-info">${min} min • ${escapeHtml(r.nivel || 'Suave')}</span>
-              <span class="badge badge-info">♿ Silla / De pie</span>
+              <span class="badge badge-info">${min} min · ${escapeHtml(r.nivel || 'Suave')}</span>
+              <span class="stat-label">Silla / De pie</span>
             </div>
-            <h2 class="module-card-title">${escapeHtml(r.titulo)}</h2>
+            <h2 class="module-card-title mt-3">${escapeHtml(r.titulo)}</h2>
             <p class="module-card-desc">${escapeHtml(r.descripcion)}</p>
           </div>
           <button type="button" class="btn btn-primary btn-block" data-start-routine-id="${Number(r.id)}">
-            Comenzar esta Rutina
+            Comenzar rutina
           </button>
         </article>
       `;
@@ -290,7 +290,7 @@ function syncVoiceButton() {
   const btnVoice = document.getElementById('btn-player-voice');
   if (!btnVoice) return;
   const voiceOn = Boolean(a11yState.voz_guiada);
-  btnVoice.textContent = voiceOn ? 'Voz Guiada: Activada 🔊' : 'Voz Guiada: Desactivada';
+  btnVoice.textContent = voiceOn ? 'Voz guiada: Sí' : 'Voz guiada: No';
   btnVoice.setAttribute('aria-pressed', String(voiceOn));
 }
 
@@ -364,8 +364,8 @@ function renderCurrentPlayerStep() {
       : currentStep.instrucciones_pie || currentStep.instrucciones_sentado;
   }
   if (digitsEl) digitsEl.textContent = formatSecondsMMSS(rState.player.remainingSeconds);
-  if (phaseEl) phaseEl.textContent = rState.player.isRunning ? 'En curso' : 'Listo / En pausa';
-  if (pauseBtn) pauseBtn.textContent = rState.player.isRunning ? 'PAUSAR' : 'INICIAR / REANUDAR';
+  if (phaseEl) phaseEl.textContent = rState.player.isRunning ? 'En curso' : 'En pausa';
+  if (pauseBtn) pauseBtn.textContent = rState.player.isRunning ? 'Pausar' : 'Iniciar / Reanudar';
   if (progressFill) {
     const elapsed = rState.player.stepTotalSeconds - rState.player.remainingSeconds;
     const totalPct = Math.min(

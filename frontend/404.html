@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>404 Página no encontrada | Pausas Activas Inteligentes</title>
   <meta name="description" content="La página solicitada no existe. Regresa al inicio de Pausas Activas Inteligentes para continuar con tus rutinas y explorar parques en Santa Catarina.">
-  <meta name="theme-color" content="#2e6f65">
+  <meta name="theme-color" content="#f5f5f7">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
   <meta property="og:site_name" content="Pausas Activas Inteligentes">
@@ -23,31 +23,31 @@
 <body data-initial-view="404">
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
   <main id="main-content" class="app-main" tabindex="-1">
-    <section class="hero-banner" aria-labelledby="heading-404">
-      <div>
-        <a href="index.html" class="auth-gate-brand brand-link mb-4" aria-label="Volver al inicio de Pausas Activas Inteligentes">
+    <div class="error-404-shell">
+      <section class="hero-banner error-404-card" aria-labelledby="heading-404">
+        <a href="index.html" class="auth-gate-brand brand-link" aria-label="Volver al inicio de Pausas Activas Inteligentes">
           <div class="brand-logo" aria-hidden="true">
             <img src="public/logo.svg" alt="" class="brand-logo-img">
           </div>
           <div>
             <p class="brand-title">Pausas Activas Inteligentes</p>
-            <p class="brand-subtitle">Bienestar &amp; Parques</p>
+            <p class="brand-subtitle">Bienestar ergonómico</p>
           </div>
         </a>
-        <span class="badge badge-warning">Error 404 • Ruta no encontrada</span>
-        <h1 id="heading-404" class="hero-title" tabindex="-1">Parece que tomaste un sendero fuera del parque</h1>
+        <p class="error-404-code" aria-hidden="true">404</p>
+        <h1 id="heading-404" class="hero-title" tabindex="-1">No pudimos encontrar esta página</h1>
         <p class="hero-description">
-          La dirección que intentaste abrir no existe o fue movida. Aprovecha para respirar profundo durante 4 segundos
-          y regresa a la plataforma principal.
+          La dirección que intentaste abrir no existe o cambió de ubicación. Aprovecha para respirar profundo cuatro segundos y regresa a la plataforma.
         </p>
         <div class="hero-cta-group">
-          <a href="./" class="btn btn-primary">Volver al Inicio</a>
-          <a href="parques.html" class="btn btn-secondary">Ver Mapa de Parques</a>
-          <a href="rutinas.html" class="btn btn-accent-outline">Iniciar Pausa Activa</a>
+          <a href="./" class="btn btn-primary">Volver al inicio</a>
+          <a href="parques.html" class="btn btn-secondary">Ver parques</a>
+          <a href="rutinas.html" class="btn btn-accent-outline">Explorar rutinas</a>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
+
   <footer class="app-footer" aria-label="Información institucional y accesibilidad">
     <p>Pausas Activas Inteligentes · Estándar WCAG 2.2 AA · Santa Catarina, Nuevo León</p>
     <div class="app-footer-links">
@@ -89,7 +89,7 @@
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-          <span>Tema claro (#F8FAFC)</span>
+          <span>Tema claro</span>
           <span class="a11y-switch-badge" aria-hidden="true">Sí</span>
         </button>
         <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">
@@ -98,7 +98,7 @@
         </button>
       </div>
       <div class="a11y-widget-footer">
-        <button type="button" id="btn-a11y-widget-reset" class="btn btn-secondary btn-sm btn-block">Restablecer valores por defecto</button>
+        <button type="button" id="btn-a11y-widget-reset" class="btn btn-secondary btn-sm btn-block">Restablecer preferencias</button>
       </div>
     </div>
     <button type="button" id="btn-a11y-widget-toggle" class="a11y-fab-btn" aria-expanded="false" aria-controls="a11y-widget-panel" aria-label="Abrir panel de accesibilidad universal">

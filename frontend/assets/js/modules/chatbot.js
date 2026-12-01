@@ -84,9 +84,9 @@ function bindChatbotEvents() {
           <div class="chat-bubble chat-bubble-assistant">
             <p>Historial limpiado. ¿En qué puedo ayudarte hoy con tu postura o parques de Santa Catarina?</p>
             <div class="chat-action-links">
-              <a href="rutinas.html" class="btn btn-primary btn-sm">Ir al Generador de Rutinas 🚀</a>
-              <a href="parques.html" class="btn btn-secondary btn-sm">Ver Mapa de Parques 🌳</a>
-              <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ir a Ajustes ⚙️</a>
+              <a href="rutinas.html" class="btn btn-primary btn-sm">Ir a Rutinas</a>
+              <a href="parques.html" class="btn btn-secondary btn-sm">Ver Parques</a>
+              <a href="ajustes.html" class="btn btn-accent-outline btn-sm">Ajustes</a>
             </div>
           </div>
         `;

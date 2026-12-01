@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pausas Activas Inteligentes | Bienestar Ergonómico y Parques en Santa Catarina</title>
   <meta name="description" content="Plataforma web progresiva (PWA) de pausas activas guiadas, ergonomía inclusiva, mapa interactivo de parques públicos en Santa Catarina, N.L. y asistente ActiBot.">
-  <meta name="theme-color" content="#2e6f65">
+  <meta name="theme-color" content="#f5f5f7">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
@@ -46,31 +46,33 @@
 
   <main id="main-content" class="app-main" tabindex="-1">
     <section class="view-section active" data-view="inicio" aria-labelledby="heading-inicio">
-      <!-- HERO SECTION CON TEMPORIZADOR INTERACTIVO DE 2 MINUTOS -->
+      <!-- HERO: CLARIDAD INMEDIATA Y TEMPORIZADOR DE PAUSA ACTIVA -->
       <div class="saas-hero-grid">
         <div class="saas-hero-copy">
-          <span class="badge badge-info">Ergonomía Laboral con IA · Santa Catarina y Equipos Remotos</span>
+          <span class="badge badge-info">Bienestar ergonómico · Santa Catarina</span>
           <h1 id="heading-inicio" class="saas-hero-title" tabindex="-1">
-            Recarga tu enfoque frente al escritorio con pausas activas guiadas de 2 minutos.
+            Recarga tu enfoque con pausas guiadas de 2 minutos.
           </h1>
           <p class="saas-hero-subtitle">
-            <strong>Pausas Activas Inteligentes</strong> ayuda a estudiantes y equipos de oficina o trabajo remoto a aliviar la rigidez cervical, la fatiga visual digital y el cansancio postural con guía ergonómica por IA, micro-estiramientos inclusivos y rutas en vivo hacia parques públicos.
+            Alivia la rigidez cervical, la fatiga visual y la tensión postural con micro-estiramientos inclusivos, guía ergonómica de ActiBot y parques públicos cercanos.
           </p>
           <div class="hero-cta-group">
             <button type="button" id="btn-hero-try-60s" class="btn btn-primary">
-              Probar Pausa de 60 Segundos Ahora
+              Probar pausa de 60s
             </button>
-            <a href="rutinas.html" class="btn btn-eucalyptus">
-              Explorar Rutinas Completas
+            <a href="rutinas.html" class="btn btn-secondary">
+              Explorar rutinas
             </a>
-            <a href="chatbot.html" class="btn btn-secondary">
-              Consultar a ActiBot IA
+            <a href="chatbot.html" class="btn btn-accent-outline">
+              Consultar a ActiBot
             </a>
           </div>
           <div class="saas-hero-trust-row" aria-label="Puntos clave de la plataforma">
-            <span>✓ Accesible WCAG 2.2 AA</span>
-            <span>✓ Modo Sentado y Silla de Ruedas</span>
-            <span>✓ Privacidad Total sin Cámara</span>
+            <span>Accesible WCAG 2.2 AA</span>
+            <span>·</span>
+            <span>De pie o en silla de ruedas</span>
+            <span>·</span>
+            <span>Privacidad sin cámara</span>
           </div>
         </div>
 
@@ -78,15 +80,15 @@
           <div class="saas-mockup-chrome">
             <span class="saas-chrome-dots">
               <span class="saas-chrome-dot" aria-hidden="true"></span>
-              <span>Temporizador de Pausa Activa de 2 Minutos</span>
+              <span>Pausa guiada de 2 minutos</span>
             </span>
-            <span id="hero-timer-status-badge" class="badge badge-info">Listo • 2:00</span>
+            <span id="hero-timer-status-badge" class="badge badge-info">Listo · 2:00</span>
           </div>
 
           <div class="saas-mockup-mode-pills" role="group" aria-label="Seleccionar flujo de pausa de 2 minutos">
-            <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y Hombros</button>
-            <button type="button" class="saas-mini-pill" data-hero-mode="mobility" aria-pressed="false">Movilidad en Escritorio</button>
-            <button type="button" class="saas-mini-pill" data-hero-mode="seated" aria-pressed="false">Flujo Sentado</button>
+            <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y hombros</button>
+            <button type="button" class="saas-mini-pill" data-hero-mode="mobility" aria-pressed="false">Escritorio</button>
+            <button type="button" class="saas-mini-pill" data-hero-mode="seated" aria-pressed="false">Sentado</button>
           </div>
 
           <div class="saas-dial-stage">
@@ -99,7 +101,7 @@
           <progress id="hero-timer-progress" class="csp-progress saas-progress" max="120" value="0" aria-label="Progreso de la pausa de 2 minutos" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"></progress>
 
           <div class="saas-mockup-step-box" aria-live="polite">
-            <span id="hero-timer-step-badge" class="badge badge-info">Paso 1 de 3 • 40s</span>
+            <span id="hero-timer-step-badge" class="badge badge-info">Paso 1 de 3 · 40s</span>
             <strong id="hero-timer-step-title">Inclinación Cervical Suave</strong>
             <p id="hero-timer-step-desc" class="stat-label">
               Relaja ambos hombros hacia abajo, inclina suavemente tu oído derecho hacia el hombro derecho y respira con calma.
@@ -107,20 +109,20 @@
           </div>
 
           <div class="saas-mockup-actions">
-            <button type="button" id="btn-hero-timer-toggle" class="btn btn-primary btn-sm">Iniciar Pausa 2:00</button>
-            <button type="button" id="btn-hero-timer-next" class="btn btn-secondary btn-sm">Siguiente Paso →</button>
+            <button type="button" id="btn-hero-timer-toggle" class="btn btn-primary btn-sm">Iniciar pausa 2:00</button>
+            <button type="button" id="btn-hero-timer-next" class="btn btn-secondary btn-sm">Siguiente</button>
             <button type="button" id="btn-hero-timer-reset" class="btn btn-secondary btn-sm">Reiniciar</button>
           </div>
         </div>
       </div>
 
-      <!-- BENTO GRID: RECORDATORIOS POSTURALES, MICRO-ESTIRAMIENTOS Y DESCANSO VISUAL -->
+      <!-- BENTO GRID: RECORDATORIOS, ESTIRAMIENTOS, DESCANSO VISUAL Y ACCESOS -->
       <section id="bento-features" class="saas-section" aria-labelledby="heading-bento">
         <div class="saas-section-header">
-          <span class="badge badge-info">Módulos Ergonómicos de la Plataforma</span>
-          <h2 id="heading-bento" class="saas-section-title">Todo lo que necesitas para cuidar tu postura y energía diaria</h2>
+          <span class="badge badge-info">Herramientas diarias</span>
+          <h2 id="heading-bento" class="saas-section-title">Cuida tu postura y vista sin interrumpir tu ritmo</h2>
           <p class="saas-section-lead">
-            Recordatorios inteligentes, biomecánica inclusiva de pie o sentado y pausas visuales sin cámaras invasivas ni interrupciones bruscas.
+            Avisos discretos, estiramientos adaptados de pie o sentado, descanso ocular 20-20-20 y acceso directo a parques y ActiBot.
           </p>
         </div>
 
@@ -128,21 +130,20 @@
           <article class="bento-card bento-card-posture">
             <div class="bento-card-head">
               <div>
-                <span class="badge badge-info">Recordatorios Posturales Inteligentes</span>
-                <h3 class="module-card-title mt-3">Frecuencias adaptadas a tus bloques de enfoque</h3>
+                <h3 class="module-card-title">Recordatorios posturales</h3>
+                <p class="module-card-desc">
+                  Configura avisos discretos cada 30, 45 o 60 minutos para soltar cuello, espalda y muñecas sin monitoreo invasivo.
+                </p>
               </div>
               <span class="bento-icon-tile" aria-hidden="true">🔔</span>
             </div>
-            <p class="module-card-desc">
-              Elige avisos suaves cada 30, 45 o 60 minutos. Recibe señales sonoras y visuales discretas para liberar cuello, espalda lumbar y muñecas sin monitoreo por cámara web.
-            </p>
             <div class="saas-mockup-mode-pills" role="group" aria-label="Previsualizar intervalo de recordatorio">
-              <button type="button" class="saas-mini-pill" data-bento-cadence="30" aria-pressed="false">Cada 30 min</button>
-              <button type="button" class="saas-mini-pill active" data-bento-cadence="45" aria-pressed="true">Cada 45 min</button>
-              <button type="button" class="saas-mini-pill" data-bento-cadence="60" aria-pressed="false">Cada 60 min</button>
+              <button type="button" class="saas-mini-pill" data-bento-cadence="30" aria-pressed="false">30 min</button>
+              <button type="button" class="saas-mini-pill active" data-bento-cadence="45" aria-pressed="true">45 min</button>
+              <button type="button" class="saas-mini-pill" data-bento-cadence="60" aria-pressed="false">60 min</button>
             </div>
             <div class="bento-nudge-preview" aria-live="polite">
-              <strong id="bento-posture-nudge-title">🔔 Próximo aviso postural suave en 45 min</strong>
+              <strong id="bento-posture-nudge-title">Próximo aviso postural en 45 min</strong>
               <p id="bento-posture-nudge-text" class="stat-label">
                 Revisión rápida: relaja la mandíbula, separa los hombros de las orejas y alinea tu cabeza suavemente sobre la columna.
               </p>
@@ -152,17 +153,16 @@
           <article class="bento-card bento-card-stretches">
             <div class="bento-card-head">
               <div>
-                <span class="badge badge-info">Micro-Estiramientos Guiados</span>
-                <h3 class="module-card-title mt-3">Flujo de Pie o ♿ Sentado</h3>
+                <h3 class="module-card-title">Micro-estiramientos inclusivos</h3>
+                <p class="module-card-desc">
+                  Alterna entre movilidad de pie y ejercicios adaptados para silla de ruedas o escritorio.
+                </p>
               </div>
               <span class="bento-icon-tile" aria-hidden="true">🧘</span>
             </div>
-            <p class="module-card-desc">
-              Alterna al instante entre movilidad de pie y rutinas adaptadas para silla de ruedas o espacio reducido.
-            </p>
             <div class="saas-mockup-mode-pills" role="group" aria-label="Alternar postura de estiramiento">
-              <button type="button" class="saas-mini-pill active" data-bento-posture="pie" aria-pressed="true">Flujo de Pie</button>
-              <button type="button" class="saas-mini-pill" data-bento-posture="sentado" aria-pressed="false">♿ Sentado / Silla de Ruedas</button>
+              <button type="button" class="saas-mini-pill active" data-bento-posture="pie" aria-pressed="true">De pie</button>
+              <button type="button" class="saas-mini-pill" data-bento-posture="sentado" aria-pressed="false">Sentado / Silla</button>
             </div>
             <div id="bento-stretch-list" class="bento-micro-list" aria-live="polite">
               <div class="bento-micro-row">
@@ -174,29 +174,28 @@
                 <span class="badge badge-info">40s</span>
               </div>
             </div>
-            <a href="rutinas.html" class="btn btn-accent-outline btn-sm btn-block">Abrir Biblioteca Completa de Rutinas →</a>
+            <a href="rutinas.html" class="btn btn-accent-outline btn-sm btn-block">Abrir biblioteca de rutinas</a>
           </article>
 
           <article class="bento-card bento-card-eyes">
             <div class="bento-card-head">
               <div>
-                <span class="badge badge-info">Alivio de Fatiga Visual · Regla 20-20-20</span>
-                <h3 class="module-card-title mt-3">Recuperación ocular rápida tras sesiones frente a pantalla</h3>
+                <h3 class="module-card-title">Descanso visual 20-20-20</h3>
+                <p class="module-card-desc">
+                  Relaja los músculos oculares enfocando un punto a 6 metros de distancia durante 20 segundos cada 20 minutos.
+                </p>
               </div>
               <span class="bento-icon-tile" aria-hidden="true">👁️</span>
             </div>
-            <p class="module-card-desc">
-              Descansa los músculos ciliares cada 20 minutos enfocando la mirada en un punto lejano a 6 metros (20 pies) durante 20 segundos reparadores.
-            </p>
             <div class="bento-eye-console">
               <div class="bento-eye-header">
                 <div>
                   <strong id="bento-eye-digits" class="saas-60s-digits">00:20</strong>
                   <p id="bento-eye-status" class="stat-label" aria-live="polite">
-                    Listo • Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.
+                    Listo · Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.
                   </p>
                 </div>
-                <button type="button" id="btn-bento-eye-toggle" class="btn btn-eucalyptus btn-sm">Iniciar Descanso Visual 20s</button>
+                <button type="button" id="btn-bento-eye-toggle" class="btn btn-eucalyptus btn-sm">Iniciar 20s</button>
               </div>
               <progress id="bento-eye-progress" class="csp-progress saas-progress" max="20" value="0" aria-label="Temporizador de 20 segundos para descanso visual" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"></progress>
             </div>
@@ -205,21 +204,20 @@
           <article class="bento-card bento-card-platform">
             <div class="bento-card-head">
               <div>
-                <span class="badge badge-info">ActiBot Gemini IA y Parques OSM</span>
-                <h3 class="module-card-title mt-3">Asesoría ergonómica personalizada y caminatas cercanas</h3>
+                <h3 class="module-card-title">ActiBot y parques cercanos</h3>
+                <p class="module-card-desc">
+                  Obtén asesoría ergonómica personalizada o traza rutas peatonales hacia parques públicos de Santa Catarina.
+                </p>
               </div>
               <span class="bento-icon-tile" aria-hidden="true">🌿</span>
             </div>
-            <p class="module-card-desc">
-              Describe molestias de cuello, muñecas o necesidades de accesibilidad a <strong>ActiBot</strong> y traza rutas peatonales reales hacia parques públicos de Santa Catarina con OpenStreetMap.
-            </p>
             <div class="bento-micro-list">
               <div class="bento-micro-row">
-                <span><strong>ActiBot Gemini IA</strong><br><span class="stat-label">Rutinas personalizadas al instante con soporte de accesibilidad</span></span>
+                <span><strong>ActiBot</strong><br><span class="stat-label">Orientación ergonómica y rutinas adaptadas al instante</span></span>
                 <a href="chatbot.html" class="btn btn-secondary btn-sm">Conversar</a>
               </div>
               <div class="bento-micro-row">
-                <span><strong>Explorador de Parques en Vivo</strong><br><span class="stat-label">Parques vía Overpass API ordenados por distancia real</span></span>
+                <span><strong>Parques en vivo</strong><br><span class="stat-label">Mapa satelital y rutas peatonales en Santa Catarina</span></span>
                 <a href="parques.html" class="btn btn-secondary btn-sm">Explorar</a>
               </div>
             </div>
@@ -231,30 +229,30 @@
       <section id="saas-60s-preview" class="saas-60s-section" aria-labelledby="heading-preview-60s">
         <div class="saas-60s-card">
           <div class="saas-60s-controls-col">
-            <span class="badge badge-eucalyptus">Pausa Interactiva Instantánea · En tu Navegador</span>
-            <h2 id="heading-preview-60s" class="saas-section-title">Probar Pausa de 60 Segundos Ahora</h2>
+            <span class="badge badge-eucalyptus">Pausa rápida</span>
+            <h2 id="heading-preview-60s" class="saas-section-title">Pausa guiada de 60 segundos</h2>
             <p class="saas-section-lead">
-              Elige la zona que sientas más tensa en este momento y sigue tres movimientos suaves de 20 segundos.
+              Elige la zona con mayor tensión y sigue tres movimientos suaves de 20 segundos directamente desde aquí.
             </p>
             <div class="saas-mockup-mode-pills" role="group" aria-label="Elegir enfoque de la pausa de 60 segundos">
-              <button type="button" class="saas-mini-pill active" data-preview60-topic="neck" aria-pressed="true">Cuello y Trapecios</button>
-              <button type="button" class="saas-mini-pill" data-preview60-topic="eyes" aria-pressed="false">Vista y Enfoque</button>
-              <button type="button" class="saas-mini-pill" data-preview60-topic="wrists" aria-pressed="false">Muñecas y Espalda</button>
+              <button type="button" class="saas-mini-pill active" data-preview60-topic="neck" aria-pressed="true">Cuello y trapecios</button>
+              <button type="button" class="saas-mini-pill" data-preview60-topic="eyes" aria-pressed="false">Vista y enfoque</button>
+              <button type="button" class="saas-mini-pill" data-preview60-topic="wrists" aria-pressed="false">Muñecas y espalda</button>
             </div>
             <label class="checkbox-consent-row">
               <input type="checkbox" id="chk-preview-60s-chime" checked>
-              <span class="checkbox-consent-label">Reproducir campana suave de 3 tonos al cambiar de fase</span>
+              <span class="checkbox-consent-label">Reproducir campana suave al cambiar de fase</span>
             </label>
             <div class="hero-cta-group">
-              <button type="button" id="btn-preview-60s-toggle" class="btn btn-primary">Probar Pausa de 60 Segundos Ahora</button>
-              <button type="button" id="btn-preview-60s-reset" class="btn btn-secondary">Reiniciar 60s</button>
+              <button type="button" id="btn-preview-60s-toggle" class="btn btn-primary">Iniciar pausa de 60s</button>
+              <button type="button" id="btn-preview-60s-reset" class="btn btn-secondary">Reiniciar</button>
             </div>
           </div>
 
           <div class="saas-60s-player-panel" role="region" aria-label="Reproductor en vivo de pausa de 60 segundos">
             <div class="saas-60s-top-row">
               <span id="preview-60s-digits" class="saas-60s-digits" role="timer" aria-label="Cuenta regresiva de 60 segundos">01:00</span>
-              <span id="preview-60s-badge" class="badge badge-info">Fase 1 de 3 • Listo</span>
+              <span id="preview-60s-badge" class="badge badge-info">Fase 1 de 3 · Listo</span>
             </div>
             <progress id="preview-60s-progress" class="csp-progress saas-progress" max="60" value="0" aria-label="Progreso de la pausa de 60 segundos" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"></progress>
             <div id="preview-60s-phases-list" class="saas-60s-phase-list">
@@ -273,23 +271,23 @@
             </div>
             <div id="preview-60s-done-box" class="saas-60s-done-box hidden" aria-live="polite">
               <div>
-                <strong>✓ ¡Pausa de 60 Segundos Completada!</strong>
+                <strong>Pausa de 60 segundos completada</strong>
                 <p class="stat-label">Tu progreso fue sumado a tu meta diaria.</p>
               </div>
               <div class="hero-cta-group">
                 <button type="button" id="btn-share-preview-60s" class="btn btn-eucalyptus btn-sm">Compartir logro</button>
-                <a href="rutinas.html" class="btn btn-primary btn-sm">Ver más Rutinas</a>
+                <a href="rutinas.html" class="btn btn-primary btn-sm">Ver rutinas</a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TELEMETRÍA PERSONAL, META DIARIA E HISTORIAL -->
+      <!-- TELEMETRÍA PERSONAL, META DIARIA, HISTORIAL Y MURO DE LA COMUNIDAD -->
       <section id="workspace-telemetry-panel" class="saas-telemetry-section" aria-labelledby="heading-telemetry">
         <div class="saas-section-header">
-          <span class="badge badge-info">Telemetría de tu Espacio Personal</span>
-          <h2 id="heading-telemetry" class="saas-section-title">Racha Diaria, Meta de Actividad y Comunidad</h2>
+          <span class="badge badge-info">Tu progreso</span>
+          <h2 id="heading-telemetry" class="saas-section-title">Resumen personal y comunidad</h2>
         </div>
 
         <div class="stats-grid" aria-label="Métricas de racha y pausas activas">
@@ -297,40 +295,40 @@
             <div class="stat-icon-wrap" aria-hidden="true">🔥</div>
             <div>
               <p id="stat-racha-actual" class="stat-value">0 días</p>
-              <p class="stat-label">Racha Actual</p>
+              <p class="stat-label">Racha actual</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon-wrap" aria-hidden="true">🏆</div>
             <div>
               <p id="stat-racha-maxima" class="stat-value">0 días</p>
-              <p class="stat-label">Mejor Racha</p>
+              <p class="stat-label">Mejor racha</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon-wrap" aria-hidden="true">⏱️</div>
             <div>
               <p id="stat-total-pausas" class="stat-value">0</p>
-              <p class="stat-label">Pausas Completadas</p>
+              <p class="stat-label">Pausas completadas</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon-wrap" aria-hidden="true">⭐</div>
             <div>
               <p id="stat-minutos-totales" class="stat-value">0 min</p>
-              <p id="stat-utilidad-promedio" class="stat-label">Tiempo Activo • Utilidad 5.0★</p>
+              <p id="stat-utilidad-promedio" class="stat-label">Tiempo activo · Utilidad 5.0★</p>
             </div>
           </div>
         </div>
 
-        <div class="card card-elevated daily-goal-card" aria-label="Progreso de meta diaria de bienestar">
+        <div class="card daily-goal-card" aria-label="Progreso de meta diaria de bienestar">
           <div class="module-card-header">
             <div>
-              <span id="daily-goal-badge" class="badge badge-info">Meta Diaria • 0% completado hoy</span>
-              <h3 class="module-card-title">Meta Diaria de Bienestar Ergonómico</h3>
+              <span id="daily-goal-badge" class="badge badge-info">Meta diaria · 0% completado hoy</span>
+              <h3 class="module-card-title mt-3">Meta diaria de bienestar</h3>
               <p id="daily-goal-label" class="module-card-desc">0 de 15 minutos recomendados completados hoy.</p>
             </div>
-            <a href="rutinas.html" class="btn btn-primary btn-sm">Configurar Pausa</a>
+            <a href="rutinas.html" class="btn btn-secondary btn-sm">Iniciar pausa</a>
           </div>
           <div class="goal-progress-track">
             <progress id="daily-goal-fill" class="csp-progress saas-progress" max="100" value="0" aria-label="Progreso hacia tu meta diaria" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></progress>
@@ -341,8 +339,8 @@
           <article class="card" aria-labelledby="heading-user-history">
             <div class="module-card-header">
               <div>
-                <span class="badge badge-info">Progreso Personal</span>
-                <h3 id="heading-user-history" class="module-card-title">Historial de Pausas Completadas</h3>
+                <h3 id="heading-user-history" class="module-card-title">Historial de pausas</h3>
+                <p class="stat-label">Tus sesiones recientes registradas</p>
               </div>
               <button type="button" id="btn-export-csv-home" class="btn btn-secondary btn-sm">Exportar CSV</button>
             </div>
@@ -360,8 +358,8 @@
           <article class="card community-wall-card" aria-labelledby="heading-community-wall">
             <div class="module-card-header">
               <div>
-                <span class="badge badge-eucalyptus">Muro Social</span>
                 <h3 id="heading-community-wall" class="module-card-title">Actividad de la comunidad</h3>
+                <p class="stat-label">Logros y parques compartidos</p>
               </div>
               <div class="community-header-actions">
                 <button type="button" id="btn-toggle-social-composer" class="btn btn-primary btn-sm" aria-expanded="false" aria-controls="form-community-post">
@@ -407,10 +405,10 @@
               <div class="form-group">
                 <label for="social-post-type" class="form-label form-label-compact">Tipo de hito</label>
                 <select id="social-post-type" class="form-select">
-                  <option value="logro_desbloqueado">🏅 Logro desbloqueado</option>
-                  <option value="rutina_completada">🧘 Rutina completada</option>
-                  <option value="racha_activa">🔥 Racha activa</option>
-                  <option value="parque_favorito">🌳 Parque recomendado</option>
+                  <option value="logro_desbloqueado">Logro desbloqueado</option>
+                  <option value="rutina_completada">Rutina completada</option>
+                  <option value="racha_activa">Racha activa</option>
+                  <option value="parque_favorito">Parque recomendado</option>
                 </select>
               </div>
               <div class="form-group">
@@ -419,13 +417,13 @@
               </div>
               <div class="form-group">
                 <label for="social-post-message" class="form-label form-label-compact">Mensaje para la comunidad (máx. 280 caracteres)</label>
-                <textarea id="social-post-message" class="form-input community-textarea" rows="2" placeholder="Comparte cómo te sentiste o recomienda un parque accesible..." minlength="3" maxlength="280" aria-describedby="social-post-char-count" required></textarea>
+                <textarea id="social-post-message" class="form-input community-textarea" rows="2" placeholder="Comparte cómo te sentiste o recomienda un parque accesible…" minlength="3" maxlength="280" aria-describedby="social-post-char-count" required></textarea>
               </div>
               <div class="community-composer-footer">
                 <span id="social-post-char-count" class="stat-label">0 / 280</span>
                 <div class="community-header-actions">
                   <button type="button" id="btn-cancel-social-composer" class="btn btn-secondary btn-sm">Cancelar</button>
-                  <button type="submit" id="btn-submit-social-post" class="btn btn-primary btn-sm">Publicar logro</button>
+                  <button type="submit" id="btn-submit-social-post" class="btn btn-primary btn-sm">Publicar en muro</button>
                 </div>
               </div>
             </form>
@@ -438,9 +436,9 @@
             </div>
 
             <nav id="community-feed-pagination" class="community-pagination-bar hidden" aria-label="Paginación de actividad de la comunidad">
-              <button type="button" id="btn-community-prev" class="btn btn-secondary btn-sm" disabled>← Anterior</button>
+              <button type="button" id="btn-community-prev" class="btn btn-secondary btn-sm" disabled>Anterior</button>
               <span id="community-page-indicator" class="stat-label">Página 1</span>
-              <button type="button" id="btn-community-next" class="btn btn-secondary btn-sm" disabled>Siguiente →</button>
+              <button type="button" id="btn-community-next" class="btn btn-secondary btn-sm" disabled>Siguiente</button>
             </nav>
           </article>
         </div>
