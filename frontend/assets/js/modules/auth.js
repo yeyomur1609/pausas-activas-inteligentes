@@ -84,7 +84,16 @@ export function getCurrentNextTarget() {
   if (!rawSeg || lowerSeg === 'login.html' || lowerSeg === 'login') {
     return 'index.html';
   }
-  return sanitizeNextTarget(rawSeg);
+  let target = rawSeg;
+  if (window.location.search) {
+    const safeParams = new URLSearchParams(window.location.search);
+    ['token', 'magic_token', 'magicToken', 'codigo', 'vista', 'accion'].forEach((k) => safeParams.delete(k));
+    const qs = safeParams.toString();
+    if (qs) {
+      target = `${rawSeg}?${qs}`;
+    }
+  }
+  return sanitizeNextTarget(target);
 }
 
 export function getValidatedNextTarget() {

@@ -54,13 +54,6 @@ final class MapaController
             }
 
             if ($accion === 'favoritos') {
-                if ($sessionUser === null) {
-                    self::json(200, [
-                        'ok'          => true,
-                        'autenticado' => false,
-                        'favoritos'   => [],
-                    ]);
-                }
                 self::json(200, [
                     'ok'          => true,
                     'autenticado' => true,
@@ -117,9 +110,7 @@ final class MapaController
             }
 
             $parques = is_array($resultado['parques'] ?? null) ? $resultado['parques'] : [];
-            $favoritosUsuario = $sessionUser !== null
-                ? ParqueFavoritoModel::listarPorUsuario($sessionUser['id'])
-                : [];
+            $favoritosUsuario = ParqueFavoritoModel::listarPorUsuario($sessionUser['id']);
 
             self::json(200, [
                 'ok'           => true,
@@ -147,14 +138,20 @@ final class MapaController
 
         switch ($accion) {
             case 'guardar_favorito':
+                $favoritosPrevios = ParqueFavoritoModel::listarPorUsuario($sessionUser['id']);
+                $osmPrevios = array_column($favoritosPrevios, 'parque_osm_id');
+
                 $guardado = ParqueFavoritoModel::guardarFavorito($sessionUser['id'], $body);
+                $esFavoritoNuevo = !empty($guardado['parque_osm_id'])
+                    && !in_array((string)$guardado['parque_osm_id'], $osmPrevios, true);
+
                 $eventoSocial = null;
                 $permitePublico = UsuarioModel::comparteActividadPublica($sessionUser['id']);
-                $solicitaPublicar = array_key_exists('publicar_comunidad', $body)
-                    ? (bool)$body['publicar_comunidad']
-                    : $permitePublico;
+                $clienteQuierePublicar = !array_key_exists('publicar_comunidad', $body)
+                    || filter_var($body['publicar_comunidad'], FILTER_VALIDATE_BOOL);
+                $solicitaPublicar = $esFavoritoNuevo && $permitePublico && $clienteQuierePublicar;
 
-                if ($solicitaPublicar && !empty($guardado['nombre'])) {
+                if ($solicitaPublicar && !empty($guardado['nombre']) && ActividadComunidadModel::tableExists()) {
                     try {
                         $nombreParque = ActividadComunidadModel::sanitizarTexto((string)$guardado['nombre'], 85);
                         $direccionParque = ActividadComunidadModel::sanitizarTexto(

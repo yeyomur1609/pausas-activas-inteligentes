@@ -11,9 +11,27 @@ const MODAL_BACKDROP_ID = 'social-share-modal-backdrop';
 let shareModalRefs = null;
 let currentSharePayload = null;
 let lastFocusedBeforeModal = null;
+let copyResetTimerId = null;
+let documentKeydownBound = false;
+let inertRestorers = [];
 
 function isLocalHostname(hostname) {
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+function toCanonicalCleanPath(pathWithQuery) {
+  const qIdx = pathWithQuery.indexOf('?');
+  const pathPart = qIdx === -1 ? pathWithQuery : pathWithQuery.slice(0, qIdx);
+  const queryPart = qIdx === -1 ? '' : pathWithQuery.slice(qIdx);
+
+  const normalized = pathPart.startsWith('/') ? pathPart : `/${pathPart}`;
+  if (normalized === '/index.html') {
+    return `/${queryPart}`;
+  }
+  if (/^\/(rutinas|parques|chatbot|ajustes|legal|login)\.html$/i.test(normalized)) {
+    return `${normalized.replace(/\.html$/i, '')}${queryPart}`;
+  }
+  return `${normalized}${queryPart}`;
 }
 
 export function buildPublicShareUrl(pathOrUrl = '') {
@@ -30,13 +48,12 @@ export function buildPublicShareUrl(pathOrUrl = '') {
       : PRODUCTION_PUBLIC_ORIGIN;
 
   if (raw) {
-    const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
-    return `${origin}${cleanPath}`;
+    return `${origin}${toCanonicalCleanPath(raw)}`;
   }
 
   if (typeof window !== 'undefined' && window.location) {
     const seg = (window.location.pathname || '/').split('/').pop() || '';
-    return seg && seg.endsWith('.html') ? `${origin}/${seg}` : `${origin}/`;
+    return `${origin}${toCanonicalCleanPath(seg || '/')}`;
   }
 
   return `${PRODUCTION_PUBLIC_ORIGIN}/`;
@@ -88,19 +105,102 @@ async function copyTextToClipboard(text) {
   }
 }
 
+function setBackgroundInert(enable) {
+  if (!document.body) return;
+  if (enable) {
+    inertRestorers = [];
+    Array.from(document.body.children).forEach((el) => {
+      if (
+        el.id === MODAL_BACKDROP_ID ||
+        el.id === 'app-toast' ||
+        el.id === 'a11y-live-announcer'
+      ) {
+        return;
+      }
+      const prevInert = Boolean(el.inert);
+      const prevAriaHidden = el.getAttribute('aria-hidden');
+      inertRestorers.push({ el, prevInert, prevAriaHidden });
+      try {
+        el.inert = true;
+      } catch (_err) {}
+      el.setAttribute('aria-hidden', 'true');
+    });
+  } else {
+    inertRestorers.forEach(({ el, prevInert, prevAriaHidden }) => {
+      try {
+        el.inert = prevInert;
+      } catch (_err) {}
+      if (prevAriaHidden === null) {
+        el.removeAttribute('aria-hidden');
+      } else {
+        el.setAttribute('aria-hidden', prevAriaHidden);
+      }
+    });
+    inertRestorers = [];
+  }
+}
+
+function handleDocumentModalKeydown(e) {
+  if (!shareModalRefs || !shareModalRefs.backdrop || shareModalRefs.backdrop.classList.contains('hidden')) {
+    return;
+  }
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    cerrarModalCompartir(true);
+    return;
+  }
+
+  if (e.key === 'Tab' && shareModalRefs.dialog) {
+    const focusables = getFocusableElements(shareModalRefs.dialog);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      shareModalRefs.dialog.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!shareModalRefs.dialog.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+      return;
+    }
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+}
+
 export function cerrarModalCompartir(restoreFocus = true) {
   if (!shareModalRefs || !shareModalRefs.backdrop) return;
   if (shareModalRefs.backdrop.classList.contains('hidden')) return;
 
   shareModalRefs.backdrop.classList.add('hidden');
+  setBackgroundInert(false);
   if (document.body) {
     document.body.classList.remove('social-modal-open');
+  }
+  if (copyResetTimerId !== null) {
+    window.clearTimeout(copyResetTimerId);
+    copyResetTimerId = null;
   }
 
   if (restoreFocus && lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
     lastFocusedBeforeModal.focus();
   }
   lastFocusedBeforeModal = null;
+}
+
+function setCopyButtonLabel(btnCopy, copied) {
+  if (!btnCopy) return;
+  btnCopy.innerHTML = copied
+    ? '<span aria-hidden="true">✓</span> <span>Enlace y resumen copiados</span>'
+    : '<span aria-hidden="true">📋</span> <span>Copiar enlace y resumen</span>';
 }
 
 function ensureShareModal() {
@@ -125,13 +225,14 @@ function ensureShareModal() {
       aria-modal="true"
       aria-labelledby="social-share-modal-title"
       aria-describedby="social-share-modal-preview"
+      tabindex="-1"
     >
       <header class="modal-header">
         <div>
           <span class="badge badge-info">Compartir en Comunidad</span>
           <h2 id="social-share-modal-title" class="module-card-title">Compartir tu logro</h2>
         </div>
-        <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-sm" aria-label="Cerrar ventana de compartir">✕</button>
+        <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-sm" aria-label="Cerrar ventana de compartir"><span aria-hidden="true">✕</span></button>
       </header>
 
       <div id="social-share-modal-preview" class="social-share-preview-box">
@@ -143,25 +244,25 @@ function ensureShareModal() {
       <div class="social-share-grid" role="group" aria-label="Opciones para compartir en redes sociales">
         <a id="share-link-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
           <span aria-hidden="true">💬</span>
-          <span>WhatsApp</span>
+          <span>WhatsApp<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-twitter" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
           <span aria-hidden="true">𝕏</span>
-          <span>X / Twitter</span>
+          <span>X / Twitter<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-telegram" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
           <span aria-hidden="true">✈️</span>
-          <span>Telegram</span>
+          <span>Telegram<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
           <span aria-hidden="true">💼</span>
-          <span>LinkedIn</span>
+          <span>LinkedIn<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
       </div>
 
       <div class="social-share-footer">
         <button type="button" id="btn-social-share-copy" class="btn btn-primary btn-block">
-          📋 Copiar enlace y resumen
+          <span aria-hidden="true">📋</span> <span>Copiar enlace y resumen</span>
         </button>
       </div>
     </div>
@@ -195,11 +296,15 @@ function ensureShareModal() {
       if (!currentSharePayload) return;
       try {
         await copyTextToClipboard(currentSharePayload.resumenPortapapeles);
-        btnCopy.textContent = '✓ Enlace y resumen copiados';
+        setCopyButtonLabel(btnCopy, true);
         showToast('Enlace y resumen copiados al portapapeles.', 'success');
         announceToScreenReader('Enlace y resumen copiados al portapapeles.');
-        window.setTimeout(() => {
-          if (btnCopy) btnCopy.textContent = '📋 Copiar enlace y resumen';
+        if (copyResetTimerId !== null) {
+          window.clearTimeout(copyResetTimerId);
+        }
+        copyResetTimerId = window.setTimeout(() => {
+          copyResetTimerId = null;
+          setCopyButtonLabel(btnCopy, false);
         }, 2500);
       } catch (_err) {
         showToast('No se pudo copiar automáticamente. Selecciona y copia el enlace manualmente.', 'error');
@@ -207,27 +312,11 @@ function ensureShareModal() {
     });
   }
 
-  backdrop.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      cerrarModalCompartir(true);
-      return;
-    }
-
-    if (e.key === 'Tab' && dialog) {
-      const focusables = getFocusableElements(dialog);
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  });
+  if (!documentKeydownBound) {
+    documentKeydownBound = true;
+    // Fase de captura para interceptar Escape antes de otros listeners globales (p. ej. ui.js)
+    document.addEventListener('keydown', handleDocumentModalKeydown, true);
+  }
 
   shareModalRefs = {
     backdrop,
@@ -260,9 +349,10 @@ function openShareModal(payload) {
   if (refs.linkTwitter) refs.linkTwitter.setAttribute('href', intents.twitter);
   if (refs.linkTelegram) refs.linkTelegram.setAttribute('href', intents.telegram);
   if (refs.linkLinkedin) refs.linkLinkedin.setAttribute('href', intents.linkedin);
-  if (refs.btnCopy) refs.btnCopy.textContent = '📋 Copiar enlace y resumen';
+  setCopyButtonLabel(refs.btnCopy, false);
 
   refs.backdrop.classList.remove('hidden');
+  setBackgroundInert(true);
   if (document.body) {
     document.body.classList.add('social-modal-open');
   }
@@ -270,6 +360,8 @@ function openShareModal(payload) {
   const focusables = getFocusableElements(refs.dialog);
   if (focusables.length > 0) {
     focusables[0].focus();
+  } else if (refs.dialog) {
+    refs.dialog.focus();
   }
   announceToScreenReader('Ventana para compartir abierta.');
 }

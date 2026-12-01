@@ -26,6 +26,44 @@ final class ActividadComunidadModel
     public const MAX_TITULO_LEN = 120;
     public const MAX_MENSAJE_LEN = 280;
 
+    private static ?bool $tableExistsCache = null;
+
+    /**
+     * Verifica de forma segura (cacheado por petición) si la tabla `actividad_comunidad` ya existe.
+     * Permite degradación elegante si el código se despliega antes de ejecutar la migración SQL.
+     */
+    public static function tableExists(?PDO $pdo = null): bool
+    {
+        if (self::$tableExistsCache !== null) {
+            return self::$tableExistsCache;
+        }
+
+        try {
+            $conn = $pdo ?? Database::getConnection();
+            if (Database::isSqlSrv()) {
+                $val = $conn->query("SELECT OBJECT_ID(N'dbo.actividad_comunidad', N'U')")->fetchColumn();
+                self::$tableExistsCache = ($val !== false && $val !== null);
+            } else {
+                $stmt = $conn->query("SHOW TABLES LIKE 'actividad_comunidad'");
+                self::$tableExistsCache = ($stmt !== false && $stmt->fetch(PDO::FETCH_NUM) !== false);
+            }
+        } catch (\Throwable $e) {
+            self::$tableExistsCache = false;
+        }
+
+        return self::$tableExistsCache;
+    }
+
+    /**
+     * Expresión SQL segura para extraer únicamente el emoji `avatar` sin transferir fotos base64 de 250 KB.
+     */
+    private static function avatarSelectExpr(bool $isSqlSrv): string
+    {
+        return $isSqlSrv
+            ? "CASE WHEN ISJSON(u.preferencias_json) = 1 THEN JSON_VALUE(u.preferencias_json, '$.avatar') ELSE NULL END AS usuario_avatar"
+            : "CASE WHEN JSON_VALID(u.preferencias_json) THEN JSON_UNQUOTE(JSON_EXTRACT(u.preferencias_json, '$.avatar')) ELSE NULL END AS usuario_avatar";
+    }
+
     /**
      * Crea un evento social en `actividad_comunidad` con validación y consulta parametrizada.
      *
@@ -63,15 +101,27 @@ final class ActividadComunidadModel
         $metadatosJson = self::serializarMetadatos($metadatos);
 
         $pdo = Database::getConnection();
-        $nowExpr = Database::isSqlSrv() ? 'SYSUTCDATETIME()' : 'UTC_TIMESTAMP()';
+        $isSqlSrv = Database::isSqlSrv();
 
-        $stmt = $pdo->prepare(
-            "INSERT INTO actividad_comunidad (
-                usuario_id, tipo_evento, titulo, mensaje, metadatos, visibilidad, creado_en
-             ) VALUES (
-                :uid, :tipo, :titulo, :mensaje, :metadatos, :visibilidad, {$nowExpr}
-             )"
-        );
+        if ($isSqlSrv) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO actividad_comunidad (
+                    usuario_id, tipo_evento, titulo, mensaje, metadatos, visibilidad, creado_en
+                 )
+                 OUTPUT INSERTED.id
+                 VALUES (
+                    :uid, :tipo, :titulo, :mensaje, :metadatos, :visibilidad, SYSUTCDATETIME()
+                 )'
+            );
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO actividad_comunidad (
+                    usuario_id, tipo_evento, titulo, mensaje, metadatos, visibilidad, creado_en
+                 ) VALUES (
+                    :uid, :tipo, :titulo, :mensaje, :metadatos, :visibilidad, UTC_TIMESTAMP()
+                 )'
+            );
+        }
 
         $stmt->bindValue(':uid', $usuarioId, PDO::PARAM_INT);
         $stmt->bindValue(':tipo', $tipoLimpio, PDO::PARAM_STR);
@@ -85,21 +135,31 @@ final class ActividadComunidadModel
         $stmt->bindValue(':visibilidad', $visibilidadLimpia, PDO::PARAM_STR);
         $stmt->execute();
 
-        $nuevoId = Database::lastInsertId($pdo);
+        if ($isSqlSrv) {
+            $inserted = $stmt->fetchColumn();
+            $nuevoId = ($inserted !== false && is_numeric($inserted)) ? (int)$inserted : Database::lastInsertId($pdo);
+        } else {
+            $nuevoId = Database::lastInsertId($pdo);
+        }
+
         return self::obtenerPorId($nuevoId) ?? [
-            'id'          => $nuevoId,
-            'usuario_id'  => $usuarioId,
-            'tipo_evento' => $tipoLimpio,
-            'titulo'      => $tituloLimpio,
-            'mensaje'     => $mensajeLimpio,
-            'metadatos'   => $metadatos,
-            'visibilidad' => $visibilidadLimpia,
-            'creado_en'   => gmdate('Y-m-d\TH:i:s\Z'),
+            'id'                => $nuevoId,
+            'usuario_id'        => $usuarioId,
+            'usuario_nombre'    => 'Miembro de la Comunidad',
+            'usuario_ocupacion' => 'estudiante',
+            'usuario_avatar'    => '🧘',
+            'tipo_evento'       => $tipoLimpio,
+            'titulo'            => $tituloLimpio,
+            'mensaje'           => $mensajeLimpio,
+            'metadatos'         => $metadatos,
+            'visibilidad'       => $visibilidadLimpia,
+            'creado_en'         => gmdate('Y-m-d\TH:i:s\Z'),
+            'fecha_legible'     => date('d/m/Y H:i'),
         ];
     }
 
     /**
-     * Obtiene el muro público paginado (ordenado del más reciente al más antiguo).
+     * Obtiene el muro público paginado (solo usuarios activos, ordenado del más reciente al más antiguo).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -109,6 +169,7 @@ final class ActividadComunidadModel
         $isSqlSrv = Database::isSqlSrv();
         $lim = max(1, min(50, $limit));
         $off = max(0, $offset);
+        $avatarExpr = self::avatarSelectExpr($isSqlSrv);
 
         $sql = $isSqlSrv
             ? "SELECT a.id,
@@ -121,9 +182,9 @@ final class ActividadComunidadModel
                       a.creado_en,
                       COALESCE(u.nombre, N'Miembro de la Comunidad') AS usuario_nombre,
                       COALESCE(u.ocupacion, N'estudiante') AS usuario_ocupacion,
-                      u.preferencias_json AS usuario_preferencias_json
+                      {$avatarExpr}
                FROM actividad_comunidad a
-               INNER JOIN usuarios u ON u.id = a.usuario_id
+               INNER JOIN usuarios u ON u.id = a.usuario_id AND u.activo = 1
                WHERE a.visibilidad = :visibilidad
                ORDER BY a.creado_en DESC, a.id DESC
                OFFSET CAST(:offset AS INT) ROWS FETCH NEXT CAST(:limit AS INT) ROWS ONLY"
@@ -137,9 +198,9 @@ final class ActividadComunidadModel
                       a.creado_en,
                       COALESCE(u.nombre, 'Miembro de la Comunidad') AS usuario_nombre,
                       COALESCE(u.ocupacion, 'estudiante') AS usuario_ocupacion,
-                      u.preferencias_json AS usuario_preferencias_json
+                      {$avatarExpr}
                FROM actividad_comunidad a
-               INNER JOIN usuarios u ON u.id = a.usuario_id
+               INNER JOIN usuarios u ON u.id = a.usuario_id AND u.activo = 1
                WHERE a.visibilidad = :visibilidad
                ORDER BY a.creado_en DESC, a.id DESC
                LIMIT :limit OFFSET :offset";
@@ -154,15 +215,16 @@ final class ActividadComunidadModel
     }
 
     /**
-     * Devuelve el total de eventos públicos para paginación.
+     * Devuelve el total de eventos públicos de usuarios activos para paginación exacta.
      */
     public static function contarFeedPublico(): int
     {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
             'SELECT COUNT(*) AS total
-             FROM actividad_comunidad
-             WHERE visibilidad = :visibilidad'
+             FROM actividad_comunidad a
+             INNER JOIN usuarios u ON u.id = a.usuario_id AND u.activo = 1
+             WHERE a.visibilidad = :visibilidad'
         );
         $stmt->execute([':visibilidad' => 'publico']);
         return (int)($stmt->fetchColumn() ?: 0);
@@ -178,6 +240,7 @@ final class ActividadComunidadModel
         $pdo = Database::getConnection();
         $isSqlSrv = Database::isSqlSrv();
         $lim = max(1, min(50, $limit));
+        $avatarExpr = self::avatarSelectExpr($isSqlSrv);
 
         $sql = $isSqlSrv
             ? "SELECT a.id,
@@ -190,7 +253,7 @@ final class ActividadComunidadModel
                       a.creado_en,
                       COALESCE(u.nombre, N'Miembro de la Comunidad') AS usuario_nombre,
                       COALESCE(u.ocupacion, N'estudiante') AS usuario_ocupacion,
-                      u.preferencias_json AS usuario_preferencias_json
+                      {$avatarExpr}
                FROM actividad_comunidad a
                INNER JOIN usuarios u ON u.id = a.usuario_id
                WHERE a.usuario_id = :uid
@@ -206,7 +269,7 @@ final class ActividadComunidadModel
                       a.creado_en,
                       COALESCE(u.nombre, 'Miembro de la Comunidad') AS usuario_nombre,
                       COALESCE(u.ocupacion, 'estudiante') AS usuario_ocupacion,
-                      u.preferencias_json AS usuario_preferencias_json
+                      {$avatarExpr}
                FROM actividad_comunidad a
                INNER JOIN usuarios u ON u.id = a.usuario_id
                WHERE a.usuario_id = :uid
@@ -222,17 +285,22 @@ final class ActividadComunidadModel
     }
 
     /**
-     * Elimina una publicación verificando autoría estricta (anti-IDOR).
+     * Elimina una publicación verificando autoría estricta (anti-IDOR) o moderación de administrador.
      */
-    public static function eliminarEvento(int $id, int $usuarioId): bool
+    public static function eliminarEvento(int $id, int $usuarioId, bool $esAdmin = false): bool
     {
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            'DELETE FROM actividad_comunidad
-             WHERE id = :id AND usuario_id = :uid'
-        );
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->bindValue(':uid', $usuarioId, PDO::PARAM_INT);
+        if ($esAdmin) {
+            $stmt = $pdo->prepare('DELETE FROM actividad_comunidad WHERE id = :id');
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        } else {
+            $stmt = $pdo->prepare(
+                'DELETE FROM actividad_comunidad
+                 WHERE id = :id AND usuario_id = :uid'
+            );
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':uid', $usuarioId, PDO::PARAM_INT);
+        }
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
@@ -250,6 +318,9 @@ final class ActividadComunidadModel
         $isSqlSrv = Database::isSqlSrv();
         $top = $isSqlSrv ? 'TOP (1) ' : '';
         $limit = $isSqlSrv ? '' : ' LIMIT 1';
+        $nombreFallback = $isSqlSrv ? "N'Miembro de la Comunidad'" : "'Miembro de la Comunidad'";
+        $ocupFallback = $isSqlSrv ? "N'estudiante'" : "'estudiante'";
+        $avatarExpr = self::avatarSelectExpr($isSqlSrv);
 
         $stmt = $pdo->prepare(
             "SELECT {$top}a.id,
@@ -260,9 +331,9 @@ final class ActividadComunidadModel
                     a.metadatos,
                     a.visibilidad,
                     a.creado_en,
-                    COALESCE(u.nombre, 'Miembro de la Comunidad') AS usuario_nombre,
-                    COALESCE(u.ocupacion, 'estudiante') AS usuario_ocupacion,
-                    u.preferencias_json AS usuario_preferencias_json
+                    COALESCE(u.nombre, {$nombreFallback}) AS usuario_nombre,
+                    COALESCE(u.ocupacion, {$ocupFallback}) AS usuario_ocupacion,
+                    {$avatarExpr}
              FROM actividad_comunidad a
              INNER JOIN usuarios u ON u.id = a.usuario_id
              WHERE a.id = :id{$limit}"
@@ -339,13 +410,10 @@ final class ActividadComunidadModel
         }
 
         $avatar = '🧘';
-        if (isset($row['usuario_preferencias_json']) && is_string($row['usuario_preferencias_json'])) {
-            $prefs = json_decode($row['usuario_preferencias_json'], true);
-            if (is_array($prefs) && isset($prefs['avatar']) && is_string($prefs['avatar'])) {
-                $cand = trim($prefs['avatar']);
-                if ($cand !== '' && mb_strlen($cand, 'UTF-8') <= 8) {
-                    $avatar = $cand;
-                }
+        if (isset($row['usuario_avatar']) && is_string($row['usuario_avatar'])) {
+            $cand = trim($row['usuario_avatar']);
+            if ($cand !== '' && $cand !== 'null' && mb_strlen($cand, 'UTF-8') <= 8) {
+                $avatar = $cand;
             }
         }
 
@@ -353,8 +421,10 @@ final class ActividadComunidadModel
         $isoUtc = $rawFecha;
         $fechaLegible = $rawFecha;
         if ($rawFecha !== '') {
+            // Normalizar posibles 7 dígitos fraccionarios de DATETIME2(7) para compatibilidad total con PHP 8.3
+            $fechaNormalizada = preg_replace('/(\.\d{6})\d+/', '$1', $rawFecha) ?? $rawFecha;
             try {
-                $dtUtc = new \DateTimeImmutable($rawFecha, new \DateTimeZone('UTC'));
+                $dtUtc = new \DateTimeImmutable($fechaNormalizada, new \DateTimeZone('UTC'));
                 $isoUtc = $dtUtc->format('Y-m-d\TH:i:s\Z');
                 $tzLocal = new \DateTimeZone(date_default_timezone_get() ?: 'America/Monterrey');
                 $fechaLegible = $dtUtc->setTimezone($tzLocal)->format('d/m/Y H:i');

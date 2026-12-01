@@ -330,6 +330,19 @@ export async function request(endpoint, options = {}) {
     }
   }
 
+  // Reintento único automático en GET ante 502/503/504 (timeout del proxy Vercel durante cold start de Render Free)
+  if (
+    method === 'GET' &&
+    [502, 503, 504].includes(response.status) &&
+    !options._retriedGateway &&
+    !(options.signal && options.signal.aborted)
+  ) {
+    await new Promise((resolve) => window.setTimeout(resolve, 1500));
+    if (!(options.signal && options.signal.aborted)) {
+      return request(endpoint, { ...options, _retriedGateway: true });
+    }
+  }
+
   let payload = null;
   try {
     const rawText = await response.text();
@@ -337,7 +350,9 @@ export async function request(endpoint, options = {}) {
     if (!cleanedText) {
       payload = {
         ok: false,
-        error: `El servidor devolvió una respuesta vacía (HTTP ${response.status}).`
+        error: [502, 503, 504].includes(response.status)
+          ? 'El servidor en la nube está despertando (inicio en frío). Intenta nuevamente en unos segundos.'
+          : `El servidor devolvió una respuesta vacía (HTTP ${response.status}).`
       };
     } else {
       try {
@@ -355,7 +370,9 @@ export async function request(endpoint, options = {}) {
   } catch (_parseErr) {
     payload = {
       ok: false,
-      error: `Respuesta inválida del servidor (HTTP ${response.status}).`
+      error: [502, 503, 504].includes(response.status)
+        ? 'El servidor en la nube está despertando (inicio en frío). Intenta nuevamente en unos segundos.'
+        : `Respuesta inválida del servidor (HTTP ${response.status}).`
     };
   }
 
@@ -411,10 +428,18 @@ export async function request(endpoint, options = {}) {
           ['login', 'legal', '404'].includes(initialView) ||
           ['login.html', 'login', 'legal.html', 'legal', '404.html'].includes(currentSegLower);
         if (!isPublicPage && !isAuthEndpoint) {
-          const nextPage =
+          let nextPage =
             currentSegLower === 'login.html' || currentSegLower === 'login' || !currentSeg
               ? 'index.html'
               : currentSeg;
+          if (window.location.search) {
+            const safeParams = new URLSearchParams(window.location.search);
+            ['token', 'magic_token', 'magicToken', 'codigo', 'vista', 'accion'].forEach((k) => safeParams.delete(k));
+            const qs = safeParams.toString();
+            if (qs) {
+              nextPage = `${nextPage}?${qs}`;
+            }
+          }
           window.location.replace(`login.html?next=${encodeURIComponent(nextPage)}`);
         }
       }
@@ -459,13 +484,22 @@ export async function syncSession(options = {}) {
   return res;
 }
 
-export function obtenerFeedComunidad(limit = 20, offset = 0) {
+export function obtenerFeedComunidad(limit = 20, offset = 0, options = {}) {
   const safeLimit = Math.max(1, Math.min(50, Number(limit || 20)));
   const safeOffset = Math.max(0, Number(offset || 0));
   return request('social.php', {
     method: 'GET',
     params: { limit: safeLimit, offset: safeOffset },
-    silentColdStart: true
+    silentColdStart: Boolean(options && options.silentColdStart)
+  });
+}
+
+export function obtenerMisPublicacionesSociales(limit = 20, options = {}) {
+  const safeLimit = Math.max(1, Math.min(50, Number(limit || 20)));
+  return request('social.php', {
+    method: 'GET',
+    params: { accion: 'mis_eventos', limit: safeLimit },
+    silentColdStart: Boolean(options && options.silentColdStart)
   });
 }
 
@@ -820,6 +854,7 @@ export const ApiClient = {
 
   social: {
     obtenerFeedComunidad,
+    obtenerMisPublicacionesSociales,
     publicarActividadSocial,
     eliminarActividadSocial
   },

@@ -11,6 +11,7 @@ use App\Middleware\CsrfMiddleware;
 use App\Middleware\RateLimitMiddleware;
 use App\Models\ActividadComunidadModel;
 use App\Models\UsuarioModel;
+use InvalidArgumentException;
 
 final class SocialController
 {
@@ -49,6 +50,20 @@ final class SocialController
         $limit  = max(1, min(50, $limit));
         $offset = max(0, $offset);
 
+        // Degradación elegante si la tabla aún no se migra en Azure SQL
+        if (!ActividadComunidadModel::tableExists()) {
+            self::json(200, [
+                'ok'                => true,
+                'disponible'        => false,
+                'eventos'           => [],
+                'total'             => 0,
+                'limit'             => $limit,
+                'offset'            => $offset,
+                'hay_mas'           => false,
+                'usuario_id_actual' => $sessionUser['id'],
+            ]);
+        }
+
         if ($accion === 'mis_eventos') {
             $propios = ActividadComunidadModel::obtenerPorUsuario($sessionUser['id'], $limit);
             foreach ($propios as &$ev) {
@@ -58,6 +73,7 @@ final class SocialController
 
             self::json(200, [
                 'ok'                => true,
+                'disponible'        => true,
                 'eventos'           => $propios,
                 'total'             => count($propios),
                 'limit'             => $limit,
@@ -77,6 +93,7 @@ final class SocialController
 
         self::json(200, [
             'ok'                => true,
+            'disponible'        => true,
             'eventos'           => $eventos,
             'total'             => $total,
             'limit'             => $limit,
@@ -93,7 +110,25 @@ final class SocialController
     {
         $sessionUser = AuthMiddleware::requireAuth();
         CsrfMiddleware::validateOrFail($body);
-        RateLimitMiddleware::check('social_write', 20, 60, (string)$sessionUser['id']);
+
+        // Validar existencia y estado activo de la cuenta directamente en base de datos
+        $usuarioDb = UsuarioModel::findById($sessionUser['id']);
+        if ($usuarioDb === null) {
+            self::json(401, ['ok' => false, 'requiere_login' => true, 'error' => 'Tu sesión ya no es válida. Inicia sesión nuevamente.']);
+        }
+        if (!(bool)($usuarioDb['activo'] ?? true)) {
+            self::json(403, ['ok' => false, 'error' => 'Tu cuenta no está activa para publicar en la comunidad.']);
+        }
+
+        $maxWritesPerMin = !empty($usuarioDb['email_verificado']) ? 20 : 5;
+        RateLimitMiddleware::check('social_write', $maxWritesPerMin, 60, (string)$sessionUser['id']);
+
+        if (!ActividadComunidadModel::tableExists()) {
+            self::json(503, [
+                'ok'    => false,
+                'error' => 'El muro de la comunidad aún está inicializándose en la base de datos. Intenta más tarde.',
+            ]);
+        }
 
         $tipoEvento = strtolower(trim((string)($body['tipo_evento'] ?? '')));
         if (!in_array($tipoEvento, ActividadComunidadModel::TIPOS_VALIDOS, true)) {
@@ -103,9 +138,9 @@ final class SocialController
             ]);
         }
 
-        $tituloSinTags = strip_tags((string)($body['titulo'] ?? ''));
-        $tituloLimpio  = preg_replace('/\s+/u', ' ', trim($tituloSinTags)) ?? trim($tituloSinTags);
-        $tituloLen     = mb_strlen($tituloLimpio, 'UTF-8');
+        // Sanitizar ANTES de validar longitudes para que caracteres de control no pasen como texto válido
+        $tituloLimpio = ActividadComunidadModel::sanitizarTexto((string)($body['titulo'] ?? ''), 0);
+        $tituloLen    = mb_strlen($tituloLimpio, 'UTF-8');
         if ($tituloLen < 3 || $tituloLen > ActividadComunidadModel::MAX_TITULO_LEN) {
             self::json(422, [
                 'ok'    => false,
@@ -116,9 +151,8 @@ final class SocialController
             ]);
         }
 
-        $mensajeSinTags = strip_tags((string)($body['mensaje'] ?? ''));
-        $mensajeLimpio  = preg_replace('/\s+/u', ' ', trim($mensajeSinTags)) ?? trim($mensajeSinTags);
-        $mensajeLen     = mb_strlen($mensajeLimpio, 'UTF-8');
+        $mensajeLimpio = ActividadComunidadModel::sanitizarTexto((string)($body['mensaje'] ?? ''), 0);
+        $mensajeLen    = mb_strlen($mensajeLimpio, 'UTF-8');
         if ($mensajeLen < 3 || $mensajeLen > ActividadComunidadModel::MAX_MENSAJE_LEN) {
             self::json(422, [
                 'ok'    => false,
@@ -141,34 +175,31 @@ final class SocialController
             }
         }
 
-        // Respetar preferencia de privacidad del usuario (usuarios.compartir_actividad_publica)
-        $permitePublico = UsuarioModel::comparteActividadPublica($sessionUser['id']);
+        // Techo estricto de privacidad en servidor: respeta siempre `usuarios.compartir_actividad_publica`
+        $permitePublico = (bool)($usuarioDb['compartir_actividad_publica'] ?? $usuarioDb['preferencias']['compartir_actividad_publica'] ?? true);
         $visibilidadSolicitada = strtolower(trim((string)($body['visibilidad'] ?? '')));
+        $visibilidadFinal = ($visibilidadSolicitada === 'privado' || !$permitePublico) ? 'privado' : 'publico';
 
-        if ($visibilidadSolicitada === 'privado') {
-            $visibilidadFinal = 'privado';
-        } elseif ($visibilidadSolicitada === 'publico') {
-            $consentimientoExplicito = !empty($body['consentimiento_explicito']);
-            $visibilidadFinal = ($permitePublico || $consentimientoExplicito) ? 'publico' : 'privado';
-        } else {
-            $visibilidadFinal = $permitePublico ? 'publico' : 'privado';
+        try {
+            $evento = ActividadComunidadModel::crearEvento(
+                $sessionUser['id'],
+                $tipoEvento,
+                $tituloLimpio,
+                $mensajeLimpio,
+                $metadatos,
+                $visibilidadFinal
+            );
+        } catch (InvalidArgumentException $e) {
+            self::json(422, ['ok' => false, 'error' => $e->getMessage()]);
         }
 
-        $evento = ActividadComunidadModel::crearEvento(
-            $sessionUser['id'],
-            $tipoEvento,
-            $tituloLimpio,
-            $mensajeLimpio,
-            $metadatos,
-            $visibilidadFinal
-        );
         $evento['es_propio'] = true;
 
-        $notaPrivacidad = ($visibilidadSolicitada === 'publico' && $visibilidadFinal === 'privado')
-            ? 'Actividad guardada como privada según tu configuración de privacidad en Ajustes.'
+        $notaPrivacidad = (!$permitePublico && $visibilidadSolicitada !== 'privado')
+            ? 'Publicación guardada en "Mis publicaciones" (privada) según tu ajuste de privacidad.'
             : ($visibilidadFinal === 'publico'
                 ? 'Publicación compartida en el muro de la comunidad.'
-                : 'Actividad registrada en tu historial privado.');
+                : 'Publicación guardada en tu historial privado.');
 
         self::json(201, [
             'ok'      => true,
@@ -186,13 +217,27 @@ final class SocialController
         CsrfMiddleware::validateOrFail($body);
         RateLimitMiddleware::check('social_delete', 20, 60, (string)$sessionUser['id']);
 
+        if (!ActividadComunidadModel::tableExists()) {
+            self::json(503, [
+                'ok'    => false,
+                'error' => 'El muro de la comunidad aún está inicializándose en la base de datos.',
+            ]);
+        }
+
         $idRaw = $_GET['id'] ?? $body['id'] ?? 0;
         $id = is_numeric($idRaw) ? (int)$idRaw : 0;
         if ($id <= 0) {
             self::json(400, ['ok' => false, 'error' => 'Identificador de publicación inválido.']);
         }
 
-        $eliminado = ActividadComunidadModel::eliminarEvento($id, $sessionUser['id']);
+        // Permitir moderación únicamente si el rol admin está confirmado en BD y cuenta activa
+        $esAdminVerificado = false;
+        if (($sessionUser['rol'] ?? 'usuario') === 'admin') {
+            $dbUser = UsuarioModel::findById($sessionUser['id']);
+            $esAdminVerificado = ($dbUser !== null && (bool)($dbUser['activo'] ?? false) && ($dbUser['rol'] ?? '') === 'admin');
+        }
+
+        $eliminado = ActividadComunidadModel::eliminarEvento($id, $sessionUser['id'], $esAdminVerificado);
         if (!$eliminado) {
             self::json(404, [
                 'ok'    => false,

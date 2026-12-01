@@ -484,8 +484,14 @@ function completeRoutineSession() {
   const min = Math.max(1, Math.round((routine.duracion_segundos || 180) / 60));
 
   const chkPublish = document.getElementById('chk-routine-publish-community');
+  const privacyNote = document.getElementById('routine-publish-privacy-note');
+  const permitePublico = Boolean(a11yState.compartir_actividad_publica);
   if (chkPublish) {
-    chkPublish.checked = Boolean(a11yState.compartir_actividad_publica);
+    chkPublish.checked = permitePublico;
+    chkPublish.disabled = !permitePublico;
+  }
+  if (privacyNote) {
+    privacyNote.classList.toggle('hidden', permitePublico);
   }
   const btnSaveEval = document.getElementById('btn-save-routine-eval');
   if (btnSaveEval) {
@@ -497,6 +503,10 @@ function completeRoutineSession() {
   if (celebrationBox) celebrationBox.classList.remove('hidden');
   if (summaryText) {
     summaryText.textContent = `Completaste "${routine.titulo}" (${min} min). Ajusta el nivel de esfuerzo y utilidad, guarda tu evaluación o comparte tu logro:`;
+  }
+  const celebrationHeading = document.getElementById('celebration-heading');
+  if (celebrationHeading) {
+    celebrationHeading.focus();
   }
   showToast('🔔 ¡Pausa activa completada! Evalúa tu sesión o comparte tu logro.', 'success');
 }
@@ -719,7 +729,7 @@ function bindRoutineEvents() {
       compartirLogro({
         titulo: `¡Completé "${routine ? routine.titulo : 'mi pausa activa'}"!`,
         texto: `Acabo de realizar una pausa activa ergonómica de ${min} min${modoTxt} en Pausas Activas Inteligentes.${rachaTxt}`,
-        url: '/rutinas.html'
+        url: '/rutinas'
       });
     });
   }

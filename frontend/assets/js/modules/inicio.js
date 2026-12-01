@@ -7,6 +7,7 @@ import {
   eliminarActividadSocial,
   getSessionUser,
   obtenerFeedComunidad,
+  obtenerMisPublicacionesSociales,
   publicarActividadSocial,
   setSessionUser
 } from './api-client.js';
@@ -17,6 +18,7 @@ import {
   exportHistoryRowsToCSV,
   formatSecondsMMSS,
   getSelectedParkFromStorage,
+  onA11yChange,
   playCompletionChime,
   prefersReducedMotion,
   showToast
@@ -34,13 +36,16 @@ const EVENT_TYPE_META = {
 
 let remoteHistory = [];
 const communityState = {
+  scope: 'publico',
   items: [],
   total: 0,
   limit: COMMUNITY_PAGE_SIZE,
   offset: 0,
   hayMas: false,
+  disponible: true,
   isLoading: false,
-  error: null
+  error: null,
+  requestSeq: 0
 };
 
 function renderStatsBar(stats) {
@@ -123,6 +128,34 @@ function renderUserHistory(historyList = []) {
     .join('');
 }
 
+function syncCommunityComposerPrivacyHint() {
+  const hint = document.getElementById('social-post-privacy-hint');
+  const submitBtn = document.getElementById('btn-submit-social-post');
+  const isPublic = Boolean(a11yState.compartir_actividad_publica);
+
+  if (hint) {
+    hint.innerHTML = isPublic
+      ? 'Visibilidad: <strong>Público</strong> en el muro comunitario. Puedes cambiarlo en <a href="ajustes.html">Ajustes</a>.'
+      : 'Modo privado activo en <a href="ajustes.html">Ajustes</a>: tu publicación se guardará solo en <strong>Mis publicaciones</strong>.';
+  }
+  if (submitBtn) {
+    submitBtn.textContent = isPublic ? 'Publicar en muro' : 'Guardar en privado';
+  }
+}
+
+function syncCommunityScopeTabs() {
+  const feedContainer = document.getElementById('community-feed-list');
+  document.querySelectorAll('[data-community-scope]').forEach((btn) => {
+    const scope = btn.getAttribute('data-community-scope') || 'publico';
+    const isActive = scope === communityState.scope;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+    if (isActive && feedContainer && btn.id) {
+      feedContainer.setAttribute('aria-labelledby', btn.id);
+    }
+  });
+}
+
 function renderCommunityFeed() {
   const container = document.getElementById('community-feed-list');
   const pagination = document.getElementById('community-feed-pagination');
@@ -131,6 +164,7 @@ function renderCommunityFeed() {
   const pageIndicator = document.getElementById('community-page-indicator');
 
   if (!container) return;
+  syncCommunityScopeTabs();
 
   if (communityState.isLoading) {
     container.innerHTML = `
@@ -157,11 +191,31 @@ function renderCommunityFeed() {
     return;
   }
 
-  if (!Array.isArray(communityState.items) || communityState.items.length === 0) {
+  if (!communityState.disponible) {
     container.innerHTML = `
       <div class="community-state-box">
-        <strong>Aún no hay actividad pública en el muro</strong>
-        <p class="stat-label">Completa una pausa activa o pulsa «Publicar» para compartir tu primer logro con la comunidad.</p>
+        <strong>Muro de la comunidad en preparación</strong>
+        <p class="stat-label">La sección social se activará automáticamente en cuanto se complete la actualización de la base de datos.</p>
+      </div>
+    `;
+    if (pagination) pagination.classList.add('hidden');
+    return;
+  }
+
+  if (!Array.isArray(communityState.items) || communityState.items.length === 0) {
+    const emptyTitle =
+      communityState.scope === 'mis_eventos'
+        ? 'Todavía no tienes publicaciones registradas'
+        : 'Aún no hay actividad pública en el muro';
+    const emptyDesc =
+      communityState.scope === 'mis_eventos'
+        ? 'Completa una pausa activa o pulsa «Publicar» para registrar tu primer logro.'
+        : 'Completa una pausa activa o pulsa «Publicar» para compartir tu primer logro con la comunidad.';
+
+    container.innerHTML = `
+      <div class="community-state-box">
+        <strong>${emptyTitle}</strong>
+        <p class="stat-label">${emptyDesc}</p>
       </div>
     `;
     if (pagination) pagination.classList.add('hidden');
@@ -175,6 +229,7 @@ function renderCommunityFeed() {
     .map((ev) => {
       const meta = EVENT_TYPE_META[ev.tipo_evento] || EVENT_TYPE_META.rutina_completada;
       const isOwn = Boolean(ev.es_propio) || (currentUserId > 0 && Number(ev.usuario_id) === currentUserId);
+      const isPrivate = ev.visibilidad === 'privado';
       const avatar = escapeHtml(ev.usuario_avatar || meta.icon);
       const author = escapeHtml(ev.usuario_nombre || 'Miembro de la Comunidad');
       const fecha = escapeHtml(ev.fecha_legible || '');
@@ -192,7 +247,10 @@ function renderCommunityFeed() {
                 <p class="community-event-meta">${fecha}</p>
               </div>
             </div>
-            <span class="badge ${meta.badgeClass}">${meta.icon} ${meta.label}</span>
+            <div class="community-event-badges">
+              <span class="badge ${meta.badgeClass}"><span aria-hidden="true">${meta.icon}</span> ${meta.label}</span>
+              ${isPrivate ? '<span class="badge badge-info">Privado</span>' : ''}
+            </div>
           </div>
           <p class="community-event-title">${titulo}</p>
           <p class="community-event-message">${mensaje}</p>
@@ -224,7 +282,8 @@ function renderCommunityFeed() {
     .join('');
 
   if (pagination) {
-    const showPagination = communityState.total > communityState.limit || communityState.offset > 0;
+    const isPublicScope = communityState.scope === 'publico';
+    const showPagination = isPublicScope && (communityState.total > communityState.limit || communityState.offset > 0);
     pagination.classList.toggle('hidden', !showPagination);
     if (showPagination) {
       const currentPage = Math.floor(communityState.offset / communityState.limit) + 1;
@@ -238,22 +297,42 @@ function renderCommunityFeed() {
   }
 }
 
-async function loadCommunityFeed(offset = communityState.offset) {
+async function loadCommunityFeed(offset = communityState.offset, { announce = false, silentColdStart = false } = {}) {
+  const seq = ++communityState.requestSeq;
   communityState.isLoading = true;
   communityState.error = null;
-  communityState.offset = Math.max(0, Number(offset || 0));
+  communityState.offset = communityState.scope === 'publico' ? Math.max(0, Number(offset || 0)) : 0;
   renderCommunityFeed();
 
   try {
-    const res = await obtenerFeedComunidad(communityState.limit, communityState.offset);
+    const res =
+      communityState.scope === 'mis_eventos'
+        ? await obtenerMisPublicacionesSociales(20, { silentColdStart })
+        : await obtenerFeedComunidad(communityState.limit, communityState.offset, { silentColdStart });
+
+    if (seq !== communityState.requestSeq) return;
+
+    communityState.disponible = res && res.disponible !== false;
     communityState.items = Array.isArray(res && res.eventos) ? res.eventos : [];
     communityState.total = Number((res && res.total) ?? communityState.items.length);
     communityState.hayMas = Boolean(res && res.hay_mas);
     communityState.isLoading = false;
     communityState.error = null;
+
+    if (announce) {
+      announceToScreenReader(
+        communityState.items.length === 0
+          ? 'No hay publicaciones para mostrar en esta vista.'
+          : `Mostrando ${communityState.items.length} publicaciones.`
+      );
+    }
   } catch (err) {
+    if (seq !== communityState.requestSeq) return;
     communityState.isLoading = false;
     communityState.error = (err && err.message) || 'Error de conexión al consultar el muro social.';
+    if (announce) {
+      announceToScreenReader('No se pudo cargar la actividad de la comunidad.');
+    }
   }
 
   renderCommunityFeed();
@@ -264,49 +343,81 @@ function bindCommunityWallEvents() {
   const btnCancelComposer = document.getElementById('btn-cancel-social-composer');
   const btnRefresh = document.getElementById('btn-refresh-community-feed');
   const formPost = document.getElementById('form-community-post');
+  const titleInput = document.getElementById('social-post-title');
   const msgInput = document.getElementById('social-post-message');
   const charCount = document.getElementById('social-post-char-count');
   const btnPrev = document.getElementById('btn-community-prev');
   const btnNext = document.getElementById('btn-community-next');
   const feedContainer = document.getElementById('community-feed-list');
 
-  const toggleComposer = (open) => {
+  syncCommunityComposerPrivacyHint();
+  onA11yChange(syncCommunityComposerPrivacyHint);
+
+  const toggleComposer = (open, restoreFocus = false) => {
     if (!formPost) return;
     const willShow = typeof open === 'boolean' ? open : formPost.classList.contains('hidden');
     formPost.classList.toggle('hidden', !willShow);
     if (btnToggleComposer) btnToggleComposer.setAttribute('aria-expanded', String(willShow));
     if (willShow) {
-      const titleInput = document.getElementById('social-post-title');
+      syncCommunityComposerPrivacyHint();
       if (titleInput) titleInput.focus();
+    } else if (restoreFocus && btnToggleComposer) {
+      btnToggleComposer.focus();
     }
   };
 
+  document.querySelectorAll('[data-community-scope]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      const nextScope = tabBtn.getAttribute('data-community-scope') === 'mis_eventos' ? 'mis_eventos' : 'publico';
+      if (communityState.scope === nextScope && !communityState.error) return;
+      communityState.scope = nextScope;
+      communityState.offset = 0;
+      loadCommunityFeed(0, { announce: true, silentColdStart: false });
+    });
+  });
+
   if (btnToggleComposer) {
-    btnToggleComposer.addEventListener('click', () => toggleComposer());
+    btnToggleComposer.addEventListener('click', () => toggleComposer(undefined, true));
   }
   if (btnCancelComposer) {
-    btnCancelComposer.addEventListener('click', () => toggleComposer(false));
+    btnCancelComposer.addEventListener('click', () => toggleComposer(false, true));
   }
   if (btnRefresh) {
-    btnRefresh.addEventListener('click', () => loadCommunityFeed(communityState.offset));
+    btnRefresh.addEventListener('click', () => loadCommunityFeed(communityState.offset, { announce: true }));
   }
 
   if (msgInput && charCount) {
     msgInput.addEventListener('input', () => {
       charCount.textContent = `${msgInput.value.length} / 280`;
+      msgInput.removeAttribute('aria-invalid');
     });
+  }
+  if (titleInput) {
+    titleInput.addEventListener('input', () => titleInput.removeAttribute('aria-invalid'));
   }
 
   if (formPost) {
     formPost.addEventListener('submit', async (e) => {
       e.preventDefault();
       const tipo = (document.getElementById('social-post-type')?.value || 'logro_desbloqueado').trim();
-      const titulo = (document.getElementById('social-post-title')?.value || '').trim();
+      const titulo = (titleInput?.value || '').trim();
       const mensaje = (msgInput?.value || '').trim();
       const submitBtn = document.getElementById('btn-submit-social-post');
 
-      if (titulo.length < 3 || mensaje.length < 3) {
-        showToast('Escribe un título y un mensaje de al menos 3 caracteres.', 'error');
+      if (titulo.length < 3) {
+        if (titleInput) {
+          titleInput.setAttribute('aria-invalid', 'true');
+          titleInput.focus();
+        }
+        showToast('Escribe un título de al menos 3 caracteres.', 'error');
+        return;
+      }
+      if (mensaje.length < 3) {
+        if (msgInput) {
+          msgInput.setAttribute('aria-invalid', 'true');
+          msgInput.focus();
+        }
+        showToast('Escribe un mensaje de al menos 3 caracteres.', 'error');
         return;
       }
 
@@ -319,9 +430,14 @@ function bindCommunityWallEvents() {
         });
         formPost.reset();
         if (charCount) charCount.textContent = '0 / 280';
-        toggleComposer(false);
+        toggleComposer(false, true);
         showToast((res && res.mensaje) || 'Publicación guardada correctamente.', 'success');
-        await loadCommunityFeed(0);
+
+        // Si se guardó como privada por configuración de Ajustes, mostrar inmediatamente "Mis publicaciones"
+        if (res && res.evento && res.evento.visibilidad === 'privado') {
+          communityState.scope = 'mis_eventos';
+        }
+        await loadCommunityFeed(0, { announce: true });
       } catch (err) {
         showToast((err && err.message) || 'No se pudo publicar en el muro de la comunidad.', 'error');
       } finally {
@@ -333,20 +449,21 @@ function bindCommunityWallEvents() {
   if (btnPrev) {
     btnPrev.addEventListener('click', () => {
       const nextOffset = Math.max(0, communityState.offset - communityState.limit);
-      loadCommunityFeed(nextOffset);
+      loadCommunityFeed(nextOffset, { announce: true });
     });
   }
   if (btnNext) {
     btnNext.addEventListener('click', () => {
       if (!communityState.hayMas) return;
-      loadCommunityFeed(communityState.offset + communityState.limit);
+      loadCommunityFeed(communityState.offset + communityState.limit, { announce: true });
     });
   }
 
   if (feedContainer) {
     feedContainer.addEventListener('click', async (e) => {
       if (e.target.closest('[data-action="retry-community-feed"]')) {
-        loadCommunityFeed(communityState.offset);
+        await loadCommunityFeed(communityState.offset, { announce: true });
+        if (btnRefresh) btnRefresh.focus();
         return;
       }
 
@@ -357,8 +474,8 @@ function bindCommunityWallEvents() {
         if (item) {
           compartirLogro({
             titulo: `${item.titulo} — Pausas Activas Inteligentes`,
-            texto: `${item.usuario_nombre}: ${item.mensaje}`,
-            url: '/index.html'
+            texto: item.mensaje,
+            url: '/'
           });
         }
         return;
@@ -368,16 +485,20 @@ function bindCommunityWallEvents() {
       if (deleteBtn) {
         const eventId = Number(deleteBtn.getAttribute('data-delete-social-id'));
         if (!eventId) return;
+        const confirmed = window.confirm('¿Eliminar esta publicación del muro? Esta acción no se puede deshacer.');
+        if (!confirmed) return;
+
         deleteBtn.disabled = true;
         try {
           await eliminarActividadSocial(eventId);
           showToast('Publicación eliminada del muro de la comunidad.', 'info');
           announceToScreenReader('Publicación eliminada del muro.');
           const nextOffset =
-            communityState.items.length <= 1 && communityState.offset > 0
+            communityState.scope === 'publico' && communityState.items.length <= 1 && communityState.offset > 0
               ? Math.max(0, communityState.offset - communityState.limit)
               : communityState.offset;
           await loadCommunityFeed(nextOffset);
+          if (btnRefresh) btnRefresh.focus();
         } catch (err) {
           deleteBtn.disabled = false;
           showToast((err && err.message) || 'No se pudo eliminar la publicación.', 'error');
@@ -413,11 +534,12 @@ async function refreshTelemetryDashboard() {
   }
 }
 
-async function recordQuickPause(durationSec) {
+async function recordQuickPause(durationSec, routineTitle = 'Pausa Activa Rápida') {
   const park = getSelectedParkFromStorage();
   try {
     await ApiClient.rutinas.registrarPausa({
       rutina_id: 1,
+      rutina_titulo: routineTitle,
       duracion_segundos: Number(durationSec || 60),
       modo_sentado: Boolean(a11yState.modo_sentado),
       actividad: a11yState.ubicacion_defecto || 'computadora',
@@ -427,7 +549,7 @@ async function recordQuickPause(durationSec) {
       parque_nombre: park ? park.nombre : null,
       parque_osm_id: park ? park.osm_id : null
     });
-    await Promise.all([refreshTelemetryDashboard(), loadCommunityFeed(0)]);
+    await Promise.all([refreshTelemetryDashboard(), loadCommunityFeed(0, { silentColdStart: true })]);
   } catch (_err) {
     // Mantener experiencia fluida si falla telemetría temporalmente
   }
@@ -705,7 +827,8 @@ function initInteractiveSaaSWidgets() {
     s.heroRemaining = 0;
     renderHero();
     playCompletionChime();
-    recordQuickPause(HERO_TOTAL_SEC);
+    const flow = HERO_FLOWS[s.heroMode] || HERO_FLOWS.neck;
+    recordQuickPause(HERO_TOTAL_SEC, `Pausa de 2 min: ${flow.label}`);
     showToast('¡Pausa activa de 2 minutos completada! Tu progreso fue actualizado.', 'success');
     announceToScreenReader('Pausa activa de 2 minutos completada.');
   }
@@ -939,7 +1062,8 @@ function initInteractiveSaaSWidgets() {
         s.previewRemaining = 0;
         renderPreview60();
         playCompletionChime(chkPreview60Chime ? chkPreview60Chime.checked : a11yState.alertas_sonoras);
-        recordQuickPause(60);
+        const flow = PREVIEW_60S_FLOWS[s.previewTopic] || PREVIEW_60S_FLOWS.neck;
+        recordQuickPause(60, `Pausa de 60s: ${flow.label}`);
         showToast('¡Pausa de 60 segundos completada! ¿Te sientes más ligero?', 'success');
         return;
       }
@@ -982,7 +1106,7 @@ function initInteractiveSaaSWidgets() {
         compartirLogro({
           titulo: `¡Completé mi pausa de 60 segundos (${flow.label})!`,
           texto: 'Recargué mi postura y enfoque con una pausa activa guiada en Pausas Activas Inteligentes.',
-          url: '/index.html'
+          url: '/'
         });
       });
     }
@@ -1009,7 +1133,7 @@ async function bootInicioPage() {
     btnExportCsvHome.addEventListener('click', () => exportHistoryRowsToCSV(remoteHistory));
   }
 
-  await Promise.all([refreshTelemetryDashboard(), loadCommunityFeed(0)]);
+  await Promise.all([refreshTelemetryDashboard(), loadCommunityFeed(0, { silentColdStart: true })]);
 }
 
 if (document.readyState === 'loading') {

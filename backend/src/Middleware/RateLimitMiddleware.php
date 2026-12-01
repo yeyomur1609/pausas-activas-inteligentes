@@ -149,8 +149,12 @@ final class RateLimitMiddleware
                 @$pdo->rollBack();
             }
             error_log('[RateLimit Warning] ' . $e->getMessage());
-            // Respaldo atómico en disco para acciones críticas (auth/chatbot) evitando fail-open
-            if (str_starts_with($accionLimpia, 'auth_') || str_starts_with($accionLimpia, 'chatbot_')) {
+            // Respaldo atómico en disco para acciones críticas (auth/chatbot/social) evitando fail-open
+            if (
+                str_starts_with($accionLimpia, 'auth_')
+                || str_starts_with($accionLimpia, 'chatbot_')
+                || str_starts_with($accionLimpia, 'social_')
+            ) {
                 self::checkFileFallback($claveHash, $maxIntentos, $ventanaSegundos);
             }
         }

@@ -284,6 +284,7 @@ $frontendPaths = @(
   '/public/icon-192.png',
   '/public/icon-512.png',
   '/public/og-cover.png',
+  '/og-cover.png',
   '/assets/css/variables.css',
   '/assets/css/app.css',
   '/assets/css/accessibility.css',

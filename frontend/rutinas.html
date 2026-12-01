@@ -14,6 +14,9 @@
   <meta property="og:description" content="Generador inteligente de pausas activas en 3 pasos, reproductor guiado y adaptaciones para silla de ruedas.">
   <meta property="og:url" content="https://pausas-activas-inteligentes.vercel.app/rutinas">
   <meta property="og:image" content="https://pausas-activas-inteligentes.vercel.app/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Rutinas guiadas e inclusivas de Pausas Activas Inteligentes">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Rutinas Guiadas e Inclusivas | Pausas Activas Inteligentes">
@@ -151,10 +154,10 @@
         </div>
       </div>
 
-      <div id="routine-celebration-box" class="card card-elevated celebration-box hidden" aria-live="polite">
+      <div id="routine-celebration-box" class="card card-elevated celebration-box hidden">
         <span class="badge badge-success">¡Pausa Activa Completada! 🔔</span>
-        <h2 class="hero-title">¡Excelente trabajo cuidando tu salud postural!</h2>
-        <p id="celebration-summary-text" class="hero-description">
+        <h2 id="celebration-heading" class="hero-title" tabindex="-1">¡Excelente trabajo cuidando tu salud postural!</h2>
+        <p id="celebration-summary-text" class="hero-description" aria-live="polite">
           Evalúa tu sesión para ajustar tus estadísticas y recomendaciones futuras:
         </p>
 
@@ -182,6 +185,9 @@
           </label>
           <input type="checkbox" id="chk-routine-publish-community" checked>
         </div>
+        <p id="routine-publish-privacy-note" class="stat-label hidden">
+          Tu cuenta tiene desactivada la publicación pública en <a href="ajustes.html">Ajustes</a>.
+        </p>
 
         <div class="player-controls">
           <button type="button" id="btn-save-routine-eval" class="btn btn-primary">Guardar Evaluación en mi Historial</button>

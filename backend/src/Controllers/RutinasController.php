@@ -86,11 +86,11 @@ final class RutinasController
 
             $eventoSocial = null;
             $permitePublico = UsuarioModel::comparteActividadPublica($sessionUser['id']);
-            $solicitaPublicar = array_key_exists('publicar_comunidad', $body)
-                ? (bool)$body['publicar_comunidad']
-                : $permitePublico;
+            $clienteQuierePublicar = !array_key_exists('publicar_comunidad', $body)
+                || filter_var($body['publicar_comunidad'], FILTER_VALIDATE_BOOL);
+            $solicitaPublicar = $permitePublico && $clienteQuierePublicar;
 
-            if ($solicitaPublicar) {
+            if ($solicitaPublicar && ActividadComunidadModel::tableExists()) {
                 try {
                     $rutinaId = !empty($body['rutina_id']) ? (int)$body['rutina_id'] : 0;
                     $rutinaInfo = $rutinaId > 0 ? RutinaModel::obtenerPorId($rutinaId) : null;
@@ -100,8 +100,9 @@ final class RutinasController
                     );
                     $minutos = (int)($resultado['tiempo_minutos'] ?? 3);
                     $rachaActual = (int)($resultado['racha_actual'] ?? 1);
+                    $rachaIncrementada = !empty($resultado['racha_incrementada']);
                     $sentado = !empty($body['completada_sentado']);
-                    $esHitoRacha = in_array($rachaActual, [3, 7, 14, 30], true);
+                    $esHitoRacha = $rachaIncrementada && in_array($rachaActual, [3, 7, 14, 30], true);
 
                     $tipoEvento = $esHitoRacha ? 'racha_activa' : 'rutina_completada';
                     $tituloEvento = $esHitoRacha

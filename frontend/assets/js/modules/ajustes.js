@@ -219,8 +219,11 @@ function bindSettingsEvents() {
 
   const formA11y = document.getElementById('form-settings-a11y');
   if (formA11y) {
-    formA11y.addEventListener('submit', (e) => {
+    formA11y.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const prevState = { ...a11yState };
+      const submitBtn = formA11y.querySelector('button[type="submit"]');
+
       a11yState.tema_claro = document.getElementById('pref-tema-claro').checked;
       a11yState.alto_contraste = document.getElementById('pref-alto-contraste').checked;
       a11yState.fuente_legible = document.getElementById('pref-fuente-legible').checked;
@@ -240,9 +243,32 @@ function bindSettingsEvents() {
       a11yState.objetivo_defecto = document.getElementById('pref-objetivo-defecto').value;
 
       applyA11yToDOM();
-      saveA11yPreferences();
       scheduleErgonomicReminderTimer();
-      showToast('Preferencias de accesibilidad y rutina guardadas.', 'success');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Guardando preferencias…';
+      }
+
+      try {
+        await saveA11yPreferences({ throwOnError: true });
+        showToast('Preferencias de accesibilidad, privacidad y rutina guardadas.', 'success');
+      } catch (err) {
+        Object.assign(a11yState, prevState);
+        persistLocalA11yPreferences();
+        applyA11yToDOM();
+        syncSettingsFormFields();
+        scheduleErgonomicReminderTimer();
+        showToast(
+          (err && err.message) || 'No se pudieron sincronizar tus preferencias con el servidor. Intenta de nuevo.',
+          'error'
+        );
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Guardar Preferencias';
+        }
+      }
     });
   }
 

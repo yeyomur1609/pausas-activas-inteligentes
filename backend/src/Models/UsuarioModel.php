@@ -46,18 +46,19 @@ final class UsuarioModel
 
     private static ?bool $hasCompartirColumnCache = null;
 
-    private static function hasCompartirActividadColumn(PDO $pdo): bool
+    public static function hasCompartirActividadColumn(?PDO $pdo = null): bool
     {
         if (self::$hasCompartirColumnCache !== null) {
             return self::$hasCompartirColumnCache;
         }
 
         try {
+            $conn = $pdo ?? Database::getConnection();
             if (self::isSqlSrv()) {
-                $val = $pdo->query("SELECT COL_LENGTH(N'dbo.usuarios', N'compartir_actividad_publica')")->fetchColumn();
+                $val = $conn->query("SELECT COL_LENGTH(N'dbo.usuarios', N'compartir_actividad_publica')")->fetchColumn();
                 self::$hasCompartirColumnCache = ($val !== false && $val !== null);
             } else {
-                $stmt = $pdo->query("SHOW COLUMNS FROM usuarios LIKE 'compartir_actividad_publica'");
+                $stmt = $conn->query("SHOW COLUMNS FROM usuarios LIKE 'compartir_actividad_publica'");
                 self::$hasCompartirColumnCache = ($stmt !== false && $stmt->fetch(PDO::FETCH_ASSOC) !== false);
             }
         } catch (\Throwable $e) {
@@ -787,12 +788,13 @@ final class UsuarioModel
         $stmt->execute([':id' => $usuarioId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
-            return ['racha_actual' => 1, 'mejor_racha' => 1];
+            return ['racha_actual' => 1, 'mejor_racha' => 1, 'racha_incrementada' => true];
         }
 
-        $rachaActual = (int)$row['racha_actual'];
-        $mejorRacha  = (int)$row['mejor_racha'];
-        $diasDif     = $row['ultima_pausa_fecha'] !== null ? (int)$row['dias_diferencia'] : null;
+        $rachaAnterior = (int)$row['racha_actual'];
+        $rachaActual   = $rachaAnterior;
+        $mejorRacha    = (int)$row['mejor_racha'];
+        $diasDif       = $row['ultima_pausa_fecha'] !== null ? (int)$row['dias_diferencia'] : null;
 
         if ($diasDif === null || $diasDif > 1 || $diasDif < 0) {
             $rachaActual = 1;
@@ -805,6 +807,8 @@ final class UsuarioModel
         if ($rachaActual > $mejorRacha) {
             $mejorRacha = $rachaActual;
         }
+
+        $rachaIncrementada = ($rachaActual > $rachaAnterior);
 
         $upd = $pdo->prepare(
             "UPDATE usuarios
@@ -821,8 +825,9 @@ final class UsuarioModel
         ]);
 
         return [
-            'racha_actual' => $rachaActual,
-            'mejor_racha'  => $mejorRacha,
+            'racha_actual'       => $rachaActual,
+            'mejor_racha'        => $mejorRacha,
+            'racha_incrementada' => $rachaIncrementada,
         ];
     }
 

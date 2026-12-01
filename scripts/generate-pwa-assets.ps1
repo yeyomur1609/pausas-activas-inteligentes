@@ -107,10 +107,10 @@ function New-OgCoverPng([string]$outFile) {
   $textRectSub2 = New-Object System.Drawing.RectangleF(80, 382, 1040, 96)
 
   $g.DrawString('PAI', $fontLogo, $whiteBrush, 102, 148)
-  $g.DrawString('AI-POWERED WORKPLACE ERGONOMICS · SANTA CATARINA, N.L.', $fontTag, $eucBrush, $textRectTag)
+  $g.DrawString('ERGONOMÍA LABORAL CON IA · SANTA CATARINA, N.L.', $fontTag, $eucBrush, $textRectTag)
   $g.DrawString('Pausas Activas Inteligentes', $fontTitle, $inkBrush, $textRectTitle)
-  $g.DrawString('2-Minute Guided Breaks · Smart Posture Nudges · Eye-Strain Relief', $fontSub, $coralTextBrush, $textRectSub1)
-  $g.DrawString('Universal Accessibility WCAG 2.2 AA · Wheelchair Adapted · OSM Parks', $fontSub, $mutedBrush, $textRectSub2)
+  $g.DrawString('Pausas Guiadas de 2 Min · Descanso Visual 20-20-20 · Comunidad', $fontSub, $coralTextBrush, $textRectSub1)
+  $g.DrawString('Accesibilidad Universal WCAG 2.2 AA · Modo Sentado · Parques OSM', $fontSub, $mutedBrush, $textRectSub2)
 
   $ms = New-Object System.IO.MemoryStream
   $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)

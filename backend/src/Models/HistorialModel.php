@@ -79,12 +79,13 @@ final class HistorialModel
         $rachas = UsuarioModel::updateStreakAfterPause($usuarioId);
 
         return [
-            'id'             => $pausaId,
-            'racha_actual'   => $rachas['racha_actual'],
-            'mejor_racha'    => $rachas['mejor_racha'],
-            'tiempo_minutos' => $minutos,
-            'esfuerzo'       => $esfuerzo,
-            'calificacion'   => $calificacion,
+            'id'                 => $pausaId,
+            'racha_actual'       => $rachas['racha_actual'],
+            'mejor_racha'        => $rachas['mejor_racha'],
+            'racha_incrementada' => (bool)($rachas['racha_incrementada'] ?? false),
+            'tiempo_minutos'     => $minutos,
+            'esfuerzo'           => $esfuerzo,
+            'calificacion'       => $calificacion,
         ];
     }
 
@@ -190,6 +191,14 @@ final class HistorialModel
             ? "OFFSET 0 ROWS FETCH NEXT {$lim} ROWS ONLY"
             : 'LIMIT :lim';
 
+        if (UsuarioModel::hasCompartirActividadColumn($pdo)) {
+            $privacidadClause = 'AND u.compartir_actividad_publica = 1';
+        } elseif ($isSqlSrv) {
+            $privacidadClause = "AND (u.preferencias_json IS NULL OR ISJSON(u.preferencias_json) = 0 OR COALESCE(JSON_VALUE(u.preferencias_json, '$.compartir_actividad_publica'), 'true') <> 'false')";
+        } else {
+            $privacidadClause = "AND (u.preferencias_json IS NULL OR JSON_VALID(u.preferencias_json) = 0 OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(u.preferencias_json, '$.compartir_actividad_publica')), 'true') <> 'false')";
+        }
+
         $stmt = $pdo->prepare(
             "SELECT h.ubicacion_nombre AS ubicacion,
                     h.actividad_realizada AS actividad,
@@ -201,7 +210,9 @@ final class HistorialModel
                     COALESCE(u.nombre, 'Miembro de la Comunidad') AS usuario,
                     COALESCE(u.ocupacion, 'estudiante') AS ocupacion
              FROM historial_pausas h
-             LEFT JOIN usuarios u ON u.id = h.usuario_id
+             INNER JOIN usuarios u ON u.id = h.usuario_id
+             WHERE u.activo = 1
+               {$privacidadClause}
              ORDER BY h.id DESC
              {$tailClause}"
         );

@@ -33,6 +33,8 @@ const mapState = {
   activeBaseLayerKey: 'satellite',
   selectedPark: null,
   initialParkParam: '',
+  initialMapCenter: null,
+  hasSharedInitialTarget: false,
   selectedParkWalkMinutes: 12,
   userCoords: { lat: PAI_CONFIG.DEFAULT_COORDS.lat, lng: PAI_CONFIG.DEFAULT_COORDS.lng },
   hasLiveGeolocation: false,
@@ -596,13 +598,17 @@ function startRealtimeGeolocationWatch(centerOnNextFix = false) {
       mapState.userCoords = { lat, lng };
       updateUserLocationMarker(lat, lng, accuracy);
 
-      if ((firstFix || mapState.shouldCenterOnNextFix) && mapState.leafletMap) {
+      const shouldRecenter =
+        mapState.shouldCenterOnNextFix || (firstFix && !mapState.hasSharedInitialTarget);
+
+      if (shouldRecenter && mapState.leafletMap) {
+        mapState.hasSharedInitialTarget = false;
         setMapViewProgrammatically(lat, lng, 15);
         mapState.shouldCenterOnNextFix = false;
       }
 
       const moved = prevCoords ? calculateDistanceMeters(prevCoords.lat, prevCoords.lng, lat, lng) : 9999;
-      if (prevCoords === null || moved >= MIN_PAN_REQUERY_METERS || firstFix) {
+      if (!mapState.hasSharedInitialTarget && (prevCoords === null || moved >= MIN_PAN_REQUERY_METERS || firstFix)) {
         fetchNearbyParks(lat, lng, DEFAULT_SEARCH_RADIUS);
       } else if (mapState.parks.length > 0) {
         recomputeParkDistances(lat, lng);
@@ -731,6 +737,9 @@ async function toggleFavoritePark() {
       .then((res) => {
         if (res && res.favorito && res.favorito.id) {
           mapState.favoriteParkDbMap[parkKey] = Number(res.favorito.id);
+        }
+        if (res && res.evento_social) {
+          showToast(`Parque guardado en favoritos y compartido en la comunidad: ${park.nombre}`, 'success');
         }
       })
       .catch(() => {});
@@ -897,7 +906,6 @@ function bindParkEvents() {
 
       const latStr = Number(park.latitud).toFixed(5);
       const lngStr = Number(park.longitud).toFixed(5);
-      const osmMapUrl = `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=17/${latStr}/${lngStr}`;
       const isFav =
         mapState.favoriteParkIds.includes(String(park.id)) ||
         mapState.favoriteParkIds.includes(String(park.osm_id));
@@ -906,8 +914,8 @@ function bindParkEvents() {
 
       compartirLogro({
         titulo: `Parque recomendado: ${park.nombre}`,
-        texto: `Te recomiendo hacer una pausa activa en ${park.nombre}${favTxt}, ubicado en ${park.direccion}${accTxt}. Mapa: ${osmMapUrl}`,
-        url: `/parques.html?park=${encodeURIComponent(park.osm_id || park.id)}&lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}`
+        texto: `Te recomiendo hacer una pausa activa en ${park.nombre}${favTxt}, ubicado en ${park.direccion}${accTxt} (coords: ${latStr}, ${lngStr}).`,
+        url: `/parques?park=${encodeURIComponent(park.osm_id || park.id)}&lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}`
       });
     });
   }
@@ -935,9 +943,10 @@ function initLeafletMap() {
     return;
   }
 
+  const initialCenter = mapState.initialMapCenter || mapState.userCoords;
   mapState.leafletMap = window.L.map('leaflet-map', {
-    center: [mapState.userCoords.lat, mapState.userCoords.lng],
-    zoom: PAI_CONFIG.DEFAULT_COORDS.zoom,
+    center: [initialCenter.lat, initialCenter.lng],
+    zoom: mapState.hasSharedInitialTarget ? 16 : PAI_CONFIG.DEFAULT_COORDS.zoom,
     zoomControl: true
   });
 
@@ -992,8 +1001,9 @@ function initLeafletMap() {
     }, MOVEEND_DEBOUNCE_MS);
   });
 
+  const initialFetchCoords = mapState.initialMapCenter || mapState.userCoords;
   updateUserLocationMarker(mapState.userCoords.lat, mapState.userCoords.lng, null);
-  fetchNearbyParks(mapState.userCoords.lat, mapState.userCoords.lng, DEFAULT_SEARCH_RADIUS);
+  fetchNearbyParks(initialFetchCoords.lat, initialFetchCoords.lng, DEFAULT_SEARCH_RADIUS);
   startRealtimeGeolocationWatch(false);
 }
 
@@ -1003,10 +1013,14 @@ async function bootParquesPage() {
 
   const queryParams = new URLSearchParams(window.location.search);
   const sharedParkId = (queryParams.get('park') || '').trim();
-  const sharedLat = Number(queryParams.get('lat'));
-  const sharedLng = Number(queryParams.get('lng'));
+  const rawLat = (queryParams.get('lat') || '').trim();
+  const rawLng = (queryParams.get('lng') || '').trim();
+  const sharedLat = rawLat !== '' ? Number(rawLat) : NaN;
+  const sharedLng = rawLng !== '' ? Number(rawLng) : NaN;
+
   if (sharedParkId) {
     mapState.initialParkParam = sharedParkId;
+    mapState.hasSharedInitialTarget = true;
   }
   if (
     Number.isFinite(sharedLat) &&
@@ -1017,7 +1031,8 @@ async function bootParquesPage() {
     sharedLng <= 180 &&
     (sharedLat !== 0 || sharedLng !== 0)
   ) {
-    mapState.userCoords = { lat: sharedLat, lng: sharedLng };
+    mapState.initialMapCenter = { lat: sharedLat, lng: sharedLng };
+    mapState.hasSharedInitialTarget = true;
   }
 
   renderSelectedParkEmptyState();

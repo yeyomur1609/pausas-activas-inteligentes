@@ -192,12 +192,14 @@ export function loadLocalA11yPreferences() {
   }
 }
 
-export function saveA11yPreferences() {
+export function saveA11yPreferences({ throwOnError = false } = {}) {
   persistLocalA11yPreferences();
   const user = getSessionUser();
   if (user && ApiClient) {
-    ApiClient.usuarios.guardarPreferencias(buildServerPreferencesPayload()).catch(() => {});
+    const req = ApiClient.usuarios.guardarPreferencias(buildServerPreferencesPayload());
+    return throwOnError ? req : req.catch(() => null);
   }
+  return Promise.resolve(null);
 }
 
 export function hydrateUserPreferencesFromServer(user) {
@@ -420,6 +422,7 @@ export function bindA11yWidgetEvents() {
     }
 
     if (handleHorizontalArrowNav(e, '.auth-tabs [role="tab"]', true)) return;
+    if (handleHorizontalArrowNav(e, '.community-scope-tabs [role="tab"]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-a11y-font-size]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-park-filter]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-gen-category]', true)) return;
