@@ -138,8 +138,15 @@ final class SocialController
             ]);
         }
 
-        // Sanitizar ANTES de validar longitudes para que caracteres de control no pasen como texto válido
-        $tituloLimpio = ActividadComunidadModel::sanitizarTexto((string)($body['titulo'] ?? ''), 0);
+        // Validar tipo estricto y sanitizar ANTES de validar longitudes
+        if (!is_string($body['titulo'] ?? null) || !is_string($body['mensaje'] ?? null)) {
+            self::json(422, [
+                'ok'    => false,
+                'error' => 'El título y el mensaje deben ser cadenas de texto válidas.',
+            ]);
+        }
+
+        $tituloLimpio = ActividadComunidadModel::sanitizarTexto($body['titulo'], 0);
         $tituloLen    = mb_strlen($tituloLimpio, 'UTF-8');
         if ($tituloLen < 3 || $tituloLen > ActividadComunidadModel::MAX_TITULO_LEN) {
             self::json(422, [
@@ -151,7 +158,7 @@ final class SocialController
             ]);
         }
 
-        $mensajeLimpio = ActividadComunidadModel::sanitizarTexto((string)($body['mensaje'] ?? ''), 0);
+        $mensajeLimpio = ActividadComunidadModel::sanitizarTexto($body['mensaje'], 0);
         $mensajeLen    = mb_strlen($mensajeLimpio, 'UTF-8');
         if ($mensajeLen < 3 || $mensajeLen > ActividadComunidadModel::MAX_MENSAJE_LEN) {
             self::json(422, [

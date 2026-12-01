@@ -197,10 +197,15 @@ final class MapaController
                 if ($favId <= 0) {
                     self::json(400, ['ok' => false, 'error' => 'Identificador de parque favorito inválido.']);
                 }
+                $esAdminVerificado = false;
+                if (($sessionUser['rol'] ?? 'usuario') === 'admin') {
+                    $dbUser = UsuarioModel::findById($sessionUser['id']);
+                    $esAdminVerificado = ($dbUser !== null && (bool)($dbUser['activo'] ?? false) && ($dbUser['rol'] ?? '') === 'admin');
+                }
                 $eliminado = ParqueFavoritoModel::eliminarFavorito(
                     $favId,
                     $sessionUser['id'],
-                    $sessionUser['rol'] === 'admin'
+                    $esAdminVerificado
                 );
                 if (!$eliminado) {
                     self::json(404, ['ok' => false, 'error' => 'No se encontró el parque favorito o no tienes permisos para eliminarlo.']);

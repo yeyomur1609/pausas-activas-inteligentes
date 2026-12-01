@@ -94,10 +94,14 @@ final class RutinasController
                 try {
                     $rutinaId = !empty($body['rutina_id']) ? (int)$body['rutina_id'] : 0;
                     $rutinaInfo = $rutinaId > 0 ? RutinaModel::obtenerPorId($rutinaId) : null;
+                    $rawTituloRutina = is_string($body['rutina_titulo'] ?? null) ? trim($body['rutina_titulo']) : '';
                     $tituloRutina = ActividadComunidadModel::sanitizarTexto(
-                        (string)($body['rutina_titulo'] ?? ($rutinaInfo['titulo'] ?? 'Pausa Activa Guiada')),
+                        $rawTituloRutina !== '' ? $rawTituloRutina : (string)($rutinaInfo['titulo'] ?? 'Pausa Activa Guiada'),
                         85
                     );
+                    if ($tituloRutina === '') {
+                        $tituloRutina = 'Pausa Activa Guiada';
+                    }
                     $minutos = (int)($resultado['tiempo_minutos'] ?? 3);
                     $rachaActual = (int)($resultado['racha_actual'] ?? 1);
                     $rachaIncrementada = !empty($resultado['racha_incrementada']);

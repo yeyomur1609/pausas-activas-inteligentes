@@ -51,6 +51,14 @@ BEGIN
     ALTER TABLE dbo.usuarios
         ADD compartir_actividad_publica BIT NOT NULL
             CONSTRAINT DF_usuarios_compartir_publica DEFAULT 1;
+
+    -- Backfill de cuentas que optaron por modo privado antes de aplicar la migración SQL
+    EXEC sp_executesql N'
+        UPDATE dbo.usuarios
+        SET compartir_actividad_publica = 0
+        WHERE ISJSON(preferencias_json) = 1
+          AND JSON_VALUE(preferencias_json, ''$.compartir_actividad_publica'') = ''false'';
+    ';
 END;
 GO
 

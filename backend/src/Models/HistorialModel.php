@@ -187,6 +187,25 @@ final class HistorialModel
         $isSqlSrv = Database::isSqlSrv();
         $lim = max(1, min(30, $limite));
 
+        // Cuando `actividad_comunidad` existe, respaldar el endpoint legado con el muro público filtrado por privacidad
+        if (ActividadComunidadModel::tableExists($pdo)) {
+            $eventos = ActividadComunidadModel::obtenerFeedPublico($lim, 0);
+            return array_map(static function (array $ev): array {
+                $meta = is_array($ev['metadatos'] ?? null) ? $ev['metadatos'] : [];
+                return [
+                    'ubicacion' => (string)($meta['ubicacion'] ?? $meta['parque_nombre'] ?? $ev['titulo'] ?? 'Santa Catarina, N.L.'),
+                    'actividad' => (string)($ev['tipo_evento'] ?? 'rutina_completada'),
+                    'necesidad' => 'bienestar',
+                    'minutos'   => (int)($meta['duracion_minutos'] ?? 3),
+                    'esfuerzo'  => 3,
+                    'estrellas' => 5,
+                    'usuario'   => (string)($ev['usuario_nombre'] ?? 'Miembro de la Comunidad'),
+                    'ocupacion' => (string)($ev['usuario_ocupacion'] ?? 'estudiante'),
+                    'fecha'     => (string)($ev['fecha_legible'] ?? ''),
+                ];
+            }, $eventos);
+        }
+
         $tailClause = $isSqlSrv
             ? "OFFSET 0 ROWS FETCH NEXT {$lim} ROWS ONLY"
             : 'LIMIT :lim';

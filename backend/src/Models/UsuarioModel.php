@@ -74,7 +74,7 @@ final class UsuarioModel
     public static function comparteActividadPublica(int $usuarioId): bool
     {
         $user = self::findById($usuarioId);
-        if ($user === null) {
+        if ($user === null || !(bool)($user['activo'] ?? true)) {
             return false;
         }
         return (bool)($user['compartir_actividad_publica'] ?? $user['preferencias']['compartir_actividad_publica'] ?? true);
@@ -911,7 +911,7 @@ final class UsuarioModel
             'objetivo_defecto'            => $objetivoDef,
             'chatbot_habilitado'          => array_key_exists('chatbot_habilitado', $prefs) ? (bool)$prefs['chatbot_habilitado'] : true,
             'compartir_actividad_publica' => array_key_exists('compartir_actividad_publica', $prefs)
-                ? (bool)$prefs['compartir_actividad_publica']
+                ? filter_var($prefs['compartir_actividad_publica'], FILTER_VALIDATE_BOOL)
                 : true,
         ];
     }

@@ -303,7 +303,9 @@ export async function request(endpoint, options = {}) {
   let response;
   try {
     response = await window.fetch(url, fetchConfig);
-    clearColdStartNotice();
+    if (![502, 503, 504].includes(response.status)) {
+      clearColdStartNotice();
+    }
   } catch (networkErr) {
     if (callerAborted || (!timedOut && networkErr && networkErr.name === 'AbortError')) {
       networkErr.isAborted = true;
@@ -338,9 +340,13 @@ export async function request(endpoint, options = {}) {
     !(options.signal && options.signal.aborted)
   ) {
     await new Promise((resolve) => window.setTimeout(resolve, 1500));
-    if (!(options.signal && options.signal.aborted)) {
-      return request(endpoint, { ...options, _retriedGateway: true });
+    if (options.signal && options.signal.aborted) {
+      const abortErr = new Error('Solicitud cancelada por el cliente.');
+      abortErr.name = 'AbortError';
+      abortErr.isAborted = true;
+      throw abortErr;
     }
+    return request(endpoint, { ...options, _retriedGateway: true });
   }
 
   let payload = null;

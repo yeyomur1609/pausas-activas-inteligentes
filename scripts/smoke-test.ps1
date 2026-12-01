@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$BackendUrl = '',
   [string]$FrontendUrl = '',
   [int]$ColdStartTimeoutSec = 75,
@@ -284,7 +284,6 @@ $frontendPaths = @(
   '/public/icon-192.png',
   '/public/icon-512.png',
   '/public/og-cover.png',
-  '/og-cover.png',
   '/assets/css/variables.css',
   '/assets/css/app.css',
   '/assets/css/accessibility.css',
@@ -336,7 +335,7 @@ foreach ($path in $frontendPaths) {
 }
 
 if ($FrontendUrl -notmatch ':3000') {
-  foreach ($cleanRoute in @('/login', '/parques', '/rutinas', '/chatbot', '/ajustes', '/legal')) {
+  foreach ($cleanRoute in @('/login', '/parques', '/rutinas', '/chatbot', '/ajustes', '/legal', '/og-cover.png')) {
     $cleanResp = Invoke-WebRequest -Uri "$FrontendUrl$cleanRoute" -TimeoutSec 20 -UseBasicParsing
     Assert-True ($cleanResp.StatusCode -eq 200) "Frontend GET $cleanRoute (clean rewrite) -> 200 OK"
   }

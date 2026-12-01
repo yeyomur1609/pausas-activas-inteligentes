@@ -18,6 +18,7 @@ import {
   exportHistoryRowsToCSV,
   formatSecondsMMSS,
   getSelectedParkFromStorage,
+  hydrateUserPreferencesFromServer,
   onA11yChange,
   playCompletionChime,
   prefersReducedMotion,
@@ -150,6 +151,7 @@ function syncCommunityScopeTabs() {
     const isActive = scope === communityState.scope;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-selected', String(isActive));
+    btn.setAttribute('tabindex', isActive ? '0' : '-1');
     if (isActive && feedContainer && btn.id) {
       feedContainer.setAttribute('aria-labelledby', btn.id);
     }
@@ -189,6 +191,11 @@ function renderCommunityFeed() {
     `;
     if (pagination) pagination.classList.add('hidden');
     return;
+  }
+
+  const btnToggleComposer = document.getElementById('btn-toggle-social-composer');
+  if (btnToggleComposer) {
+    btnToggleComposer.disabled = !communityState.disponible;
   }
 
   if (!communityState.disponible) {
@@ -319,6 +326,22 @@ async function loadCommunityFeed(offset = communityState.offset, { announce = fa
     communityState.isLoading = false;
     communityState.error = null;
 
+    // Recuperación automática si eliminaciones concurrentes dejaron el offset fuera de rango
+    if (
+      communityState.scope === 'publico' &&
+      communityState.disponible &&
+      communityState.offset > 0 &&
+      communityState.items.length === 0
+    ) {
+      const recoveredOffset =
+        communityState.total > 0
+          ? Math.floor((communityState.total - 1) / communityState.limit) * communityState.limit
+          : 0;
+      if (recoveredOffset !== communityState.offset) {
+        return loadCommunityFeed(recoveredOffset, { announce, silentColdStart });
+      }
+    }
+
     if (announce) {
       announceToScreenReader(
         communityState.items.length === 0
@@ -447,15 +470,19 @@ function bindCommunityWallEvents() {
   }
 
   if (btnPrev) {
-    btnPrev.addEventListener('click', () => {
+    btnPrev.addEventListener('click', async () => {
       const nextOffset = Math.max(0, communityState.offset - communityState.limit);
-      loadCommunityFeed(nextOffset, { announce: true });
+      await loadCommunityFeed(nextOffset, { announce: true });
+      if (btnPrev.disabled && btnNext && !btnNext.disabled) btnNext.focus();
+      else if (btnPrev.disabled && btnRefresh) btnRefresh.focus();
     });
   }
   if (btnNext) {
-    btnNext.addEventListener('click', () => {
+    btnNext.addEventListener('click', async () => {
       if (!communityState.hayMas) return;
-      loadCommunityFeed(communityState.offset + communityState.limit, { announce: true });
+      await loadCommunityFeed(communityState.offset + communityState.limit, { announce: true });
+      if (btnNext.disabled && btnPrev && !btnPrev.disabled) btnPrev.focus();
+      else if (btnNext.disabled && btnRefresh) btnRefresh.focus();
     });
   }
 
@@ -513,6 +540,7 @@ async function refreshTelemetryDashboard() {
     const res = await ApiClient.usuarios.perfil();
     if (res && res.usuario) {
       setSessionUser(res.usuario);
+      hydrateUserPreferencesFromServer(res.usuario);
       syncLayoutUserUI(res.usuario);
     }
     if (res && res.estadisticas) {
@@ -879,9 +907,13 @@ function initInteractiveSaaSWidgets() {
 
     if (btnHeroNext) {
       btnHeroNext.addEventListener('click', () => {
+        if (s.heroDone) {
+          resetHero(s.heroMode);
+          return;
+        }
         const elapsed = HERO_TOTAL_SEC - s.heroRemaining;
         const idx = Math.floor(elapsed / HERO_STEP_SEC);
-        if (s.heroDone || idx >= 2) {
+        if (idx >= 2) {
           finishHero();
           return;
         }

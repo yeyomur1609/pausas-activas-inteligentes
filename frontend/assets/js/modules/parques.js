@@ -850,6 +850,8 @@ function bindParkEvents() {
           const acc = Number(pos.coords.accuracy || 0);
           mapState.userCoords = { lat, lng };
           mapState.hasLiveGeolocation = true;
+          mapState.hasSharedInitialTarget = false;
+          mapState.shouldCenterOnNextFix = false;
           updateUserLocationMarker(lat, lng, acc);
           setMapViewProgrammatically(lat, lng, 15);
           await fetchNearbyParks(lat, lng, DEFAULT_SEARCH_RADIUS);

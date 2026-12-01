@@ -108,6 +108,7 @@ async function copyTextToClipboard(text) {
 function setBackgroundInert(enable) {
   if (!document.body) return;
   if (enable) {
+    if (inertRestorers.length > 0) return;
     inertRestorers = [];
     Array.from(document.body.children).forEach((el) => {
       if (

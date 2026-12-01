@@ -1780,7 +1780,7 @@ progress.csp-progress.meter-strong::-moz-progress-bar {
 
 .feed-history-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.05rem;
   margin-top: 1.35rem;
 }
@@ -3083,10 +3083,19 @@ body.social-modal-open {
   background-color: var(--color-30-surface-hover);
 }
 
+.community-wall-card > .module-card-header {
+  flex-wrap: wrap;
+}
+
 .community-scope-btn.active {
   background-color: var(--color-eucalyptus);
-  border-color: var(--color-eucalyptus-deep);
+  border: 2px solid var(--color-eucalyptus-deep);
   color: var(--color-eucalyptus-ink);
+}
+
+.community-scope-btn.active::before {
+  content: '✓ ';
+  font-weight: 700;
 }
 
 .community-privacy-hint {
@@ -3155,6 +3164,7 @@ body.social-modal-open {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  min-width: 0;
 }
 
 .community-event-header {
@@ -3169,6 +3179,10 @@ body.social-modal-open {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  min-width: 0;
+}
+
+.community-event-author > div {
   min-width: 0;
 }
 
@@ -3189,6 +3203,7 @@ body.social-modal-open {
   font-size: var(--font-size-sm);
   color: var(--text-primary);
   display: block;
+  overflow-wrap: anywhere;
 }
 
 .community-event-meta {
@@ -3201,12 +3216,14 @@ body.social-modal-open {
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .community-event-message {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .community-event-actions {
