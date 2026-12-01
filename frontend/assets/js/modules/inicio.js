@@ -71,7 +71,7 @@ function renderStatsBar(stats) {
   if (totalPausasEl) totalPausasEl.textContent = String(totalPausas);
   if (minTotalesEl) minTotalesEl.textContent = `${minTotales} min`;
   if (utilidadPromEl) {
-    utilidadPromEl.textContent = `Tiempo Activo • Utilidad ${utilidadPromedio}★`;
+    utilidadPromEl.textContent = `Tiempo activo · Utilidad ${utilidadPromedio}★`;
   }
 
   const metaMin = Number(stats.meta_diaria_min || a11yState.meta_diaria_minutos || 15);
@@ -84,7 +84,7 @@ function renderStatsBar(stats) {
 
   if (goalBadge) {
     goalBadge.textContent =
-      pct >= 100 ? '🎉 ¡Meta Diaria Cumplida!' : `Meta Diaria • ${pct}% completado hoy`;
+      pct >= 100 ? 'Meta diaria cumplida' : `Meta diaria · ${pct}% completado hoy`;
     goalBadge.className = pct >= 100 ? 'badge badge-success' : 'badge badge-info';
   }
   if (goalLabel) {
@@ -829,22 +829,22 @@ function initInteractiveSaaSWidgets() {
       heroProgress.value = elapsed;
       heroProgress.setAttribute('aria-valuenow', String(elapsed));
     }
-    setText(heroStepBadge, `Paso ${stepIdx + 1} de 3 • ${HERO_STEP_SEC}s`);
+    setText(heroStepBadge, `Paso ${stepIdx + 1} de 3 · ${HERO_STEP_SEC}s`);
     setText(heroStepTitle, step.title);
     setText(heroStepDesc, step.desc);
 
     if (heroStatusBadge) {
-      if (s.heroDone) setText(heroStatusBadge, 'Completado • 00:00');
-      else if (s.heroRunning) setText(heroStatusBadge, `En curso • ${formatSecondsMMSS(s.heroRemaining)}`);
-      else if (elapsed > 0) setText(heroStatusBadge, `En pausa • ${formatSecondsMMSS(s.heroRemaining)}`);
-      else setText(heroStatusBadge, 'Listo • 2:00');
+      if (s.heroDone) setText(heroStatusBadge, 'Completado · 00:00');
+      else if (s.heroRunning) setText(heroStatusBadge, `En curso · ${formatSecondsMMSS(s.heroRemaining)}`);
+      else if (elapsed > 0) setText(heroStatusBadge, `En pausa · ${formatSecondsMMSS(s.heroRemaining)}`);
+      else setText(heroStatusBadge, 'Listo · 2:00');
     }
 
     if (btnHeroToggle) {
-      if (s.heroDone) setText(btnHeroToggle, 'Repetir Pausa 2:00');
+      if (s.heroDone) setText(btnHeroToggle, 'Repetir pausa 2:00');
       else if (s.heroRunning) setText(btnHeroToggle, 'Pausar');
-      else if (elapsed > 0) setText(btnHeroToggle, 'Reanudar Pausa');
-      else setText(btnHeroToggle, 'Iniciar Pausa 2:00');
+      else if (elapsed > 0) setText(btnHeroToggle, 'Reanudar');
+      else setText(btnHeroToggle, 'Iniciar pausa 2:00');
     }
   }
 
@@ -977,16 +977,16 @@ function initInteractiveSaaSWidgets() {
       eyeProgress.setAttribute('aria-valuenow', String(elapsed));
     }
     if (eyeStatus) {
-      if (s.eyeDone) setText(eyeStatus, 'Completado • ¡Vista descansada! Regresa suavemente a tu pantalla.');
-      else if (s.eyeRunning) setText(eyeStatus, 'En curso • Mira a 6 metros de distancia y parpadea despacio.');
-      else if (elapsed > 0) setText(eyeStatus, `En pausa • ${s.eyeRemaining}s restantes.`);
-      else setText(eyeStatus, 'Listo • Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.');
+      if (s.eyeDone) setText(eyeStatus, 'Completado · Vista descansada. Regresa suavemente a tu pantalla.');
+      else if (s.eyeRunning) setText(eyeStatus, 'En curso · Mira a 6 metros de distancia y parpadea despacio.');
+      else if (elapsed > 0) setText(eyeStatus, `En pausa · ${s.eyeRemaining}s restantes.`);
+      else setText(eyeStatus, 'Listo · Enfoca una ventana o punto lejano y realiza 10 parpadeos lentos.');
     }
     if (btnEyeToggle) {
-      if (s.eyeDone) setText(btnEyeToggle, 'Repetir Descanso 20s');
-      else if (s.eyeRunning) setText(btnEyeToggle, 'Pausar 20s');
-      else if (elapsed > 0) setText(btnEyeToggle, 'Reanudar 20s');
-      else setText(btnEyeToggle, 'Iniciar Descanso Visual 20s');
+      if (s.eyeDone) setText(btnEyeToggle, 'Repetir 20s');
+      else if (s.eyeRunning) setText(btnEyeToggle, 'Pausar');
+      else if (elapsed > 0) setText(btnEyeToggle, 'Reanudar');
+      else setText(btnEyeToggle, 'Iniciar 20s');
     }
   }
 
@@ -1044,10 +1044,10 @@ function initInteractiveSaaSWidgets() {
       preview60Progress.setAttribute('aria-valuenow', String(elapsed));
     }
     if (preview60Badge) {
-      if (s.previewDone) setText(preview60Badge, 'Completado • 00:00');
-      else if (s.previewRunning) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 • En curso`);
-      else if (elapsed > 0) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 • En pausa`);
-      else setText(preview60Badge, 'Fase 1 de 3 • Listo');
+      if (s.previewDone) setText(preview60Badge, 'Completado · 00:00');
+      else if (s.previewRunning) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 · En curso`);
+      else if (elapsed > 0) setText(preview60Badge, `Fase ${phaseIdx + 1} de 3 · En pausa`);
+      else setText(preview60Badge, 'Fase 1 de 3 · Listo');
     }
     if (preview60PhasesList) {
       preview60PhasesList.querySelectorAll('.saas-60s-phase-item').forEach((el, idx) => {
@@ -1062,10 +1062,10 @@ function initInteractiveSaaSWidgets() {
     }
     if (preview60DoneBox) preview60DoneBox.classList.toggle('hidden', !s.previewDone);
     if (btnPreview60Toggle) {
-      if (s.previewDone) setText(btnPreview60Toggle, 'Repetir Pausa de 60s');
-      else if (s.previewRunning) setText(btnPreview60Toggle, 'Pausar Pausa de 60s');
-      else if (elapsed > 0) setText(btnPreview60Toggle, 'Reanudar Pausa de 60s');
-      else setText(btnPreview60Toggle, 'Probar Pausa de 60 Segundos Ahora');
+      if (s.previewDone) setText(btnPreview60Toggle, 'Repetir pausa de 60s');
+      else if (s.previewRunning) setText(btnPreview60Toggle, 'Pausar');
+      else if (elapsed > 0) setText(btnPreview60Toggle, 'Reanudar');
+      else setText(btnPreview60Toggle, 'Iniciar pausa de 60s');
     }
   }
 

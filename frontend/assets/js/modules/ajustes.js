@@ -72,9 +72,7 @@ function syncSettingsFormFields() {
 
   if (chkTemaClaro) chkTemaClaro.checked = Boolean(a11yState.tema_claro);
   if (labelTemaActivo) {
-    labelTemaActivo.textContent = a11yState.tema_claro
-      ? 'Modo claro'
-      : 'Modo oscuro';
+    labelTemaActivo.textContent = 'Modo claro';
   }
   if (chkContrast) chkContrast.checked = Boolean(a11yState.alto_contraste);
   if (chkReadable) chkReadable.checked = Boolean(a11yState.fuente_legible);
@@ -163,7 +161,7 @@ function bindSettingsEvents() {
         a11yState.foto_perfil = await resizeImageFileToDataUrl(file, 400, 400, 0.85);
         saveA11yPreferences();
         applyA11yToDOM();
-        showToast('📷 Foto de perfil optimizada y guardada.', 'success');
+        showToast('Foto de perfil optimizada y guardada.', 'success');
       } catch (_err) {
         showToast('No se pudo procesar la imagen seleccionada.', 'error');
       }
@@ -210,7 +208,7 @@ function bindSettingsEvents() {
         if (codeInput) codeInput.value = '';
         syncLayoutUserUI(updatedUser);
         syncSettingsAccountUI(updatedUser);
-        showToast('🎉 ¡Tu correo electrónico ha sido confirmado exitosamente!', 'success');
+        showToast('Tu correo electrónico ha sido confirmado.', 'success');
       } catch (err) {
         showToast(err.message || 'Código inválido o expirado.', 'error');
       }
@@ -219,8 +217,7 @@ function bindSettingsEvents() {
 
   const formA11y = document.getElementById('form-settings-a11y');
   if (formA11y) {
-    formA11y.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const syncAndSaveA11yFromForm = async ({ notifySuccess = true } = {}) => {
       const prevState = { ...a11yState };
       const submitBtn = formA11y.querySelector('button[type="submit"]');
 
@@ -245,14 +242,16 @@ function bindSettingsEvents() {
       applyA11yToDOM();
       scheduleErgonomicReminderTimer();
 
-      if (submitBtn) {
+      if (notifySuccess && submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Guardando preferencias…';
       }
 
       try {
         await saveA11yPreferences({ throwOnError: true });
-        showToast('Preferencias de accesibilidad, privacidad y rutina guardadas.', 'success');
+        if (notifySuccess) {
+          showToast('Preferencias guardadas correctamente.', 'success');
+        }
       } catch (err) {
         Object.assign(a11yState, prevState);
         persistLocalA11yPreferences();
@@ -264,11 +263,23 @@ function bindSettingsEvents() {
           'error'
         );
       } finally {
-        if (submitBtn) {
+        if (notifySuccess && submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Guardar Preferencias';
+          submitBtn.textContent = 'Guardar preferencias';
         }
       }
+    };
+
+    // Comportamiento nativo Apple Settings: cada switch y selector aplica efecto inmediato y sincroniza
+    formA11y.addEventListener('change', (e) => {
+      if (e.target && (e.target.matches('input[type="checkbox"]') || e.target.matches('select'))) {
+        syncAndSaveA11yFromForm({ notifySuccess: false });
+      }
+    });
+
+    formA11y.addEventListener('submit', (e) => {
+      e.preventDefault();
+      syncAndSaveA11yFromForm({ notifySuccess: true });
     });
   }
 
@@ -276,7 +287,7 @@ function bindSettingsEvents() {
   if (btnTestChime) {
     btnTestChime.addEventListener('click', () => {
       playCompletionChime(true);
-      showToast('🔔 Reproduciendo acorde armónico de 3 tonos.', 'info');
+      showToast('Reproduciendo acorde armónico de 3 tonos.', 'info');
     });
   }
 
@@ -289,7 +300,7 @@ function bindSettingsEvents() {
       }
       const perm = await Notification.requestPermission();
       showToast(
-        perm === 'granted' ? '⏰ Notificaciones ergonómicas activadas.' : 'Permiso de notificaciones denegado.',
+        perm === 'granted' ? 'Notificaciones ergonómicas activadas.' : 'Permiso de notificaciones denegado.',
         perm === 'granted' ? 'success' : 'info'
       );
     });
@@ -306,7 +317,7 @@ function bindSettingsEvents() {
       const user = getSessionUser();
       try {
         const res = await ApiClient.usuarios.enviarResumenEmail();
-        showToast(res.mensaje || `📧 Resumen de progreso enviado a ${user ? user.email : 'tu correo'}.`, 'success');
+        showToast(res.mensaje || `Resumen de progreso enviado a ${user ? user.email : 'tu correo'}.`, 'success');
       } catch (err) {
         showToast(err.message || 'No se pudo enviar el resumen por correo.', 'error');
       }

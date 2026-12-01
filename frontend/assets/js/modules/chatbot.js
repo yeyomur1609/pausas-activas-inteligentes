@@ -4,7 +4,7 @@
  */
 import { ApiClient } from './api-client.js';
 import { getSelectedParkFromStorage, showToast } from './ui.js';
-import { appendChatBubbleToContainer, initProtectedPage } from './layout.js';
+import { appendChatBubbleToContainer, appendChatTypingIndicator, initProtectedPage } from './layout.js';
 
 const chatHistory = [];
 
@@ -22,13 +22,14 @@ async function sendMainChatMessage(userMessage) {
   const list = document.getElementById('chat-messages-list');
   const btnSend = document.getElementById('btn-chat-send');
   appendChatBubbleToContainer(list, cleanMessage, 'user', false);
+  const typingBubble = appendChatTypingIndicator(list);
   if (btnSend) btnSend.disabled = true;
 
   try {
     const contextoParque = getSelectedParkFromStorage();
     const res = await ApiClient.chat.enviarMensaje(cleanMessage, contextoParque, chatHistory.slice(-6));
     if (!res || !res.ok || !res.respuesta) {
-      throw new Error((res && res.error) || 'La API de Google Gemini no devolvió una respuesta válida.');
+      throw new Error((res && res.error) || 'ActiBot no devolvió una respuesta en este momento.');
     }
 
     chatHistory.push({ role: 'user', text: cleanMessage });
@@ -37,15 +38,12 @@ async function sendMainChatMessage(userMessage) {
       chatHistory.splice(0, chatHistory.length - 6);
     }
 
-    appendChatBubbleToContainer(list, String(res.respuesta), 'assistant', true);
+    if (typingBubble) typingBubble.remove();
+    appendChatBubbleToContainer(list, String(res.respuesta), 'assistant', false);
   } catch (err) {
-    const errorMsg = (err && err.message) || 'No se pudo obtener respuesta de Google Gemini IA en este momento.';
-    appendChatBubbleToContainer(
-      list,
-      `No se pudo consultar a ActiBot (Google Gemini IA): ${errorMsg}`,
-      'error',
-      false
-    );
+    if (typingBubble) typingBubble.remove();
+    const errorMsg = (err && err.message) || 'No se pudo obtener respuesta de ActiBot en este momento.';
+    appendChatBubbleToContainer(list, `No se pudo consultar a ActiBot: ${errorMsg}`, 'error', false);
     showToast(errorMsg, 'error');
   } finally {
     if (btnSend) btnSend.disabled = false;

@@ -52,6 +52,13 @@
         <p class="hero-description">
           Personaliza una pausa en tres pasos o elige una del catálogo. Puedes alternar en cualquier momento entre postura de pie y <strong>modo sentado o silla de ruedas</strong>.
         </p>
+        <div class="routine-posture-bar">
+          <span id="label-routine-posture" class="form-label">Postura de los ejercicios</span>
+          <div class="saas-mockup-mode-pills" role="group" aria-labelledby="label-routine-posture">
+            <button type="button" class="saas-mini-pill active" data-routine-posture="pie" aria-pressed="true">De pie</button>
+            <button type="button" class="saas-mini-pill" data-routine-posture="sentado" aria-pressed="false">Sentado / Silla</button>
+          </div>
+        </div>
       </div>
 
       <div class="card generator-card">
@@ -190,7 +197,7 @@
         <div class="player-controls">
           <button type="button" id="btn-save-routine-eval" class="btn btn-primary">Guardar evaluación</button>
           <button type="button" id="btn-share-routine-achievement" class="btn btn-eucalyptus">Compartir logro</button>
-          <button type="button" class="btn btn-secondary" data-start-routine-id="1">Repetir pausa</button>
+          <button type="button" id="btn-repeat-last-routine" class="btn btn-secondary">Repetir pausa</button>
           <a href="parques.html" class="btn btn-accent-outline">Ver parques</a>
         </div>
       </div>

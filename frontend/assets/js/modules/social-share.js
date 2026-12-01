@@ -229,11 +229,8 @@ function ensureShareModal() {
       tabindex="-1"
     >
       <header class="modal-header">
-        <div>
-          <span class="badge badge-info">Compartir</span>
-          <h2 id="social-share-modal-title" class="module-card-title mt-3">Compartir tu logro</h2>
-        </div>
-        <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-sm" aria-label="Cerrar ventana de compartir"><span aria-hidden="true">✕</span></button>
+        <h2 id="social-share-modal-title" class="module-card-title">Compartir</h2>
+        <button type="button" id="btn-close-social-share" class="btn btn-secondary btn-icon-circle" aria-label="Cerrar ventana de compartir"><span aria-hidden="true">✕</span></button>
       </header>
 
       <div id="social-share-modal-preview" class="social-share-preview-box">
@@ -272,6 +269,7 @@ function ensureShareModal() {
   document.body.appendChild(backdrop);
 
   const dialog = backdrop.querySelector('#social-share-dialog');
+  const modalTitle = backdrop.querySelector('#social-share-modal-title');
   const btnClose = backdrop.querySelector('#btn-close-social-share');
   const btnCopy = backdrop.querySelector('#btn-social-share-copy');
   const previewTitle = backdrop.querySelector('#social-share-preview-title');
@@ -322,6 +320,7 @@ function ensureShareModal() {
   shareModalRefs = {
     backdrop,
     dialog,
+    modalTitle,
     btnClose,
     btnCopy,
     previewTitle,
@@ -336,12 +335,13 @@ function ensureShareModal() {
   return shareModalRefs;
 }
 
-function openShareModal(payload) {
+function openShareModal(payload, modalTitleText = 'Compartir') {
   const refs = ensureShareModal();
   currentSharePayload = payload;
   lastFocusedBeforeModal = document.activeElement;
 
   const intents = buildIntentLinks(payload);
+  if (refs.modalTitle) refs.modalTitle.textContent = modalTitleText || 'Compartir';
   if (refs.previewTitle) refs.previewTitle.textContent = payload.titulo;
   if (refs.previewText) refs.previewText.textContent = payload.texto;
   if (refs.previewUrl) refs.previewUrl.textContent = payload.url;
@@ -373,7 +373,7 @@ function openShareModal(payload) {
  *
  * @param {{ titulo?: string, texto?: string, url?: string }} opciones
  */
-export async function compartirLogro({ titulo, texto, url } = {}) {
+export async function compartirLogro({ titulo, texto, url, modalTitle = 'Compartir' } = {}) {
   const payload = normalizeShareInput({ titulo, texto, url });
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
@@ -407,6 +407,6 @@ export async function compartirLogro({ titulo, texto, url } = {}) {
     }
   }
 
-  openShareModal(payload);
+  openShareModal(payload, modalTitle);
   return { shared: true, method: 'modal' };
 }

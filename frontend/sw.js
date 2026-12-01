@@ -4,7 +4,7 @@
  * - Estrategia Network-First para vistas HTML (excluyendo /api/ y peticiones *.php)
  */
 
-const CACHE_NAME = 'pai-static-v43';
+const CACHE_NAME = 'pai-static-v44';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -57,7 +57,6 @@ const STATIC_ASSETS = [
   './assets/animations/default.json',
   './public/logo.svg',
   './public/favicon.svg',
-  './public/topo-pattern.svg',
   './public/icon-192.png',
   './public/icon-512.png',
   './public/og-cover.png',

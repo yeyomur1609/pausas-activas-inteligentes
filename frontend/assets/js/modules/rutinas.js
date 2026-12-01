@@ -6,6 +6,7 @@ import { ApiClient } from './api-client.js';
 import {
   a11yState,
   announceToScreenReader,
+  applyA11yToDOM,
   escapeHtml,
   formatSecondsMMSS,
   getSelectedParkFromStorage,
@@ -307,6 +308,15 @@ function setupCurrentStepTimer() {
   rState.player.stepTotalSeconds = duration;
 }
 
+function syncRoutinePostureButtons() {
+  const currentPosture = a11yState.modo_sentado ? 'sentado' : 'pie';
+  document.querySelectorAll('[data-routine-posture]').forEach((btn) => {
+    const isActive = btn.getAttribute('data-routine-posture') === currentPosture;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
 function renderRoutineStepsList() {
   const listContainer = document.getElementById('routine-steps-list');
   if (!listContainer || !rState.activeRoutine) return;
@@ -327,7 +337,7 @@ function renderRoutineStepsList() {
           >
             <span class="routine-step-meta">
               <strong>${idx + 1}. ${escapeHtml(step.nombre)}</strong>
-              <span class="stat-label">${isDone ? '✓ Completado' : isCurrent ? '▶ En reproducción' : 'Pendiente'}</span>
+              <span class="stat-label">${isDone ? 'Completado' : isCurrent ? 'En curso' : 'Pendiente'}</span>
             </span>
             <span class="badge badge-info">${sec}s</span>
           </button>
@@ -351,10 +361,12 @@ function renderCurrentPlayerStep() {
   const phaseEl = document.getElementById('player-timer-phase');
   const pauseBtn = document.getElementById('btn-player-pause');
   const progressFill = document.getElementById('player-progress-fill');
+  const timerCircle = document.querySelector('#routine-active-player .timer-circle');
+  const elapsed = rState.player.stepTotalSeconds - rState.player.remainingSeconds;
 
   if (counterEl) {
-    counterEl.textContent = `Ejercicio ${rState.player.stepIndex + 1} de ${totalSteps} • ${
-      a11yState.modo_sentado ? 'Modo Sentado / Silla' : 'Modo De Pie'
+    counterEl.textContent = `Ejercicio ${rState.player.stepIndex + 1} de ${totalSteps} · ${
+      a11yState.modo_sentado ? 'Modo sentado' : 'De pie'
     }`;
   }
   if (nameEl) nameEl.textContent = currentStep.nombre;
@@ -364,10 +376,12 @@ function renderCurrentPlayerStep() {
       : currentStep.instrucciones_pie || currentStep.instrucciones_sentado;
   }
   if (digitsEl) digitsEl.textContent = formatSecondsMMSS(rState.player.remainingSeconds);
-  if (phaseEl) phaseEl.textContent = rState.player.isRunning ? 'En curso' : 'En pausa';
-  if (pauseBtn) pauseBtn.textContent = rState.player.isRunning ? 'Pausar' : 'Iniciar / Reanudar';
+  if (phaseEl) phaseEl.textContent = rState.player.isRunning ? 'En curso' : elapsed > 0 ? 'En pausa' : 'Listo';
+  if (timerCircle) timerCircle.classList.toggle('is-running', Boolean(rState.player.isRunning));
+  if (pauseBtn) {
+    pauseBtn.textContent = rState.player.isRunning ? 'Pausar' : elapsed > 0 ? 'Reanudar' : 'Iniciar';
+  }
   if (progressFill) {
-    const elapsed = rState.player.stepTotalSeconds - rState.player.remainingSeconds;
     const totalPct = Math.min(
       100,
       Math.round(((rState.player.stepIndex + elapsed / Math.max(1, rState.player.stepTotalSeconds)) / totalSteps) * 100)
@@ -376,6 +390,7 @@ function renderCurrentPlayerStep() {
     progressFill.setAttribute('aria-valuenow', String(totalPct));
   }
   syncVoiceButton();
+  syncRoutinePostureButtons();
 }
 
 function loadCurrentStepAnimation(autoPlay = false) {
@@ -496,19 +511,19 @@ function completeRoutineSession() {
   const btnSaveEval = document.getElementById('btn-save-routine-eval');
   if (btnSaveEval) {
     btnSaveEval.disabled = false;
-    btnSaveEval.textContent = 'Guardar Evaluación en mi Historial';
+    btnSaveEval.textContent = 'Guardar evaluación';
   }
 
   if (liveWorkspace) liveWorkspace.classList.add('hidden');
   if (celebrationBox) celebrationBox.classList.remove('hidden');
   if (summaryText) {
-    summaryText.textContent = `Completaste "${routine.titulo}" (${min} min). Ajusta el nivel de esfuerzo y utilidad, guarda tu evaluación o comparte tu logro:`;
+    summaryText.textContent = `Completaste "${routine.titulo}" (${min} min). Ajusta el nivel de esfuerzo y utilidad, guarda tu evaluación o comparte tu logro.`;
   }
   const celebrationHeading = document.getElementById('celebration-heading');
   if (celebrationHeading) {
     celebrationHeading.focus();
   }
-  showToast('🔔 ¡Pausa activa completada! Evalúa tu sesión o comparte tu logro.', 'success');
+  showToast('Pausa activa completada. Evalúa tu sesión o comparte tu logro.', 'success');
 }
 
 function advanceToNextStepOrFinish() {
@@ -568,7 +583,10 @@ function jumpToRoutineStep(stepIndex) {
 function generateAndStartCustomRoutine() {
   const { category, durationMin, need } = rState.generator;
   const baseMatch =
-    rState.routines.find((r) => r.categoria === category || r.necesidad === need) || rState.routines[0];
+    rState.routines.find((r) => r.categoria === category && r.necesidad === need) ||
+    rState.routines.find((r) => r.necesidad === need) ||
+    rState.routines.find((r) => r.categoria === category) ||
+    rState.routines[0];
   const totalSec = durationMin * 60;
   const baseSteps = Array.isArray(baseMatch.pasos) ? baseMatch.pasos : FALLBACK_ROUTINES[0].pasos;
   const stepDuration = Math.max(20, Math.round(totalSec / Math.max(1, baseSteps.length)));
@@ -586,11 +604,25 @@ function generateAndStartCustomRoutine() {
     },
     true
   );
-  showToast(`¡Pausa personalizada de ${durationMin} min iniciada!`, 'success');
+  showToast(`Pausa personalizada de ${durationMin} min iniciada.`, 'success');
 }
 
 function bindRoutineEvents() {
   document.addEventListener('click', (e) => {
+    const postureBtn = e.target.closest('[data-routine-posture]');
+    if (postureBtn) {
+      const nextSeated = postureBtn.getAttribute('data-routine-posture') === 'sentado';
+      if (Boolean(a11yState.modo_sentado) !== nextSeated) {
+        a11yState.modo_sentado = nextSeated;
+        applyA11yToDOM();
+        saveA11yPreferences();
+      }
+      syncRoutinePostureButtons();
+      renderCurrentPlayerStep();
+      announceToScreenReader(nextSeated ? 'Modo sentado activado.' : 'Modo de pie activado.');
+      return;
+    }
+
     const startTrigger = e.target.closest('[data-start-routine-id]');
     if (startTrigger) {
       const id = Number(startTrigger.getAttribute('data-start-routine-id'));
@@ -718,6 +750,14 @@ function bindRoutineEvents() {
     });
   }
 
+  const btnRepeatLast = document.getElementById('btn-repeat-last-routine');
+  if (btnRepeatLast) {
+    btnRepeatLast.addEventListener('click', () => {
+      const target = rState.lastCompletedRoutine || rState.activeRoutine || rState.routines[0];
+      loadRoutineIntoPlayer(target, true);
+    });
+  }
+
   if (btnShareAchievement) {
     btnShareAchievement.addEventListener('click', () => {
       const routine = rState.lastCompletedRoutine || rState.activeRoutine;
@@ -729,7 +769,8 @@ function bindRoutineEvents() {
       compartirLogro({
         titulo: `¡Completé "${routine ? routine.titulo : 'mi pausa activa'}"!`,
         texto: `Acabo de realizar una pausa activa ergonómica de ${min} min${modoTxt} en Pausas Activas Inteligentes.${rachaTxt}`,
-        url: '/rutinas'
+        url: '/rutinas',
+        modalTitle: 'Compartir logro'
       });
     });
   }

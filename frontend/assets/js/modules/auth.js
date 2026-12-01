@@ -330,8 +330,13 @@ function updatePasswordStrengthMeter(pwd) {
 }
 
 export function switchAuthTab(tabName, focusPanel = false) {
+  const tabListContainer = document.querySelector('.auth-tabs');
   const tabListBtns = Array.from(document.querySelectorAll('.auth-tabs [role="tab"]'));
   const hasMatchingMainTab = tabListBtns.some((b) => b.getAttribute('data-auth-tab') === tabName);
+
+  if (tabListContainer) {
+    tabListContainer.classList.toggle('hidden', !hasMatchingMainTab);
+  }
 
   document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
     const isActive = btn.getAttribute('data-auth-tab') === tabName;
@@ -385,6 +390,11 @@ function bindLoginForms() {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
+      const submitBtn = formLogin.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Iniciando sesión…';
+      }
       try {
         const res = await ApiClient.auth.login(email, password);
         if (res && res.token) {
@@ -394,6 +404,10 @@ function bindLoginForms() {
         hydrateUserPreferencesFromServer(res.usuario);
         redirectAfterLogin();
       } catch (err) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Continuar';
+        }
         showToast(err.message || 'Credenciales incorrectas.', 'error');
       }
     });
@@ -414,6 +428,11 @@ function bindLoginForms() {
           'error'
         );
         return;
+      }
+      const submitBtn = formRegister.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creando cuenta…';
       }
       try {
         const res = await ApiClient.auth.registro({
@@ -438,6 +457,11 @@ function bindLoginForms() {
         showToast(res.mensaje || 'Revisa tu correo e ingresa el código OTP de 6 dígitos.', 'success');
       } catch (err) {
         showToast(err.message || 'No se pudo completar el registro.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Crear cuenta';
+        }
       }
     });
   }
@@ -447,11 +471,21 @@ function bindLoginForms() {
     formMagic.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('magic-email').value.trim();
+      const submitBtn = formMagic.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando enlace…';
+      }
       try {
         const res = await ApiClient.auth.solicitarMagicLink(email);
         showToast(res.mensaje || 'Enlace mágico enviado a tu correo electrónico.', 'success');
       } catch (err) {
         showToast(err.message || 'Error al solicitar el enlace mágico.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Enviar enlace mágico';
+        }
       }
     });
   }

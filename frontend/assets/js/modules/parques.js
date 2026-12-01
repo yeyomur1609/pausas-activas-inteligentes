@@ -9,6 +9,7 @@ import { ApiClient } from './api-client.js';
 import {
   announceToScreenReader,
   escapeHtml,
+  prefersReducedMotion,
   saveSelectedParkToStorage,
   showToast
 } from './ui.js';
@@ -146,15 +147,15 @@ function renderSelectedParkEmptyState(customTitle, customAddress) {
   const favBtn = document.getElementById('btn-toggle-favorite-park');
   const walkBtn = document.getElementById('btn-park-log-walk');
 
-  if (nameEl) nameEl.textContent = customTitle || 'Cargando parques desde OpenStreetMap...';
-  if (addrEl) addrEl.textContent = customAddress || 'Consultando parques públicos y áreas recreativas en tu radio actual.';
-  if (distEl) distEl.textContent = 'Distancia calculada por Haversine al recibir resultados de Overpass API.';
+  if (nameEl) nameEl.textContent = customTitle || 'Cargando parques cercanos…';
+  if (addrEl) addrEl.textContent = customAddress || 'Consultando parques públicos y áreas recreativas en tu zona.';
+  if (distEl) distEl.textContent = 'Distancia calculada automáticamente al recibir resultados.';
   if (tagsEl) tagsEl.innerHTML = '';
   if (favBtn) {
-    favBtn.textContent = 'Guardar Parque Favorito ☆';
+    favBtn.textContent = 'Favorito ☆';
     favBtn.setAttribute('aria-pressed', 'false');
   }
-  if (walkBtn) walkBtn.textContent = 'Registrar Caminata Ida y Vuelta';
+  if (walkBtn) walkBtn.textContent = 'Registrar caminata';
 }
 
 function createParkDivIcon(park, isSelected) {
@@ -162,13 +163,12 @@ function createParkDivIcon(park, isSelected) {
   if (park.accesible_silla_ruedas) classes.push('pai-park-pin--accessible');
   if (isSelected) classes.push('pai-park-pin--selected');
   const glyph = park.accesible_silla_ruedas ? '♿' : '🌳';
-  const size = isSelected ? 36 : 30;
   return window.L.divIcon({
     className: 'pai-park-pin-icon',
     html: `<span class="${classes.join(' ')}" aria-hidden="true">${glyph}</span>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -(size / 2)]
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -22]
   });
 }
 
@@ -176,9 +176,9 @@ function createUserDivIcon() {
   return window.L.divIcon({
     className: 'pai-user-pin-icon',
     html: '<span class="pai-user-pin" aria-hidden="true"></span>',
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    popupAnchor: [0, -12]
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -18]
   });
 }
 
@@ -272,7 +272,7 @@ function renderParksCatalog() {
 function setMapViewProgrammatically(lat, lng, zoom) {
   if (!mapState.leafletMap) return;
   mapState.isProgrammaticMove = true;
-  mapState.leafletMap.setView([lat, lng], zoom);
+  mapState.leafletMap.setView([lat, lng], zoom, { animate: !prefersReducedMotion() });
   window.setTimeout(() => {
     mapState.isProgrammaticMove = false;
   }, 600);
@@ -297,27 +297,34 @@ function selectPark(park, panMap = true) {
   if (nameEl) nameEl.textContent = park.nombre;
   if (addrEl) addrEl.textContent = park.direccion;
   if (distEl) {
-    distEl.textContent = `Distancia real: ${park.distancia_m} m (~${idaMin} min ida) • Ida y vuelta: ~${idaYVueltaMin} min`;
+    distEl.textContent = `A ${park.distancia_m} m (~${idaMin} min ida · ~${idaYVueltaMin} min ida y vuelta)`;
   }
   if (walkBtn) {
-    walkBtn.textContent = `Registrar Caminata Ida y Vuelta (+${idaYVueltaMin} min)`;
+    walkBtn.textContent = `Caminata (+${idaYVueltaMin} min)`;
   }
 
   if (tagsEl) {
     const labelsMap = {
       aparatos_ejercitadores: 'Ejercitadores',
       barras_calistenia: 'Calistenia',
-      bancas_descanso: 'Bancas y Sombra',
-      andador_peatonal: 'Andador Peatonal',
-      rampa_universal: 'Rampa Universal',
-      pista_trote: 'Pista de Trote'
+      bancas_descanso: 'Bancas y sombra',
+      andador_peatonal: 'Andador peatonal',
+      rampa_universal: 'Rampa universal',
+      pista_trote: 'Pista de trote'
+    };
+    const wheelchairLabels = {
+      yes: 'Accesible silla de ruedas',
+      limited: 'Accesibilidad parcial',
+      no: 'Accesibilidad limitada',
+      no_especificado: 'Accesibilidad sin confirmar'
     };
     const eqChips = (park.equipamiento || [])
       .map((tag) => `<span class="badge badge-info">${escapeHtml(labelsMap[tag] || tag)}</span>`)
       .join('');
+    const wcRaw = String(park.wheelchair || 'no_especificado').toLowerCase();
     const wcBadge = park.accesible_silla_ruedas
-      ? '<span class="badge badge-success">♿ Accesible Silla de Ruedas (OSM)</span>'
-      : `<span class="badge badge-info">Accesibilidad OSM: ${escapeHtml(park.wheelchair || 'no_especificado')}</span>`;
+      ? '<span class="badge badge-success">Accesible silla de ruedas</span>'
+      : `<span class="badge badge-info">${escapeHtml(wheelchairLabels[wcRaw] || 'Accesibilidad sin confirmar')}</span>`;
     tagsEl.innerHTML = wcBadge + eqChips;
   }
 
@@ -325,7 +332,7 @@ function selectPark(park, panMap = true) {
     const isFav =
       mapState.favoriteParkIds.includes(String(park.id)) ||
       mapState.favoriteParkIds.includes(String(park.osm_id));
-    favBtn.textContent = isFav ? 'Parque Favorito ★ (Guardado)' : 'Guardar Parque Favorito ☆';
+    favBtn.textContent = isFav ? 'En favoritos ★' : 'Favorito ☆';
     favBtn.setAttribute('aria-pressed', String(isFav));
   }
 
@@ -681,18 +688,21 @@ async function drawPedestrianRoute() {
   }
 
   mapState.isProgrammaticMove = true;
-  mapState.leafletMap.fitBounds(routeLine.getBounds(), { padding: [36, 36] });
+  mapState.leafletMap.fitBounds(routeLine.getBounds(), {
+    padding: [36, 36],
+    animate: !prefersReducedMotion()
+  });
   window.setTimeout(() => {
     mapState.isProgrammaticMove = false;
   }, 600);
 
   const distEl = document.getElementById('selected-park-distance');
   if (distEl) {
-    distEl.textContent = `Ruta peatonal de ida: ${distM} m (~${idaMin} min) • Ida y vuelta: ~${idaYVueltaMin} min`;
+    distEl.textContent = `Ruta peatonal: ${distM} m (~${idaMin} min ida · ~${idaYVueltaMin} min ida y vuelta)`;
   }
   const walkBtn = document.getElementById('btn-park-log-walk');
-  if (walkBtn) walkBtn.textContent = `Registrar Caminata Ida y Vuelta (+${idaYVueltaMin} min)`;
-  showToast(`Ruta trazada hacia ${park.nombre} (${distM} m • ~${idaYVueltaMin} min ida y vuelta).`, 'success');
+  if (walkBtn) walkBtn.textContent = `Caminata (+${idaYVueltaMin} min)`;
+  showToast(`Ruta trazada hacia ${park.nombre} (${distM} m · ~${idaYVueltaMin} min ida y vuelta).`, 'success');
 }
 
 async function logWalkToSelectedPark() {
@@ -701,7 +711,7 @@ async function logWalkToSelectedPark() {
   const walkMinutes = Math.max(5, Math.min(60, Number(mapState.selectedParkWalkMinutes || 12)));
   try {
     await ApiClient.mapa.registrarCaminata(park, walkMinutes);
-    showToast(`🚶 ¡Caminata de ${walkMinutes} min (ida y vuelta) en ${park.nombre} sumada a tu meta diaria!`, 'success');
+    showToast(`Caminata de ${walkMinutes} min en ${park.nombre} sumada a tu meta diaria.`, 'success');
   } catch (err) {
     showToast(err.message || 'No se pudo registrar la caminata en tu cuenta.', 'error');
   }
@@ -822,13 +832,13 @@ function bindParkEvents() {
             updateUserLocationMarker(lat, lng, null);
           }
           await fetchNearbyParks(lat, lng, DEFAULT_SEARCH_RADIUS);
-          showToast(`Ubicación centrada en: ${first.nombre || query}`, 'info');
+          showToast(`Ubicación centrada en ${first.nombre || query}.`, 'info');
         } else {
-          showToast('No se encontraron coincidencias en Nominatim / OpenStreetMap.', 'info');
+          showToast('No se encontraron coincidencias para esa dirección.', 'info');
         }
       } catch (err) {
         setMapLoadingIndicator(false);
-        showToast((err && err.message) || 'Error al buscar dirección en OpenStreetMap Nominatim.', 'error');
+        showToast((err && err.message) || 'No se pudo completar la búsqueda de dirección.', 'error');
       }
     });
   }
@@ -917,7 +927,8 @@ function bindParkEvents() {
       compartirLogro({
         titulo: `Parque recomendado: ${park.nombre}`,
         texto: `Te recomiendo hacer una pausa activa en ${park.nombre}${favTxt}, ubicado en ${park.direccion}${accTxt} (coords: ${latStr}, ${lngStr}).`,
-        url: `/parques?park=${encodeURIComponent(park.osm_id || park.id)}&lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}`
+        url: `/parques?park=${encodeURIComponent(park.osm_id || park.id)}&lat=${encodeURIComponent(latStr)}&lng=${encodeURIComponent(lngStr)}`,
+        modalTitle: 'Compartir parque'
       });
     });
   }

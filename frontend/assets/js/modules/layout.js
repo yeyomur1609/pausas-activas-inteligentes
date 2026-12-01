@@ -30,6 +30,19 @@ import {
 
 const floatingChatHistory = [];
 
+const NAV_ICONS = Object.freeze({
+  inicio:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>',
+  rutinas:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9.5 2h5"/></svg>',
+  parques:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  chatbot:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 1 1 17 0Z"/></svg>',
+  ajustes:
+    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'
+});
+
 export function detectActiveView() {
   const bodyView = document.body ? document.body.getAttribute('data-initial-view') : '';
   if (bodyView) return bodyView;
@@ -51,7 +64,8 @@ function buildBottomNavLink(href, label, viewKey, activeView, extraHtml = '') {
   const isActive = viewKey === activeView;
   const activeClass = isActive ? ' active' : '';
   const ariaCurrent = isActive ? ' aria-current="page"' : '';
-  return `<a href="${href}" class="bottom-nav-btn${activeClass}" data-nav-view="${viewKey}"${ariaCurrent}><span>${label}${extraHtml}</span></a>`;
+  const icon = NAV_ICONS[viewKey] || '';
+  return `<a href="${href}" class="bottom-nav-btn${activeClass}" data-nav-view="${viewKey}"${ariaCurrent}>${icon}<span class="bottom-nav-label">${label}${extraHtml}</span></a>`;
 }
 
 export function renderAppLayout({ activeView = detectActiveView(), includeFloatingChat = true } = {}) {
@@ -69,11 +83,11 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
           <h2 id="pwa-banner-title" class="module-card-title">Instala Pausas Activas Inteligentes</h2>
           <p id="pwa-banner-desc" class="module-card-desc">Úsala a pantalla completa en tu celular o computadora para acceder rápido a tus rutinas y parques.</p>
         </div>
-        <button type="button" id="btn-close-pwa-banner" class="btn btn-secondary btn-sm" aria-label="Cerrar recomendación">✕</button>
+        <button type="button" id="btn-close-pwa-banner" class="btn btn-secondary btn-icon-circle" aria-label="Cerrar recomendación">✕</button>
       </div>
       <div id="pwa-ios-steps" class="card mt-3 hidden">
         <p class="module-card-desc">
-          📲 <strong>En iPhone / iPad (Safari):</strong> 1) Pulsa el botón <strong>Compartir ⬆️</strong> en la barra de Safari.
+          <strong>En iPhone / iPad (Safari):</strong> 1) Pulsa el botón <strong>Compartir</strong> en la barra de Safari.
           2) Elige <strong>"Agregar a inicio"</strong>. 3) Pulsa <strong>"Agregar"</strong>.
         </p>
       </div>
@@ -92,7 +106,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         </div>
       </a>
       <div class="mobile-topbar-actions">
-        <a href="login.html" id="btn-open-auth-mobile" class="btn btn-primary btn-sm">Iniciar sesión</a>
+        <a href="login.html" id="btn-open-auth-mobile" class="btn btn-secondary btn-sm">Iniciar sesión</a>
       </div>
     </header>
   `;
@@ -119,8 +133,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         ${buildNavLink('rutinas.html', 'Rutinas', 'rutinas', activeView)}
         ${buildNavLink('parques.html', 'Parques', 'parques', activeView)}
         ${buildNavLink('chatbot.html', 'ActiBot', 'chatbot', activeView)}
-        ${buildNavLink('ajustes.html', 'Ajustes', 'ajustes', activeView, '<span id="nav-ajustes-dot" class="nav-amber-dot hidden" title="Verificación de correo pendiente"></span>')}
-        ${buildNavLink('legal.html', 'Legal', 'legal', activeView)}
+        ${buildNavLink('ajustes.html', 'Ajustes', 'ajustes', activeView, '<span id="nav-ajustes-dot" class="nav-amber-dot hidden" title="Verificación de correo pendiente"><span class="sr-only"> (correo pendiente de verificar)</span></span>')}
       </nav>
 
       <div class="sidebar-footer">
@@ -179,7 +192,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
           </div>
           <div class="mobile-topbar-actions">
             <a href="chatbot.html" class="btn btn-secondary btn-sm">Expandir</a>
-            <button type="button" id="btn-close-floating-chat" class="btn btn-secondary btn-sm" aria-label="Cerrar asistente flotante">✕</button>
+            <button type="button" id="btn-close-floating-chat" class="btn btn-secondary btn-icon-circle" aria-label="Cerrar asistente flotante">✕</button>
           </div>
         </header>
         <div id="floating-chat-messages" class="floating-chat-messages" aria-live="polite">
@@ -199,7 +212,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         </div>
         <form id="form-floating-chatbot" class="chat-input-bar">
           <div class="search-field-stack">
-            <label for="floating-chat-input" class="form-label form-label-compact">Pregunta rápida a ActiBot</label>
+            <label for="floating-chat-input" class="sr-only">Pregunta rápida a ActiBot</label>
             <input type="text" id="floating-chat-input" class="form-input" placeholder="Escribe tu consulta…" maxlength="400" required>
           </div>
           <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
@@ -214,10 +227,10 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
   const postShellHtml = `
     <nav class="mobile-bottom-nav" aria-label="Navegación inferior móvil">
       ${buildBottomNavLink('index.html', 'Inicio', 'inicio', activeView)}
-      ${buildBottomNavLink('parques.html', 'Parques', 'parques', activeView)}
       ${buildBottomNavLink('rutinas.html', 'Rutinas', 'rutinas', activeView)}
+      ${buildBottomNavLink('parques.html', 'Parques', 'parques', activeView)}
       ${buildBottomNavLink('chatbot.html', 'ActiBot', 'chatbot', activeView)}
-      ${buildBottomNavLink('ajustes.html', 'Ajustes', 'ajustes', activeView, ' <span id="nav-ajustes-dot-mobile" class="nav-amber-dot hidden"></span>')}
+      ${buildBottomNavLink('ajustes.html', 'Ajustes', 'ajustes', activeView, '<span id="nav-ajustes-dot-mobile" class="nav-amber-dot hidden" title="Verificación de correo pendiente"><span class="sr-only"> (correo pendiente de verificar)</span></span>')}
     </nav>
 
     ${floatingChatHtml}
@@ -226,7 +239,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
       <div id="a11y-widget-panel" class="a11y-widget-panel hidden" role="dialog" aria-modal="false" aria-labelledby="a11y-widget-title">
         <header class="a11y-widget-header">
           <h2 id="a11y-widget-title" class="a11y-widget-title">Accesibilidad Universal</h2>
-          <button type="button" id="btn-close-a11y-widget" class="btn btn-secondary btn-sm" aria-label="Cerrar panel de accesibilidad">✕</button>
+          <button type="button" id="btn-close-a11y-widget" class="btn btn-secondary btn-icon-circle" aria-label="Cerrar panel de accesibilidad">✕</button>
         </header>
         <div class="a11y-widget-group">
           <span id="a11y-widget-font-label" class="a11y-widget-group-label">Tamaño de fuente</span>
@@ -304,8 +317,10 @@ export function syncLayoutUserUI(user = getSessionUser()) {
     if (btnStartFreeNavbar) btnStartFreeNavbar.classList.add('hidden');
     if (btnLogoutSidebar) btnLogoutSidebar.classList.remove('hidden');
     if (btnOpenAuthMobile) {
-      btnOpenAuthMobile.textContent = 'Mi Perfil';
+      btnOpenAuthMobile.textContent = 'Mi perfil';
       btnOpenAuthMobile.setAttribute('href', 'ajustes.html');
+      btnOpenAuthMobile.classList.remove('btn-primary');
+      btnOpenAuthMobile.classList.add('btn-secondary');
     }
 
     const isVerified = Boolean(user.email_verificado);
@@ -332,13 +347,28 @@ export function syncLayoutUserUI(user = getSessionUser()) {
     if (btnStartFreeNavbar) btnStartFreeNavbar.classList.remove('hidden');
     if (btnLogoutSidebar) btnLogoutSidebar.classList.add('hidden');
     if (btnOpenAuthMobile) {
-      btnOpenAuthMobile.textContent = 'Iniciar Sesión';
+      btnOpenAuthMobile.textContent = 'Iniciar sesión';
       btnOpenAuthMobile.setAttribute('href', 'login.html');
+      btnOpenAuthMobile.classList.remove('btn-secondary');
+      btnOpenAuthMobile.classList.add('btn-primary');
     }
     if (unverifiedBanner) unverifiedBanner.classList.add('hidden');
     if (navAjustesDot) navAjustesDot.classList.add('hidden');
     if (navAjustesDotMobile) navAjustesDotMobile.classList.add('hidden');
   }
+}
+
+export function appendChatTypingIndicator(container) {
+  if (!container) return null;
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble chat-bubble-assistant chat-typing-bubble';
+  bubble.setAttribute('role', 'status');
+  bubble.setAttribute('aria-label', 'ActiBot está escribiendo');
+  bubble.innerHTML =
+    '<span class="chat-typing-dot" aria-hidden="true"></span><span class="chat-typing-dot" aria-hidden="true"></span><span class="chat-typing-dot" aria-hidden="true"></span>';
+  container.appendChild(bubble);
+  container.scrollTop = container.scrollHeight;
+  return bubble;
 }
 
 export function toggleFloatingChatDrawer(show, restoreFocus = false) {
@@ -407,6 +437,7 @@ function bindFloatingChatEvents() {
     const clean = String(userText || '').trim();
     if (!clean) return;
     appendChatBubbleToContainer(messagesList, clean, 'user', false);
+    const typingBubble = appendChatTypingIndicator(messagesList);
     const submitBtn = floatingForm ? floatingForm.querySelector('button[type="submit"]') : null;
     if (submitBtn) submitBtn.disabled = true;
 
@@ -414,13 +445,15 @@ function bindFloatingChatEvents() {
       const parkCtx = getSelectedParkFromStorage();
       const res = await ApiClient.chat.enviarMensaje(clean, parkCtx, floatingChatHistory.slice(-6));
       if (!res || !res.ok || !res.respuesta) {
-        throw new Error((res && res.error) || 'La API de Google Gemini no devolvió respuesta.');
+        throw new Error((res && res.error) || 'ActiBot no devolvió una respuesta en este momento.');
       }
       floatingChatHistory.push({ role: 'user', text: clean });
       floatingChatHistory.push({ role: 'model', text: String(res.respuesta) });
       if (floatingChatHistory.length > 6) floatingChatHistory.splice(0, floatingChatHistory.length - 6);
-      appendChatBubbleToContainer(messagesList, String(res.respuesta), 'assistant', true);
+      if (typingBubble) typingBubble.remove();
+      appendChatBubbleToContainer(messagesList, String(res.respuesta), 'assistant', false);
     } catch (err) {
+      if (typingBubble) typingBubble.remove();
       const msg = (err && err.message) || 'No se pudo consultar a ActiBot en este momento.';
       appendChatBubbleToContainer(messagesList, `No se pudo consultar a ActiBot: ${msg}`, 'error', false);
       showToast(msg, 'error');
@@ -517,21 +550,40 @@ export async function initPublicLegalPage() {
   applyA11yToDOM();
   document.body.classList.remove('auth-checking');
 
-  const user = await syncOptionalSession();
+  // Renderizar el shell de forma síncrona para evitar CLS durante la verificación de sesión
   renderAppLayout({
     activeView: 'legal',
-    includeFloatingChat: Boolean(user)
+    includeFloatingChat: false
   });
-
   applyA11yToDOM();
-  syncLayoutUserUI(user);
+  syncLayoutUserUI(null);
   bindA11yWidgetEvents();
   bindGlobalLayoutActions();
-  if (user) {
-    bindFloatingChatEvents();
-  }
   bindCookieBannerEvents();
   registerServiceWorker();
+
+  const updateLegalLinks = (signedIn) => {
+    const topBack = document.getElementById('legal-back-link');
+    const bottomBack = document.getElementById('legal-bottom-back-link');
+    const ajustesCta = document.getElementById('legal-ajustes-cta');
+    if (topBack) {
+      topBack.setAttribute('href', signedIn ? 'index.html' : 'login.html');
+      topBack.textContent = signedIn ? '← Volver al inicio' : '← Volver a iniciar sesión';
+    }
+    if (bottomBack) {
+      bottomBack.setAttribute('href', signedIn ? 'index.html' : 'login.html');
+      bottomBack.textContent = signedIn ? 'Volver al inicio' : 'Volver a iniciar sesión';
+    }
+    if (ajustesCta) {
+      ajustesCta.classList.toggle('hidden', !signedIn);
+    }
+  };
+
+  updateLegalLinks(Boolean(getSessionUser()));
+
+  const user = await syncOptionalSession();
+  syncLayoutUserUI(user);
+  updateLegalLinks(Boolean(user));
 }
 
 export function initError404Page() {

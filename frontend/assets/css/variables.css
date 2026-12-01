@@ -1,6 +1,6 @@
 /* ==========================================================================
    TIPOGRAFÍAS AUTOALOJADAS (100% OFFLINE PWA + CSP 'self')
-   Atkinson Hyperlegible (Modo Alta Legibilidad) + IBM Plex Mono (Respaldo tabular)
+   Atkinson Hyperlegible (Modo Alta Legibilidad) + IBM Plex Mono (Código/URLs)
    ========================================================================== */
 
 @font-face {
@@ -81,7 +81,7 @@
   /* ==========================================================================
      APPLE HIG DESIGN TOKENS — MODO CLARO (WCAG 2.2 AA VERIFICADO)
      Lienzo sereno (#F5F5F7), tarjetas blanco puro (#FFFFFF), bordes hairline,
-     acento principal Apple Blue (#0071E3 / #0066CC texto) y bienestar Teal (#0F766E)
+     acento principal Apple Blue (#0071E3 / #0058B0 texto) y bienestar Teal (#0F766E)
      ========================================================================== */
 
   /* Lienzo neutro y texto de alta claridad */
@@ -90,7 +90,7 @@
   --color-60-overlay: rgba(15, 23, 42, 0.38);
   --color-60-text: #1d1d1f;
   --color-60-text-secondary: #424245;
-  --color-60-text-muted: #5e5e63;
+  --color-60-text-muted: #58585d;
 
   /* Acento secundario de bienestar ergonómico y naturaleza (Teal profundo >= 5.4:1) */
   --color-eucalyptus: #0f766e;
@@ -98,24 +98,26 @@
   --color-eucalyptus-ink: #ffffff;
   --color-eucalyptus-soft: #ebf7f5;
   --color-eucalyptus-soft-hover: #dcf0ec;
-  --color-eucalyptus-border: rgba(15, 118, 110, 0.24);
+  --color-eucalyptus-border: rgba(15, 118, 110, 0.42);
 
-  /* Superficies elevadas, materiales translúcidos y bordes hairline */
+  /* Superficies elevadas, materiales translúcidos (>= 0.90 alpha para >= 5:1 sobre mapas) y bordes */
   --color-30-surface: #ffffff;
   --color-30-surface-elevated: #f5f5f7;
   --color-30-surface-hover: #efeff4;
   --color-30-nav: #ffffff;
-  --color-30-bar: rgba(255, 255, 255, 0.78);
+  --color-30-bar: rgba(255, 255, 255, 0.9);
   --color-30-border: rgba(15, 23, 42, 0.08);
   --color-30-border-strong: #76767a;
   --color-30-text: #1d1d1f;
-  --color-30-text-muted: #5e5e63;
+  --color-30-text-muted: #58585d;
   --input-bg: #ffffff;
-  --segmented-track: rgba(118, 118, 128, 0.12);
+  --segmented-track: rgba(118, 118, 128, 0.14);
   --segmented-active-bg: #ffffff;
-  --segmented-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --switch-track-off: #d1d1d6;
+  --segmented-active-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* Switch OFF track #8E8E93 >= 3.26:1 contra thumb #FFFFFF y >= 3.3:1 contra #FFFFFF */
+  --switch-track-off: #8e8e93;
   --switch-thumb: #ffffff;
+  --progress-fill: #0071e3;
 
   /* Acento principal Apple Blue (Botones #0071E3 = 4.70:1 con #FFF; enlaces #0058B0 = 6.75:1) */
   --color-10-accent: #0071e3;
@@ -124,10 +126,9 @@
   --color-10-accent-ink: #ffffff;
   --color-10-accent-text: #0058b0;
   --color-link-hover: #00438a;
-  --color-10-coral-text: #0058b0;
   --color-10-accent-soft: rgba(0, 113, 227, 0.1);
   --color-10-accent-soft-hover: rgba(0, 113, 227, 0.16);
-  --color-10-accent-border: rgba(0, 113, 227, 0.28);
+  --color-10-accent-border: #0058b0;
   --color-10-focus: #0071e3;
   --color-10-focus-halo: #ffffff;
 
@@ -171,17 +172,17 @@
   --text-muted: var(--color-60-text-muted);
   --text-inverse: #ffffff;
 
-  /* Estados semánticos Apple HIG WCAG AA */
+  /* Estados semánticos Apple HIG WCAG AA (incluyendo bordes >= 3:1 para botones destructivos) */
   --color-success: #0d684c;
   --color-success-bg: #eaf7f1;
-  --border-success: rgba(13, 104, 76, 0.24);
+  --border-success: rgba(13, 104, 76, 0.42);
   --color-warning: #8a4b00;
   --color-warning-bg: #fef6e7;
-  --border-warning: rgba(138, 75, 0, 0.26);
+  --border-warning: rgba(138, 75, 0, 0.44);
   --color-danger: #c41e25;
   --color-danger-bg: #fff1f1;
   --color-danger-hover: #ffe2e2;
-  --border-danger: rgba(196, 30, 37, 0.28);
+  --border-danger: #c41e25;
   --color-info: var(--color-10-accent-text);
   --color-info-bg: var(--color-10-accent-soft);
   --border-info: var(--color-10-accent-border);
@@ -208,7 +209,6 @@ body {
 :root {
   /* Geometría Apple HIG y áreas táctiles WCAG 2.5.5 (>= 44px / 2.75rem) */
   --touch-min: 2.75rem;
-  --sidebar-width: 17.5rem;
   --bottom-nav-height: 4.35rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -230,52 +230,52 @@ html:has(body.tema-oscuro) {
 }
 
 /* ==========================================================================
-   MODO OSCURO ESTILO APPLE (iOS / macOS Dark Mode — WCAG 2.2 AA)
+   MODO OSCURO ESTILO APPLE (iOS / macOS Dark Mode — WCAG 2.2 AA VERIFICADO)
    ========================================================================== */
 body.tema-oscuro {
   color-scheme: dark;
 
   --color-60-bg: #0c0c0e;
   --color-60-bg-subtle: #141416;
-  --color-60-overlay: rgba(0, 0, 0, 0.68);
+  --color-60-overlay: rgba(0, 0, 0, 0.7);
   --color-60-text: #f5f5f7;
-  --color-60-text-secondary: #d1d1d6;
-  --color-60-text-muted: #a1a1a6;
+  --color-60-text-secondary: #d4d4da;
+  --color-60-text-muted: #b4b4ba;
 
   --color-eucalyptus: #2dd4bf;
   --color-eucalyptus-deep: #14b8a6;
   --color-eucalyptus-ink: #071917;
-  --color-eucalyptus-soft: rgba(45, 212, 191, 0.14);
-  --color-eucalyptus-soft-hover: rgba(45, 212, 191, 0.22);
-  --color-eucalyptus-border: rgba(45, 212, 191, 0.34);
+  --color-eucalyptus-soft: #122d2b;
+  --color-eucalyptus-soft-hover: #183b38;
+  --color-eucalyptus-border: #2dd4bf;
 
   --color-30-surface: #1c1c1e;
   --color-30-surface-elevated: #262629;
   --color-30-surface-hover: #313135;
   --color-30-nav: #161618;
-  --color-30-bar: rgba(24, 24, 27, 0.78);
-  --color-30-border: rgba(255, 255, 255, 0.1);
+  --color-30-bar: rgba(24, 24, 27, 0.92);
+  --color-30-border: rgba(255, 255, 255, 0.11);
   --color-30-border-strong: #8e8e93;
   --color-30-text: #f5f5f7;
-  --color-30-text-muted: #a1a1a6;
+  --color-30-text-muted: #b4b4ba;
   --input-bg: #141416;
-  --segmented-track: rgba(118, 118, 128, 0.26);
+  --segmented-track: #2c2c2e;
   --segmented-active-bg: #3a3a3c;
   --segmented-active-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --switch-track-off: #39393d;
+  --switch-track-off: #3a3a3c;
   --switch-thumb: #ffffff;
+  --progress-fill: #4da6ff;
 
   --color-10-accent: #0071e3;
   --color-10-accent-deep: #005ec2;
   --color-10-accent-hover: #0062c8;
   --color-10-accent-ink: #ffffff;
-  --color-10-accent-text: #60b0ff;
-  --color-link-hover: #8fc8ff;
-  --color-10-coral-text: #60b0ff;
-  --color-10-accent-soft: rgba(41, 151, 255, 0.16);
-  --color-10-accent-soft-hover: rgba(41, 151, 255, 0.24);
-  --color-10-accent-border: rgba(77, 166, 255, 0.36);
-  --color-10-focus: #66b2ff;
+  --color-10-accent-text: #7cc0ff;
+  --color-link-hover: #a6d5ff;
+  --color-10-accent-soft: #132940;
+  --color-10-accent-soft-hover: #193654;
+  --color-10-accent-border: #7cc0ff;
+  --color-10-focus: #7cc0ff;
   --color-10-focus-halo: #0c0c0e;
 
   --bg-primary: var(--color-60-bg);
@@ -299,7 +299,7 @@ body.tema-oscuro {
   --accent-primary-hover: var(--color-10-accent-hover);
   --accent-ink: var(--color-10-accent-ink);
   --accent-secondary: var(--color-eucalyptus);
-  --accent-glow: rgba(0, 113, 227, 0.3);
+  --accent-glow: rgba(0, 113, 227, 0.32);
 
   --nav-active-bg: var(--color-10-accent-soft);
   --bottom-nav-active-bg: var(--color-10-accent-soft);
@@ -315,16 +315,17 @@ body.tema-oscuro {
   --text-muted: var(--color-60-text-muted);
   --text-inverse: #0c0c0e;
 
-  --color-success: #4cd9a0;
-  --color-success-bg: rgba(48, 209, 88, 0.15);
-  --border-success: rgba(76, 217, 160, 0.34);
-  --color-warning: #ffd466;
-  --color-warning-bg: rgba(255, 214, 10, 0.14);
-  --border-warning: rgba(255, 212, 102, 0.36);
-  --color-danger: #ff7b74;
-  --color-danger-bg: rgba(255, 69, 58, 0.16);
-  --color-danger-hover: rgba(255, 69, 58, 0.25);
-  --border-danger: rgba(255, 123, 116, 0.42);
+  /* Fondos semánticos opacos en modo oscuro para contraste >= 5:1 garantizado al apilar badges */
+  --color-success: #5ce6ae;
+  --color-success-bg: #112a21;
+  --border-success: #38a87c;
+  --color-warning: #ffd670;
+  --color-warning-bg: #2c220b;
+  --border-warning: #c89b32;
+  --color-danger: #ff948e;
+  --color-danger-bg: #331616;
+  --color-danger-hover: #451e1e;
+  --border-danger: #ff948e;
   --color-info: var(--color-10-accent-text);
   --color-info-bg: var(--color-10-accent-soft);
   --border-info: var(--color-10-accent-border);

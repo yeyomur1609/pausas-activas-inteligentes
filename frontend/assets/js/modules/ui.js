@@ -102,10 +102,26 @@ export function showToast(message, type = 'info') {
     toast.setAttribute('aria-live', 'polite');
   }
 
-  if (toastTimeoutId) clearTimeout(toastTimeoutId);
-  toastTimeoutId = window.setTimeout(() => {
-    toast.classList.add('hidden');
-  }, 4200);
+  const scheduleHide = () => {
+    if (toastTimeoutId) clearTimeout(toastTimeoutId);
+    toastTimeoutId = window.setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 4400);
+  };
+
+  if (!toast.dataset.hoverBound) {
+    toast.dataset.hoverBound = '1';
+    toast.addEventListener('mouseenter', () => {
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+    });
+    toast.addEventListener('mouseleave', scheduleHide);
+    toast.addEventListener('click', () => {
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toast.classList.add('hidden');
+    });
+  }
+
+  scheduleHide();
 }
 
 export function getFocusableElements(container) {
@@ -291,6 +307,9 @@ export function applyA11yToDOM() {
   const fabActiBot = document.getElementById('btn-fab-actibot');
   if (fabActiBot) {
     fabActiBot.classList.toggle('hidden', !a11yState.chatbot_habilitado);
+    if (!a11yState.chatbot_habilitado) {
+      fabActiBot.setAttribute('aria-expanded', 'false');
+    }
   }
   if (!a11yState.chatbot_habilitado) {
     const drawer = document.getElementById('floating-chat-drawer');
@@ -321,6 +340,8 @@ export function toggleA11yWidgetPanel(show, restoreFocus = false) {
     lastFocusedBeforeWidget = document.activeElement;
     const chatDrawer = document.getElementById('floating-chat-drawer');
     if (chatDrawer) chatDrawer.classList.add('hidden');
+    const fabActiBot = document.getElementById('btn-fab-actibot');
+    if (fabActiBot) fabActiBot.setAttribute('aria-expanded', 'false');
     panel.classList.remove('hidden');
     toggleBtn.setAttribute('aria-expanded', 'true');
     const firstFontBtn = panel.querySelector('[data-a11y-font-size]');
@@ -432,6 +453,7 @@ export function bindA11yWidgetEvents() {
     if (handleHorizontalArrowNav(e, '[data-hero-mode]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-bento-cadence]', false)) return;
     if (handleHorizontalArrowNav(e, '[data-bento-posture]', false)) return;
+    if (handleHorizontalArrowNav(e, '[data-routine-posture]', true)) return;
     if (handleHorizontalArrowNav(e, '[data-preview60-topic]', false)) return;
   });
 }
@@ -529,7 +551,7 @@ export function exportHistoryRowsToCSV(rows) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 
-  showToast('📥 Historial exportado en formato CSV.', 'success');
+  showToast('Historial exportado en formato CSV.', 'success');
 }
 
 export function scheduleErgonomicReminderTimer(isBusyFn = null) {
@@ -540,7 +562,7 @@ export function scheduleErgonomicReminderTimer(isBusyFn = null) {
   reminderIntervalId = window.setInterval(() => {
     if (typeof isBusyFn === 'function' && isBusyFn()) return;
 
-    showToast(`⏰ ¡Hora de tu pausa ergonómica! Llevas ${freqMinutes} minutos concentrado.`, 'info');
+    showToast(`Hora de tu pausa ergonómica: llevas ${freqMinutes} minutos concentrado.`, 'info');
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
         new Notification('Pausas Activas Inteligentes', {
