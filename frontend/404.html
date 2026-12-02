@@ -22,18 +22,27 @@
 </head>
 <body data-initial-view="404">
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="login-topbar" aria-label="Navegación superior">
+    <div class="login-topbar-inner">
+      <a href="index.html" class="brand-box brand-link" aria-label="Volver al inicio de Pausas Activas Inteligentes">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="public/logo.svg" alt="" class="brand-logo-img">
+        </div>
+        <div>
+          <p class="brand-title">Pausas Activas Inteligentes</p>
+          <p class="brand-subtitle">Bienestar ergonómico</p>
+        </div>
+      </a>
+      <div class="login-topbar-actions">
+        <a href="legal.html" class="login-topbar-link">Aviso legal</a>
+      </div>
+    </div>
+  </header>
+
   <main id="main-content" class="app-main" tabindex="-1">
     <div class="error-404-shell">
       <section class="hero-banner error-404-card" aria-labelledby="heading-404">
-        <a href="index.html" class="auth-gate-brand brand-link" aria-label="Volver al inicio de Pausas Activas Inteligentes">
-          <div class="brand-logo" aria-hidden="true">
-            <img src="public/logo.svg" alt="" class="brand-logo-img">
-          </div>
-          <div>
-            <p class="brand-title">Pausas Activas Inteligentes</p>
-            <p class="brand-subtitle">Bienestar ergonómico</p>
-          </div>
-        </a>
         <p class="error-404-code" aria-hidden="true">404</p>
         <h1 id="heading-404" class="hero-title" tabindex="-1">No pudimos encontrar esta página</h1>
         <p class="hero-description">
@@ -85,11 +94,11 @@
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-motion" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="reducir_movimiento">
-          <span>Pausar animaciones</span>
+          <span>Reducir animaciones</span>
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-          <span>Tema claro</span>
+          <span>Modo claro</span>
           <span class="a11y-switch-badge" aria-hidden="true">Sí</span>
         </button>
         <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">
@@ -102,7 +111,7 @@
       </div>
     </div>
     <button type="button" id="btn-a11y-widget-toggle" class="a11y-fab-btn" aria-expanded="false" aria-controls="a11y-widget-panel" aria-label="Abrir panel de accesibilidad universal">
-      <span aria-hidden="true">♿</span>
+      <svg class="a11y-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M5 10h14"/><path d="m12 10-2 9"/><path d="m12 10 2 9"/></svg>
       <span>Accesibilidad</span>
     </button>
   </aside>

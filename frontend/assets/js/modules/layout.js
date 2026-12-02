@@ -156,7 +156,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
   unverifiedBanner.setAttribute('aria-live', 'polite');
   unverifiedBanner.innerHTML = `
     <p id="unverified-banner-text" class="module-card-desc">
-      ⚠️ Tu correo aún no está confirmado. Tienes 7 días antes de que la cuenta se elimine automáticamente.
+      Tu correo aún no está confirmado. Tienes 7 días antes de que la cuenta se elimine automáticamente.
     </p>
     <a href="ajustes.html" class="btn btn-secondary btn-sm">Confirmar o reenviar en Ajustes →</a>
   `;
@@ -260,10 +260,10 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
             <span>Subrayar enlaces</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
           </button>
           <button type="button" id="widget-switch-motion" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="reducir_movimiento">
-            <span>Pausar animaciones</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
+            <span>Reducir animaciones</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
           </button>
           <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-            <span>Tema claro</span><span class="a11y-switch-badge" aria-hidden="true">Sí</span>
+            <span>Modo claro</span><span class="a11y-switch-badge" aria-hidden="true">Sí</span>
           </button>
           <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">
             <span>Modo sentado / silla</span><span class="a11y-switch-badge" aria-hidden="true">No</span>
@@ -274,7 +274,7 @@ export function renderAppLayout({ activeView = detectActiveView(), includeFloati
         </div>
       </div>
       <button type="button" id="btn-a11y-widget-toggle" class="a11y-fab-btn" aria-expanded="false" aria-controls="a11y-widget-panel" aria-label="Abrir panel de accesibilidad universal">
-        <span aria-hidden="true">♿</span><span>Accesibilidad</span>
+        <svg class="a11y-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M5 10h14"/><path d="m12 10-2 9"/><path d="m12 10 2 9"/></svg><span>Accesibilidad</span>
       </button>
     </aside>
 
@@ -304,6 +304,12 @@ export function syncLayoutUserUI(user = getSessionUser()) {
   const unverifiedBannerText = document.getElementById('unverified-banner-text');
   const navAjustesDot = document.getElementById('nav-ajustes-dot');
   const navAjustesDotMobile = document.getElementById('nav-ajustes-dot-mobile');
+  const isGuestLegal = !user && detectActiveView() === 'legal';
+  const desktopNav = document.querySelector('.saas-navbar .sidebar-nav');
+  const mobileBottomNav = document.querySelector('.mobile-bottom-nav');
+
+  if (desktopNav) desktopNav.classList.toggle('hidden', isGuestLegal);
+  if (mobileBottomNav) mobileBottomNav.classList.toggle('hidden', isGuestLegal);
 
   renderBrandAvatarAndPhotoPreview();
 
@@ -333,7 +339,7 @@ export function syncLayoutUserUI(user = getSessionUser()) {
       const horas = user.horas_restantes_verificacion ?? 168;
       if (unverifiedBanner) unverifiedBanner.classList.remove('hidden');
       if (unverifiedBannerText) {
-        unverifiedBannerText.textContent = `⚠️ Tu correo (${user.email}) aún no está confirmado. Te quedan ${dias} día(s) (${horas} h) antes de que la cuenta no verificada se elimine automáticamente.`;
+        unverifiedBannerText.textContent = `Tu correo (${user.email}) aún no está confirmado. Te quedan ${dias} día(s) (${horas} h) antes de que la cuenta no verificada se elimine automáticamente.`;
       }
       if (navAjustesDot) navAjustesDot.classList.remove('hidden');
       if (navAjustesDotMobile) navAjustesDotMobile.classList.remove('hidden');

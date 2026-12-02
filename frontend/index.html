@@ -82,38 +82,39 @@
               <span class="saas-chrome-dot" aria-hidden="true"></span>
               <span id="hero-timer-heading-label">Pausa guiada · 2 min</span>
             </span>
-            <span id="hero-timer-status-badge" class="badge badge-info">Listo · 02:00</span>
-          </div>
-
-          <div class="hero-timer-controls-stack">
-            <div class="saas-mockup-mode-pills hero-duration-pills" role="group" aria-label="Seleccionar duración de la pausa">
-              <button type="button" class="saas-mini-pill" data-hero-duration="60" aria-pressed="false">60s</button>
-              <button type="button" class="saas-mini-pill active" data-hero-duration="120" aria-pressed="true">2m</button>
-            </div>
-
-            <div class="saas-mockup-mode-pills" role="group" aria-label="Seleccionar zona de enfoque de la pausa">
-              <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y trapecios</button>
-              <button type="button" class="saas-mini-pill" data-hero-mode="eyes" aria-pressed="false">Vista y enfoque</button>
-              <button type="button" class="saas-mini-pill" data-hero-mode="wrists" aria-pressed="false">Muñecas y espalda</button>
+            <div class="hero-chrome-right">
+              <div class="saas-mockup-mode-pills hero-duration-pills" role="group" aria-label="Seleccionar duración de la pausa">
+                <button type="button" class="saas-mini-pill" data-hero-duration="60" aria-pressed="false">60s</button>
+                <button type="button" class="saas-mini-pill active" data-hero-duration="120" aria-pressed="true">2m</button>
+              </div>
+              <span id="hero-timer-status-badge" class="badge badge-info">Listo · 02:00</span>
             </div>
           </div>
 
-          <div class="saas-dial-stage">
-            <div id="hero-timer-dial" class="saas-dial-ring" role="timer" aria-label="Cuenta regresiva de pausa activa">
-              <span id="hero-timer-digits" class="saas-dial-digits">02:00</span>
+          <div class="saas-mockup-mode-pills hero-zone-pills" role="group" aria-label="Seleccionar zona de enfoque de la pausa">
+            <button type="button" class="saas-mini-pill active" data-hero-mode="neck" aria-pressed="true">Cuello y trapecios</button>
+            <button type="button" class="saas-mini-pill" data-hero-mode="eyes" aria-pressed="false">Vista y enfoque</button>
+            <button type="button" class="saas-mini-pill" data-hero-mode="wrists" aria-pressed="false">Muñecas y espalda</button>
+          </div>
+
+          <div class="hero-timer-live-row">
+            <div class="saas-dial-stage">
+              <div id="hero-timer-dial" class="saas-dial-ring" role="timer" aria-label="Cuenta regresiva de pausa activa">
+                <span id="hero-timer-digits" class="saas-dial-digits">02:00</span>
+              </div>
+              <span id="hero-timer-breath" class="saas-dial-cue">Inhala 4s · Exhala 6s</span>
             </div>
-            <span id="hero-timer-breath" class="saas-dial-cue">Inhala 4s · Exhala 6s</span>
+
+            <div class="saas-mockup-step-box" aria-live="polite">
+              <span id="hero-timer-step-badge" class="badge badge-info">Fase 1 de 3 · 40s</span>
+              <strong id="hero-timer-step-title">Retracción Cervical y Trapecio</strong>
+              <p id="hero-timer-step-desc" class="stat-label">
+                Lleva la barbilla suavemente hacia atrás, relaja ambos hombros e inclina la cabeza de lado a lado.
+              </p>
+            </div>
           </div>
 
           <progress id="hero-timer-progress" class="csp-progress saas-progress" max="120" value="0" aria-label="Progreso de la pausa guiada" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"></progress>
-
-          <div class="saas-mockup-step-box" aria-live="polite">
-            <span id="hero-timer-step-badge" class="badge badge-info">Fase 1 de 3 · 40s</span>
-            <strong id="hero-timer-step-title">Retracción Cervical y Trapecio</strong>
-            <p id="hero-timer-step-desc" class="stat-label">
-              Lleva la barbilla suavemente hacia atrás, relaja ambos hombros e inclina la cabeza de lado a lado.
-            </p>
-          </div>
 
           <div id="hero-timer-phases-list" class="saas-60s-phase-list" role="group" aria-label="Fases de la pausa activa">
             <button type="button" class="saas-60s-phase-item active" data-hero-phase="0" aria-current="step">
@@ -148,7 +149,7 @@
             </div>
             <div class="hero-cta-group">
               <button type="button" id="btn-share-hero-timer" class="btn btn-eucalyptus btn-sm">Compartir logro</button>
-              <a href="rutinas.html" class="btn btn-primary btn-sm">Ver rutinas</a>
+              <a href="rutinas.html" class="btn btn-secondary btn-sm">Ver rutinas</a>
             </div>
           </div>
         </div>

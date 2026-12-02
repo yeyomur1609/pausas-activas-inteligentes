@@ -265,7 +265,10 @@
 
   <footer class="login-footer" aria-label="Información institucional y legal">
     <p>Pausas Activas Inteligentes · Estándar WCAG 2.2 AA · Santa Catarina, Nuevo León</p>
-    <a href="legal.html">Aviso de Privacidad · Descargo Médico</a>
+    <div class="app-footer-links">
+      <a href="legal.html">Aviso de Privacidad · Descargo Médico</a>
+      <button type="button" id="btn-footer-open-a11y" class="btn btn-secondary btn-sm">Panel de Accesibilidad</button>
+    </div>
   </footer>
 
   <!-- Widget Flotante Discreto de Accesibilidad Universal (WCAG 2.2 AA) -->
@@ -297,11 +300,11 @@
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-motion" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="reducir_movimiento">
-          <span>Pausar animaciones</span>
+          <span>Reducir animaciones</span>
           <span class="a11y-switch-badge" aria-hidden="true">No</span>
         </button>
         <button type="button" id="widget-switch-theme" class="a11y-switch-btn" role="switch" aria-checked="true" data-a11y-toggle="tema_claro">
-          <span>Tema claro</span>
+          <span>Modo claro</span>
           <span class="a11y-switch-badge" aria-hidden="true">Sí</span>
         </button>
         <button type="button" id="widget-switch-seated" class="a11y-switch-btn" role="switch" aria-checked="false" data-a11y-toggle="modo_sentado">
@@ -314,7 +317,7 @@
       </div>
     </div>
     <button type="button" id="btn-a11y-widget-toggle" class="a11y-fab-btn" aria-expanded="false" aria-controls="a11y-widget-panel" aria-label="Abrir panel de accesibilidad universal">
-      <span aria-hidden="true">♿</span>
+      <svg class="a11y-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M5 10h14"/><path d="m12 10-2 9"/><path d="m12 10 2 9"/></svg>
       <span>Accesibilidad</span>
     </button>
   </aside>

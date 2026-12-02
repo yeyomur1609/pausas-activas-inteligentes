@@ -298,6 +298,7 @@ body.a11y-alto-contraste {
 
 :is(body.a11y-high-contrast, body.a11y-alto-contraste) .skeleton-block {
   background-image: none !important;
+  animation: none !important;
   border: 1px solid #ffffff;
 }
 
@@ -414,7 +415,8 @@ body.a11y-reducir-movimiento *::after {
 }
 
 body[data-initial-view="login"] .a11y-floating-widget,
-body[data-initial-view="404"] .a11y-floating-widget {
+body[data-initial-view="404"] .a11y-floating-widget,
+body:has(.mobile-bottom-nav.hidden) .a11y-floating-widget {
   bottom: 1.15rem;
 }
 

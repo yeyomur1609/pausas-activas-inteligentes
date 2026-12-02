@@ -4,7 +4,7 @@
  * - Estrategia Network-First para vistas HTML (excluyendo /api/ y peticiones *.php)
  */
 
-const CACHE_NAME = 'pai-static-v46';
+const CACHE_NAME = 'pai-static-v47';
 const STATIC_ASSETS = [
   './',
   './index.html',

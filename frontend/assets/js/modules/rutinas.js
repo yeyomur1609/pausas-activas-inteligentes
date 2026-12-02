@@ -259,7 +259,7 @@ function renderRoutinesCatalog() {
             <h2 class="module-card-title mt-3">${escapeHtml(r.titulo)}</h2>
             <p class="module-card-desc">${escapeHtml(r.descripcion)}</p>
           </div>
-          <button type="button" class="btn btn-primary btn-block" data-start-routine-id="${Number(r.id)}">
+          <button type="button" class="btn btn-secondary btn-block" data-start-routine-id="${Number(r.id)}">
             Comenzar rutina
           </button>
         </article>

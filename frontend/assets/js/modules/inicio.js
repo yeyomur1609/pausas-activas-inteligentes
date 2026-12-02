@@ -429,7 +429,12 @@ function bindCommunityWallEvents() {
     if (!formPost) return;
     const willShow = typeof open === 'boolean' ? open : formPost.classList.contains('hidden');
     formPost.classList.toggle('hidden', !willShow);
-    if (btnToggleComposer) btnToggleComposer.setAttribute('aria-expanded', String(willShow));
+    if (btnToggleComposer) {
+      btnToggleComposer.setAttribute('aria-expanded', String(willShow));
+      btnToggleComposer.textContent = willShow ? 'Cerrar' : 'Publicar';
+      btnToggleComposer.classList.toggle('btn-primary', !willShow);
+      btnToggleComposer.classList.toggle('btn-secondary', willShow);
+    }
     if (willShow) {
       syncCommunityComposerPrivacyHint();
       if (titleInput) titleInput.focus();
@@ -537,8 +542,17 @@ function bindCommunityWallEvents() {
   if (historyContainer) {
     historyContainer.addEventListener('click', async (e) => {
       if (e.target.closest('[data-action="retry-telemetry-history"]')) {
-        await refreshTelemetryDashboard({ showSkeleton: true });
-        announceToScreenReader('Actualizando historial de pausas.');
+        announceToScreenReader('Actualizando historial de pausas…');
+        const ok = await refreshTelemetryDashboard({ showSkeleton: true });
+        if (ok) {
+          announceToScreenReader('Historial de pausas actualizado.');
+          const exportBtn = document.getElementById('btn-export-csv-home');
+          if (exportBtn) exportBtn.focus();
+        } else {
+          announceToScreenReader('No se pudo cargar tu historial.');
+          const retryBtn = historyContainer.querySelector('[data-action="retry-telemetry-history"]');
+          if (retryBtn) retryBtn.focus();
+        }
       }
     });
   }
@@ -546,6 +560,7 @@ function bindCommunityWallEvents() {
   if (feedContainer) {
     feedContainer.addEventListener('click', async (e) => {
       if (e.target.closest('[data-action="retry-community-feed"]')) {
+        announceToScreenReader('Actualizando actividad de la comunidad…');
         await loadCommunityFeed(communityState.offset, { announce: true });
         if (btnRefresh) btnRefresh.focus();
         return;
@@ -619,11 +634,13 @@ async function refreshTelemetryDashboard({ showSkeleton = false } = {}) {
     } else {
       renderUserHistory(remoteHistory);
     }
+    return true;
   } catch (err) {
     renderStatsBar({ racha_actual: 0, racha_maxima: 0, total_pausas: 0, minutos_totales: 0 });
     renderUserHistory([], {
       error: (err && err.message) || 'No pudimos conectar con el servidor para sincronizar tu historial.'
     });
+    return false;
   }
 }
 
@@ -945,6 +962,19 @@ function initInteractiveSaaSWidgets() {
     }, 1000);
   }
 
+  let heroChimeManuallyToggled = false;
+  if (chkHeroChime) {
+    chkHeroChime.checked = Boolean(a11yState.alertas_sonoras);
+    chkHeroChime.addEventListener('change', () => {
+      heroChimeManuallyToggled = true;
+    });
+    onA11yChange(() => {
+      if (!heroChimeManuallyToggled) {
+        chkHeroChime.checked = Boolean(a11yState.alertas_sonoras);
+      }
+    });
+  }
+
   if (heroCard) {
     document.querySelectorAll('[data-hero-duration]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1020,8 +1050,9 @@ function initInteractiveSaaSWidgets() {
     if (btnHeroTry60) {
       btnHeroTry60.addEventListener('click', () => {
         resetHero(s.heroMode, 60);
-        heroCard.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+        heroCard.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
         startHero();
+        if (btnHeroToggle) btnHeroToggle.focus({ preventScroll: true });
       });
     }
 
@@ -1054,21 +1085,34 @@ function initInteractiveSaaSWidgets() {
   });
 
   const bentoStretchList = document.getElementById('bento-stretch-list');
+  const renderBentoStretches = (postureKey) => {
+    const safeKey = postureKey === 'sentado' ? 'sentado' : 'pie';
+    setPill('[data-bento-posture]', 'data-bento-posture', safeKey);
+    if (!bentoStretchList) return;
+    const items = BENTO_STRETCHES[safeKey] || BENTO_STRETCHES.pie;
+    bentoStretchList.innerHTML = items
+      .map(
+        (item) => `
+        <div class="bento-micro-row">
+          <span><strong>${escapeHtml(item.title)}</strong><br><span class="stat-label">${escapeHtml(item.desc)}</span></span>
+          <span class="badge badge-info">${escapeHtml(item.duration)}</span>
+        </div>`
+      )
+      .join('');
+  };
+
+  let bentoPostureManuallyToggled = false;
+  renderBentoStretches(a11yState.modo_sentado ? 'sentado' : 'pie');
+  onA11yChange(() => {
+    if (!bentoPostureManuallyToggled) {
+      renderBentoStretches(a11yState.modo_sentado ? 'sentado' : 'pie');
+    }
+  });
+
   document.querySelectorAll('[data-bento-posture]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const postureKey = btn.getAttribute('data-bento-posture') === 'sentado' ? 'sentado' : 'pie';
-      setPill('[data-bento-posture]', 'data-bento-posture', postureKey);
-      if (!bentoStretchList) return;
-      const items = BENTO_STRETCHES[postureKey] || BENTO_STRETCHES.pie;
-      bentoStretchList.innerHTML = items
-        .map(
-          (item) => `
-          <div class="bento-micro-row">
-            <span><strong>${escapeHtml(item.title)}</strong><br><span class="stat-label">${escapeHtml(item.desc)}</span></span>
-            <span class="badge badge-info">${escapeHtml(item.duration)}</span>
-          </div>`
-        )
-        .join('');
+      bentoPostureManuallyToggled = true;
+      renderBentoStretches(btn.getAttribute('data-bento-posture') === 'sentado' ? 'sentado' : 'pie');
     });
   });
 

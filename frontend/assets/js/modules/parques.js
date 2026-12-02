@@ -162,10 +162,12 @@ function createParkDivIcon(park, isSelected) {
   const classes = ['pai-park-pin'];
   if (park.accesible_silla_ruedas) classes.push('pai-park-pin--accessible');
   if (isSelected) classes.push('pai-park-pin--selected');
-  const glyph = park.accesible_silla_ruedas ? '♿' : '🌳';
+  const iconSvg = park.accesible_silla_ruedas
+    ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M5 10h14"/><path d="m12 10-2 9"/><path d="m12 10 2 9"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 6 12h4l-3 5h10l-3-5h4L12 3Z"/><path d="M12 17v4"/></svg>';
   return window.L.divIcon({
     className: 'pai-park-pin-icon',
-    html: `<span class="${classes.join(' ')}" aria-hidden="true">${glyph}</span>`,
+    html: `<span class="${classes.join(' ')}" aria-hidden="true">${iconSvg}</span>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
     popupAnchor: [0, -22]
@@ -792,7 +794,24 @@ function bindParkEvents() {
 
     if (e.target.closest('[data-action="retry-overpass"]')) {
       const center = mapState.leafletMap ? mapState.leafletMap.getCenter() : mapState.userCoords;
-      fetchNearbyParks(center.lat, center.lng, DEFAULT_SEARCH_RADIUS, { forceRefresh: true });
+      announceToScreenReader('Buscando parques cercanos…');
+      fetchNearbyParks(center.lat, center.lng, DEFAULT_SEARCH_RADIUS, { forceRefresh: true }).then(() => {
+        if (mapState.isLoadingParks) return;
+        const retryBtn = document.querySelector('[data-action="retry-overpass"]');
+        if (retryBtn) {
+          retryBtn.focus();
+          announceToScreenReader('No se pudieron cargar los parques cercanos.');
+          return;
+        }
+        const firstPark = document.querySelector('#parks-catalog-list .park-item-card');
+        if (firstPark) {
+          firstPark.focus();
+        } else {
+          const heading = document.getElementById('heading-parques');
+          if (heading) heading.focus();
+        }
+        announceToScreenReader(`Mostrando ${mapState.parks.length} parques cercanos.`);
+      });
       return;
     }
 
@@ -961,7 +980,14 @@ function initLeafletMap() {
   if (!mapContainer) return;
   if (typeof window.L === 'undefined') {
     const statusBadge = document.getElementById('map-status-badge');
-    if (statusBadge) statusBadge.textContent = 'Mapa interactivo no disponible sin conexión a red';
+    if (statusBadge) statusBadge.textContent = 'Mapa interactivo no disponible sin conexión';
+    const layerSwitcher = document.querySelector('.map-layer-switcher');
+    if (layerSwitcher) layerSwitcher.classList.add('hidden');
+    mapContainer.innerHTML =
+      '<div class="community-state-box"><strong>Mapa sin conexión</strong><p class="stat-label">Conéctate a internet para cargar las capas del mapa y explorar parques cercanos.</p></div>';
+    mapState.isLoadingParks = false;
+    mapState.parksErrorMessage = 'Conéctate a internet para cargar el mapa y los parques cercanos.';
+    renderSelectedParkEmptyState('Mapa sin conexión', mapState.parksErrorMessage);
     renderParksCatalog();
     return;
   }

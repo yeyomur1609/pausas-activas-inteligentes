@@ -197,11 +197,20 @@ export function cerrarModalCompartir(restoreFocus = true) {
   lastFocusedBeforeModal = null;
 }
 
+const SHARE_ICONS = Object.freeze({
+  copy: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>',
+  whatsapp: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 1 1 17 0Z"/></svg>',
+  x: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4 4 20"/></svg>',
+  telegram: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
+  linkedin: '<svg class="social-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5"/><path d="M8 8v.01"/><path d="M12 16v-5"/><path d="M16 16v-3a2 2 0 0 0-4 0"/></svg>'
+});
+
 function setCopyButtonLabel(btnCopy, copied) {
   if (!btnCopy) return;
   btnCopy.innerHTML = copied
-    ? '<span aria-hidden="true">✓</span> <span>Enlace y resumen copiados</span>'
-    : '<span aria-hidden="true">📋</span> <span>Copiar enlace y resumen</span>';
+    ? `${SHARE_ICONS.check}<span>Enlace y resumen copiados</span>`
+    : `${SHARE_ICONS.copy}<span>Copiar enlace y resumen</span>`;
 }
 
 function ensureShareModal() {
@@ -241,26 +250,26 @@ function ensureShareModal() {
 
       <div class="social-share-grid" role="group" aria-label="Opciones para compartir en redes sociales">
         <a id="share-link-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
-          <span aria-hidden="true">💬</span>
+          ${SHARE_ICONS.whatsapp}
           <span>WhatsApp<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-twitter" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
-          <span aria-hidden="true">𝕏</span>
+          ${SHARE_ICONS.x}
           <span>X / Twitter<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-telegram" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
-          <span aria-hidden="true">✈️</span>
+          ${SHARE_ICONS.telegram}
           <span>Telegram<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
         <a id="share-link-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary social-share-btn">
-          <span aria-hidden="true">💼</span>
+          ${SHARE_ICONS.linkedin}
           <span>LinkedIn<span class="sr-only"> (se abre en una nueva pestaña)</span></span>
         </a>
       </div>
 
       <div class="social-share-footer">
         <button type="button" id="btn-social-share-copy" class="btn btn-primary btn-block">
-          <span aria-hidden="true">📋</span> <span>Copiar enlace y resumen</span>
+          ${SHARE_ICONS.copy}<span>Copiar enlace y resumen</span>
         </button>
       </div>
     </div>
